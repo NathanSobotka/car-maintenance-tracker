@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Widget ideas, round two</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; font-family: Inter, system-ui, sans-serif; }
+  .page {
+    width: 390px; height: 1500px; position: relative; overflow: hidden; box-sizing: border-box; padding: 20px 20px 0;
+    background:
+      radial-gradient(circle at 85% 4%, #FB923C 0, transparent 38%),
+      radial-gradient(circle at 8% 24%, #14B8A6 0, transparent 40%),
+      radial-gradient(circle at 92% 50%, #A855F7 0, transparent 38%),
+      radial-gradient(circle at 10% 74%, #38BDF8 0, transparent 40%),
+      radial-gradient(circle at 90% 96%, #F43F5E 0, transparent 36%),
+      #17141F;
+    color: #fff;
+  }
+  .tag { font-size: 12px; font-weight: 700; letter-spacing: .6px; margin: 0 0 6px 4px; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+  .tag span { font-weight: 500; opacity: .85; }
+  .row { display: flex; gap: 10px; margin-bottom: 14px; }
+  .w {
+    position: relative; box-sizing: border-box; overflow: hidden; border-radius: 28px;
+    background: rgba(16,14,24,.5); border: 1px solid rgba(255,255,255,.18);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.18);
+  }
+  .light { background: rgba(255,255,255,.92); border-color: rgba(255,255,255,.9); color: #18181B; box-shadow: none; }
+  .light .m { color: #52525B; }
+  .w4x1 { width: 350px; height: 80px; } .w4x2 { width: 350px; height: 170px; }
+  .w2x2 { width: 170px; height: 170px; } .w2x1 { width: 170px; height: 80px; }
+  .m { color: rgba(255,255,255,.66); } .acc { color: #FBBF24; } .grn { color: #86EFAC; }
+  .abs { position: absolute; }
+  .note { position: absolute; left: 24px; right: 24px; bottom: 14px; font-size: 11px; line-height: 1.4; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+  .chip { display: inline-block; padding: 6px 12px; border-radius: 99px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.24); font-size: 12px; font-weight: 600; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="car" viewBox="0 0 160 300">
+    <rect x="14" y="62" width="12" height="44" rx="5" fill="#0A0A0B"/><rect x="14" y="196" width="12" height="44" rx="5" fill="#0A0A0B"/>
+    <rect x="134" y="62" width="12" height="44" rx="5" fill="#0A0A0B"/><rect x="134" y="196" width="12" height="44" rx="5" fill="#0A0A0B"/>
+    <path d="M34 60 C34 26 56 12 80 12 C104 12 126 26 126 60 L132 232 C132 270 108 288 80 288 C52 288 28 270 28 232 Z" fill="#7FB0E6"/>
+    <path d="M46 62 C46 40 62 28 80 28 C98 28 114 40 114 62 Z" fill="#fff" opacity=".35"/>
+    <path d="M46 96 L114 96 L120 128 L40 128 Z" fill="#0A0A0B"/>
+    <rect x="42" y="128" width="76" height="62" rx="10" fill="#5E8FC4"/>
+    <path d="M40 190 L120 190 L112 214 L48 214 Z" fill="#0A0A0B"/>
+    <rect x="22" y="104" width="14" height="10" rx="4" fill="#7FB0E6"/><rect x="124" y="104" width="14" height="10" rx="4" fill="#7FB0E6"/>
+    <rect x="44" y="20" width="20" height="5" rx="2" fill="#FDE68A"/><rect x="96" y="20" width="20" height="5" rx="2" fill="#FDE68A"/>
+    <rect x="40" y="268" width="24" height="5" rx="2" fill="#EF4444"/><rect x="96" y="268" width="24" height="5" rx="2" fill="#EF4444"/>
+  </symbol>
+</svg>
+<div class="page">
+
+<p class="tag">1 · CAR FIRST <span>4 by 2, the photo is the widget</span></p>
+<div class="row"><div class="w w4x2" style="background:linear-gradient(90deg,rgba(16,14,24,.7),rgba(16,14,24,.15))">
+  <div class="abs" style="left:201px;top:-20px;width:108px;height:210px;transform:rotate(90deg);transform-origin:center"><svg width="108" height="210"><use href="#car"/></svg></div>
+  <div class="abs" style="left:18px;top:16px;font-size:12px;letter-spacing:1px;font-weight:700" >ROGUE</div>
+  <div class="abs" style="left:18px;bottom:14px"><div style="font-size:26px;font-weight:800;letter-spacing:-.5px">All good</div><div style="font-size:12px" class="m">Oil in 750 mi &middot; 48,250 mi est.</div></div>
+  
+</div></div>
+
+<p class="tag">2 · NEXT SERVICE BAR <span>4 by 1, light theme</span></p>
+<div class="row"><div class="w w4x1 light">
+  <div class="abs" style="left:18px;top:14px;font-size:15px;font-weight:700">Oil change <span class="m" style="font-weight:500">· Rogue</span></div>
+  <div class="abs" style="right:18px;top:14px;font-size:15px;font-weight:700;color:#D97706">750 mi</div>
+  <div class="abs" style="left:18px;right:18px;bottom:16px;height:14px;border-radius:7px;background:#E4E4E7"><div style="width:85%;height:14px;border-radius:7px;background:linear-gradient(90deg,#FDE68A,#F59E0B)"></div></div>
+</div></div>
+
+<p class="tag">3 · GAUGE AND CHECKLIST <span>2 by 2 each</span></p>
+<div class="row">
+  <div class="w w2x2">
+    <svg class="abs" style="left:20px;top:20px" width="130" height="80" viewBox="0 0 130 80"><path d="M10 70 A55 55 0 0 1 120 70" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="10" stroke-linecap="round"/><path d="M10 70 A55 55 0 0 1 98 28" fill="none" stroke="#FBBF24" stroke-width="10" stroke-linecap="round"/></svg>
+    <div class="abs" style="left:0;right:0;top:62px;text-align:center;font-size:34px;font-weight:800;letter-spacing:-1px">750</div>
+    <div class="abs" style="left:0;right:0;top:104px;text-align:center;font-size:12px" class="m"><span class="m">miles of oil left</span></div>
+    <div class="abs" style="left:0;right:0;bottom:14px;text-align:center;font-size:13px;font-weight:600">Rogue</div>
+  </div>
+  <div class="w w2x2">
+    <div class="abs" style="left:16px;top:14px;font-size:13px;font-weight:700">Rogue checklist</div>
+    <div class="abs" style="left:16px;right:16px;top:42px;font-size:13px">
+      <div style="display:flex;align-items:center;gap:8px;height:30px"><span style="width:18px;height:18px;border-radius:9px;background:rgba(134,239,172,.25);border:1.5px solid #86EFAC;display:flex;align-items:center;justify-content:center;font-size:11px" class="grn">✓</span>Tires</div>
+      <div style="display:flex;align-items:center;gap:8px;height:30px"><span style="width:18px;height:18px;border-radius:9px;border:1.5px solid #FBBF24"></span><b>Oil</b><span class="acc" style="margin-left:auto;font-size:12px">750 mi</span></div>
+      <div style="display:flex;align-items:center;gap:8px;height:30px"><span style="width:18px;height:18px;border-radius:9px;border:1.5px solid rgba(255,255,255,.4)"></span><span class="m">Brakes</span><span class="m" style="margin-left:auto;font-size:12px">Aug</span></div>
+    </div>
+  </div>
+</div>
+
+<p class="tag">4 · PARKED MAP <span>4 by 2, walk back button</span></p>
+<div class="row"><div class="w w4x2" style="background:#1F2937">
+  <svg class="abs" style="left:0;top:0" width="350" height="170" viewBox="0 0 350 170"><rect width="350" height="170" fill="#243040"/><path d="M0 120 L350 70" stroke="#3B4A5E" stroke-width="14"/><path d="M110 0 L150 170" stroke="#3B4A5E" stroke-width="10"/><path d="M250 0 L270 170" stroke="#34445A" stroke-width="8"/><path d="M45 116 C90 112 140 100 175 86" fill="none" stroke="#60A5FA" stroke-width="4" stroke-dasharray="1 8" stroke-linecap="round"/><circle cx="45" cy="116" r="7" fill="#fff" stroke="#60A5FA" stroke-width="3"/><circle cx="178" cy="85" r="14" fill="#60A5FA" opacity=".25"/><circle cx="178" cy="85" r="9" fill="#60A5FA"/><circle cx="178" cy="85" r="3.5" fill="#fff"/></svg>
+  <div class="abs" style="left:0;right:0;bottom:0;height:62px;background:linear-gradient(0deg,rgba(16,14,24,.92),rgba(16,14,24,0))"></div>
+  <div class="abs" style="left:18px;bottom:12px"><div style="font-size:12px" class="m">Parked 2:09 PM</div><div style="font-size:18px;font-weight:700">0.4 mi away</div></div>
+  <div class="abs" style="right:16px;bottom:14px"><span class="chip">Walk back</span></div>
+</div></div>
+
+<p class="tag">5 · DRIVING STREAK <span>4 by 2, month heat map</span></p>
+<div class="row"><div class="w w4x2">
+  <div class="abs" style="left:18px;top:16px;font-size:13px" class="m"><span class="m">This month</span></div>
+  <div class="abs" style="left:18px;top:36px;font-size:40px;font-weight:800;letter-spacing:-1.5px">18 <span style="font-size:16px;font-weight:600" class="m">days driven</span></div>
+  <div class="abs" style="left:18px;bottom:14px;font-size:12px" class="m"><span class="m">486 mi total</span></div>
+  <div class="abs" style="right:18px;top:18px;display:grid;grid-template-columns:repeat(7,16px);gap:6px">
+    <i style="width:16px;height:16px;border-radius:5px;background:rgba(255,255,255,.14)"></i><i style="width:16px;height:16px;border-radius:5px;background:#60A5FA"></i><i style="width:16px;height:16px;border-radius:5px;background:#60A5FA"></i><i style="width:16px;height:16px;border-radius:5px;background:rgba(96,165,250,.45)"></i><i style="width:16px;height:16px;border-radius:5px;background:#60A5FA"></i><i style="width:16px;height:16px;border-radius:5px;background:rgba(255,255,255,.14)"></i><i style="width:16px;height:16px;border-radius:5px;background:rgba(255,255,255,.14)"></i>
+    <i style="width:16px;height:16px;border-radius:5px;background:#60A5FA"></i><i style="width:16px;height:16px;border-radius:5px;background:rgba(96,165,250,.45)"></i><i style="width:16px;height:16px;border-radius:5px;background:#60A5FA"></i><i style="width:16px;height:16px;border-radius:5px;background:#60A5FA"></i><i style="width:16px;height:16px;border-radius:5px;background:rgba(96,165,250,.45)"></i><i style="width:16px;height:16px;border-radius:5px;background:rgba(255,255,255,.14)"></i><i style="width:16px;height:16px;border-radius:5px;background:#60A5FA"></i>
+    <i style="width:16px;height:16px;border-radius:5px;background:#60A5FA"></i><i style="width:16px;height:16px;border-radius:5px;background:#60A5FA"></i><i style="width:16px;height:16px;border-radius:5px;background:rgba(255,255,255,.14)"></i><i style="width:16px;height:16px;border-radius:5px;background:#60A5FA"></i><i style="width:16px;height:16px;border-radius:5px;background:#60A5FA"></i><i style="width:16px;height:16px;border-radius:5px;background:rgba(96,165,250,.45)"></i><i style="width:16px;height:16px;border-radius:5px;background:rgba(255,255,255,.14)"></i>
+    <i style="width:16px;height:16px;border-radius:5px;background:rgba(96,165,250,.45)"></i><i style="width:16px;height:16px;border-radius:5px;background:#60A5FA"></i><i style="width:16px;height:16px;border-radius:5px;background:#60A5FA"></i><i style="width:16px;height:16px;border-radius:5px;background:#FBBF24"></i><i style="width:16px;height:16px;border-radius:5px;background:rgba(255,255,255,.05)"></i><i style="width:16px;height:16px;border-radius:5px;background:rgba(255,255,255,.05)"></i><i style="width:16px;height:16px;border-radius:5px;background:rgba(255,255,255,.05)"></i>
+  </div>
+</div></div>
+
+<p class="tag">6 · SERVICE TIMELINE <span>4 by 2, past and next</span></p>
+<div class="row"><div class="w w4x2">
+  <div class="abs" style="left:18px;top:16px;font-size:13px"><b>Rogue</b> <span class="m">· Oil changes</span></div>
+  <div class="abs" style="left:28px;right:28px;top:84px;height:3px;background:rgba(255,255,255,.2)"></div>
+  <div class="abs" style="left:28px;width:232px;top:84px;height:3px;background:#86EFAC"></div>
+  <div class="abs" style="left:22px;top:78px;width:14px;height:14px;border-radius:7px;background:#86EFAC"></div>
+  <div class="abs" style="left:100px;top:78px;width:14px;height:14px;border-radius:7px;background:#86EFAC"></div>
+  <div class="abs" style="left:176px;top:78px;width:14px;height:14px;border-radius:7px;background:#86EFAC"></div>
+  <div class="abs" style="left:254px;top:76px;width:18px;height:18px;border-radius:9px;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.22)"></div>
+  <div class="abs" style="left:312px;top:78px;width:14px;height:14px;border-radius:7px;border:2px solid #FBBF24;background:rgba(251,191,36,.2)"></div>
+  <div class="abs" style="left:14px;top:104px;font-size:11px;width:44px;text-align:center" class="m"><span class="m">Mar<br>41,200</span></div>
+  <div class="abs" style="left:88px;top:104px;font-size:11px;width:44px;text-align:center"><span class="m">Jun<br>43,900</span></div>
+  <div class="abs" style="left:164px;top:104px;font-size:11px;width:44px;text-align:center"><span class="m">Sep<br>46,600</span></div>
+  <div class="abs" style="left:236px;top:104px;font-size:11px;width:54px;text-align:center;font-weight:600">Now<br>48,250</div>
+  <div class="abs" style="left:296px;top:104px;font-size:11px;width:46px;text-align:center" class="acc"><span class="acc">Next<br>49,000</span></div>
+  <div class="abs" style="left:18px;bottom:12px;font-size:12px" class="m"><span class="m">Every 5,000 mi or 6 months</span></div>
+</div></div>
+
+<p class="tag">7 · COST PER MILE AND RANGE <span>2 by 2 each, light and dark</span></p>
+<div class="row">
+  <div class="w w2x2 light">
+    <div class="abs" style="left:16px;top:16px;font-size:12px" class="m"><span class="m">Cost per mile</span></div>
+    <div class="abs" style="left:16px;top:38px;font-size:44px;font-weight:800;letter-spacing:-2px;color:#0F766E">$0.18</div>
+    <div class="abs" style="left:16px;top:96px;font-size:12px"><span class="m">$1,284 over 7,130 mi</span></div>
+    <div class="abs" style="left:16px;bottom:14px;font-size:12px;font-weight:600;color:#15803D">↓ cheaper than last year</div>
+  </div>
+  <div class="w w2x2">
+    <div class="abs" style="left:16px;top:16px;font-size:12px" class="m"><span class="m">Next big service</span></div>
+    <div class="abs" style="left:16px;top:38px;font-size:34px;font-weight:800;letter-spacing:-1px">11,750</div>
+    <div class="abs" style="left:16px;top:78px;font-size:13px" class="m"><span class="m">mi to 60,000</span></div>
+    <div class="abs" style="left:16px;right:16px;bottom:30px;height:8px;border-radius:4px;background:rgba(255,255,255,.16)"><div style="width:80%;height:8px;border-radius:4px;background:#A78BFA"></div></div>
+    <div class="abs" style="left:16px;bottom:10px;font-size:11px" class="m"><span class="m">Timing belt, coolant</span></div>
+  </div>
+</div>
+
+<div class="note">Round two: eight more ideas, a mix of dark glass and light cards. Sample numbers. Cost per mile and the heat map come from data the app already has. "Next big service" would need a custom reminder at a high mileage. The timeline shows the last three oil changes from the service history.</div>
+</div>
+</body>
+</html>
+
