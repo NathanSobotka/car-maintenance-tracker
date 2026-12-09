@@ -584,6 +584,10 @@ Sizes in the mockups are 350 wide for a 4 column widget, 170 wide for 2 columns,
 - **Tapping:** the widget body opens the vehicle detail screen. Specific buttons and the Parked car widget open their own screens, as listed below.
 - **Technical note:** Android widgets are built with native Android code, so Flutter needs a bridge to pass data and images to them. Check the current options (the home_widget package is one to look at) before building. Android refuses a widget whose images are too large, so every image sent to a widget is shrunk first.
 
+#### Widget redesign (2026-12-09)
+
+Seventeen more widgets were designed with exact measurements in `docs/WIDGETS.md`, with mockups in `docs/mockups/widgets_ideas.png` and `widgets_ideas2.png`. They add to the eight above. Which ones get built is not decided. `docs/WIDGETS.md` lists what is drawn and what is only proposed.
+
 #### Widget appearance styles
 
 Every widget can use any of these looks. The user picks one when adding the widget and can change it later from the widget's settings. The style changes only the card (background, border, highlights) and the text contrast. Layout, sizes and content stay as specified above.
