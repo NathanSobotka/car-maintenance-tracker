@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 /// The drawn top view car from `assets/images/car_top_view_*.svg`, painted
 /// from the same paths (160 by 300) so no SVG package is needed.
 class DrawnCarPainter extends CustomPainter {
-  const DrawnCarPainter({this.body = const Color(0xFF7FB0E6), this.roof = const Color(0xFF5E8FC4)});
+  const DrawnCarPainter({this.body = const Color(0xFFB3B6B7), this.roof = const Color(0xFF8E9192)});
 
   final Color body;
   final Color roof;

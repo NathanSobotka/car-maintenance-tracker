@@ -28,18 +28,20 @@ These widgets are drawn in the **dark glass** look. The card styles in DESIGN.md
 
 | Value | Dark glass | Light |
 | --- | --- | --- |
-| Card fill | rgba(16,14,24,0.52) | rgba(255,255,255,0.92) |
-| Border (1px) | rgba(255,255,255,0.18) | rgba(255,255,255,0.90) |
-| Top highlight | inset 0 1px 0 rgba(255,255,255,0.18) | none |
-| Text | #FFFFFF | #18181B |
-| Muted text | rgba(255,255,255,0.66) | #52525B |
-| Empty track | rgba(255,255,255,0.16) | #E4E4E7 |
-| Accent, due soon | #FBBF24 | #D97706 |
-| Good | #86EFAC | #15803D |
-| Overdue, recall | #FCA5A5 | #B91C1C |
-| Route, trips, map pin | #60A5FA | #2563EB |
-| Long term goal | #A78BFA | #7C3AED |
-| Cost | not used | #0F766E |
+| Card fill | rgba(43,33,24,0.55) (Dark Coffee) | rgba(255,253,247,0.92) |
+| Border (1px) | rgba(247,243,227,0.18) | rgba(255,253,247,0.90) |
+| Top highlight | inset 0 1px 0 rgba(247,243,227,0.18) | none |
+| Text | #F7F3E3 (Ivory Mist) | #2B2118 (Dark Coffee) |
+| Muted text | rgba(247,243,227,0.66) | #65563F |
+| Empty track | rgba(247,243,227,0.16) | #E3DAC3 |
+| Accent, due soon | #E0A93B | #9A7236 |
+| Good | #A9D18E | #3C5A24 |
+| Overdue, recall | #F2A58F | #6F1A07 (Molten Lava) |
+| Route, trips, map pin | #AF9164 (Camel) | #6F1A07 |
+| Long term goal | #D9C197 | #4F3A1E |
+| Cost | not used | #3C5A24 |
+
+Brand palette: Camel #AF9164, Ivory Mist #F7F3E3, Silver #B3B6B7, Molten Lava #6F1A07, Dark Coffee #2B2118. **The mockups and the measurements in this file still show the first palette (dark purple glass, blue route, amber and mint).** The layout numbers are right. The color values in this table replace the colors drawn in the mockups until they are redrawn. The drawn car is Silver (#B3B6B7, roof #8E9192).
 
 Status colors for rings and dots: good is green, due soon is accent, overdue is red. If an item has no status (no reminder), use the muted text color.
 

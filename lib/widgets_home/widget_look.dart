@@ -37,24 +37,24 @@ class WidgetPalette {
   final bool isDark;
 
   static const dark = WidgetPalette(
-    background: Color(0xFF121214),
-    border: Color(0xFF2A2A2E),
-    text: Color(0xFFF4F4F5),
-    muted: Color(0xFFA1A1AA),
-    track: Color(0xFF2E2E33),
-    accent: Color(0xFFFBBF24),
-    greyDot: Color(0xFF71717A),
+    background: Color(0xFF2B2118),
+    border: Color(0xFF4D3F30),
+    text: Color(0xFFF7F3E3),
+    muted: Color(0xFFB3B6B7),
+    track: Color(0xFF4D3F30),
+    accent: Color(0xFFE0A93B),
+    greyDot: Color(0xFF7A6E60),
     isDark: true,
   );
 
   static const light = WidgetPalette(
-    background: Color(0xFFFFFFFF),
-    border: Color(0xFFE4E4E7),
-    text: Color(0xFF18181B),
-    muted: Color(0xFF52525B),
-    track: Color(0xFFE4E4E7),
-    accent: Color(0xFFD97706),
-    greyDot: Color(0xFFA1A1AA),
+    background: Color(0xFFFFFDF7),
+    border: Color(0xFFE3DAC3),
+    text: Color(0xFF2B2118),
+    muted: Color(0xFF65563F),
+    track: Color(0xFFE3DAC3),
+    accent: Color(0xFF9A7236),
+    greyDot: Color(0xFFB3B6B7),
     isDark: false,
   );
 }

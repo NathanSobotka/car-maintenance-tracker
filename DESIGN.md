@@ -60,23 +60,26 @@ The drawn car used in the widgets is saved as `assets/images/car_top_view_grey.s
 
 | Token | Hex (light) | Hex (dark) | Used for |
 | --- | --- | --- | --- |
-| background | #F4F6FA | #121214 | Screen background |
-| surface | #FFFFFF | #1C1C1F | Cards, tab bar, list containers |
-| border | #E2E8F0 | #2A2A2E | Card borders, dividers, empty progress track |
-| text | #0F172A | #F4F4F5 | Main text |
-| textMuted | #475569 | #A1A1AA | Secondary text, labels, captions |
-| primary | #2563EB | #2563EB | Main buttons, info dots, normal progress fill |
-| primaryText | #1D4ED8 | #93C5FD | Active tab label, text links |
-| primarySoft | #E0E7FF | #1E2A4A | Soft button background (for example Add car) |
-| primarySoftText | #1E3A8A | #BFD3FF | Text on the soft button |
-| outline | #CBD5E1 | #3F3F46 | Border of secondary buttons and tab underline |
-| warningFill | #D97706 | #F59E0B | Progress bar and dot for something due soon |
-| warningBg | #FEF3C7 | #3A2A0A | Due soon chip background |
-| warningText | #92400E | #FCD34D | Due soon chip text |
-| successBg | #DCFCE7 | #0F2A1A | All caught up chip background |
-| successText | #166534 | #86EFAC | All caught up chip text |
-| dangerBg | #FEE2E2 | #3B1212 | Overdue chip background (planned) |
-| dangerText | #991B1B | #FCA5A5 | Overdue chip text (planned) |
+| background | #F7F3E3 | #2B2118 | Screen background |
+| surface | #FFFDF7 | #372B20 | Cards, tab bar, list containers |
+| border | #E3DAC3 | #4D3F30 | Card borders, dividers, empty progress track |
+| text | #2B2118 | #F7F3E3 | Main text |
+| textMuted | #65563F | #B3B6B7 | Secondary text, labels, captions |
+| primary | #2B2118 | #AF9164 | Main buttons, info dots, normal progress fill |
+| primaryText | #6F1A07 | #D9C197 | Active tab label, text links |
+| primarySoft | #EADFC4 | #463826 | Soft button background (for example Add car) |
+| primarySoftText | #4F3A1E | #E8D6B0 | Text on the soft button |
+| outline | #B3B6B7 | #66584A | Border of secondary buttons and tab underline |
+| warningFill | #9A7236 | #E0A93B | Progress bar and dot for something due soon |
+| warningBg | #F1E5CB | #463315 | Due soon chip background |
+| warningText | #6B4A12 | #F0CB7A | Due soon chip text |
+| successBg | #E4EBD3 | #26331B | All caught up chip background |
+| successText | #3C5A24 | #A9D18E | All caught up chip text |
+| dangerBg | #F4DDD5 | #4A1E14 | Overdue chip background (planned) |
+| dangerText | #6F1A07 | #F2A58F | Overdue chip text (planned) |
+| onPrimary | #F7F3E3 | #2B2118 | Text and icons on primary buttons |
+
+**Brand palette (2026-12-09):** Camel #AF9164, Ivory Mist #F7F3E3, Silver #B3B6B7, Molten Lava #6F1A07 and Dark Coffee #2B2118. Ivory Mist is the light background and the dark text color, Dark Coffee is the dark background and the light text color, Camel is the dark theme's primary, Silver is the dark theme's muted text and the light theme's outline, and Molten Lava is the link and overdue color. The other tokens are tints and shades of these, plus a gold and an olive green that the status colors need (the palette has no warning or success color). The old blue palette is gone. The mockups in `docs/mockups/` were drawn in the old palette and are not yet redrawn, so for colors this table wins until they are.
 
 All text and background pairs above meet the 4.5 to 1 contrast target in both themes (test/palette_test.dart checks it). Do not put warningFill text on white, it is too light. Use warningText instead.
 
@@ -233,16 +236,16 @@ Record contents in the mockup: Oil change, Mar 12, 45,800 mi, $74. Tire rotation
 
 | Value | Dark | Light | Photo |
 | --- | --- | --- | --- |
-| Background | #121214 | #FFFFFF | rgba(34,29,26,0.78) |
-| Border (1px) | #2A2A2E | #E4E4E7 | rgba(255,255,255,0.20) |
-| Text | #F4F4F5 | #18181B | #FFFFFF |
-| Muted text | #A1A1AA | #52525B | #D6CFC8 |
-| Empty track | #2E2E33 | #E4E4E7 | rgba(255,255,255,0.20) |
-| Accent (due soon) | #FBBF24 | #D97706 | #FBBF24 |
-| Grey dot | #71717A | #A1A1AA | not used |
-| Map pin | #60A5FA | #2563EB | not used |
-| Map ground | #1F1F23 | #E4E4E7 | not used |
-| Map roads | #3A3A40 | #FFFFFF | not used |
+| Background | #2B2118 | #FFFDF7 | rgba(34,29,26,0.78) |
+| Border (1px) | #4D3F30 | #E3DAC3 | rgba(255,255,255,0.20) |
+| Text | #F7F3E3 | #2B2118 | #FFFFFF |
+| Muted text | #B3B6B7 | #65563F | #D6CFC8 |
+| Empty track | #4D3F30 | #E3DAC3 | rgba(255,255,255,0.20) |
+| Accent (due soon) | #E0A93B | #9A7236 | #E0A93B |
+| Grey dot | #7A6E60 | #B3B6B7 | not used |
+| Map pin | #AF9164 | #6F1A07 | not used |
+| Map ground | #1F1812 | #E8E0CB | not used |
+| Map roads | #3A2E22 | #FFFDF7 | not used |
 
 Every widget: corner radius 28, 1px border, content clipped to the rounded shape, font Inter. Widths below are for a 4 column widget (350) and a 2 column widget (170). Offsets are measured inside the border from the top left corner of the widget.
 
