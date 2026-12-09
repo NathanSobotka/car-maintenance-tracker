@@ -6,7 +6,7 @@ Read these first: README.md (setup), DESIGN.md (how it looks and what it does), 
 
 ## Status
 
-Phase 0 and Phase 1 are done and Phase 2 is built (see below). Phase 0: the project is scaffolded as CarVitals (package `car_vitals`, app id `com.nathansobotka.car_vitals`), the Drift code generates and the debug build installed on the Samsung (SM S948U, Android 17). The launcher icon comes from `flutter_launcher_icons.yaml`. Phase 2 is not called done until the phone checks below pass. Then Phase 3 is next.
+Phases 0, 1 and 2 are done. Phase 0: the project is scaffolded as CarVitals (package `car_vitals`, app id `com.nathansobotka.car_vitals`), the Drift code generates and the debug build installed on the Samsung (SM S948U, Android 17). The launcher icon comes from `flutter_launcher_icons.yaml`. Next is Phase 3.
 
 ## Which model for which job
 
@@ -40,7 +40,7 @@ Goal: the project builds and shows something on your phone.
 
 Goal: the app looks like the mockups, using sample data.
 
-Status: built and checked against the mockup PNGs in a 390 by 844 render (borders, dividers and the bottom bar on the same pixel, text within 1 pixel). The on-phone overlay check is still to do (the phone was locked when the build was installed). Buttons for later phases say "not built yet" when tapped.
+Status: built and checked against the mockup PNGs in a 390 by 844 render (borders, dividers and the bottom bar on the same pixel, text within 1 pixel). On the phone the screens look right by eye. The 50 percent overlay against the mockup PNGs has not been done. Buttons for later phases say "not built yet" when tapped.
 
 - AppTheme with the color, text and spacing tokens from DESIGN.md. Bundle the Inter font.
 - Bottom navigation, Home screen and Vehicle detail screen, built to the exact numbers in DESIGN.md.
@@ -59,7 +59,7 @@ Goal: add, edit and delete your own cars.
 - Per car tracking mode, manual by default, so a car with no Bluetooth works from the start.
 - Done when: you add your real car and it shows on Home after restarting the app.
 
-Status: built. `flutter analyze` is clean and 13 tests pass (add from the catalog, typed car, validation, sold and restore, delete, the empty states, and the schema 1 to 2 upgrade). The add-your-real-car check on the phone is still to do. Details: Drift schemaVersion is now 2 (drivetrain and paint color added, with a migration). Home, Vehicle detail and the Sold cars list read from the database through `GarageStore`. `lib/sample/` is gone. The three dot menu on Vehicle detail has Edit car, Sold or no longer own (or Restore), and Delete permanently. Delete uses a confirm dialog for now. Slide to confirm and Export history first arrive in Phases 5 and 9. Status chips and "Coming up" use simple thresholds (1000 mi or 30 days) until Phase 4 replaces them with the editable intervals.
+Status: built. `flutter analyze` is clean and 13 tests pass (add from the catalog, typed car, validation, sold and restore, delete, the empty states, and the schema 1 to 2 upgrade). Checked on the phone: a real car was added and was still there after restarting the app. Details: Drift schemaVersion is now 2 (drivetrain and paint color added, with a migration). Home, Vehicle detail and the Sold cars list read from the database through `GarageStore`. `lib/sample/` is gone. The three dot menu on Vehicle detail has Edit car, Sold or no longer own (or Restore), and Delete permanently. Delete uses a confirm dialog for now. Slide to confirm and Export history first arrive in Phases 5 and 9. Status chips and "Coming up" use simple thresholds (1000 mi or 30 days) until Phase 4 replaces them with the editable intervals.
 - Model: Sonnet. Haiku for catalog additions (for example, adding drivetrain choices to data/catalog.txt).
 
 ### Phase 3: Service records, mileage and receipts
