@@ -1182,6 +1182,35 @@ void main() {
     });
   });
 
+  group('Widget looks', () {
+    testWidgets('the preview shows the car, its next service, and every style', (tester) async {
+      await pumpApp(tester);
+      await tester.tap(find.text('Settings'));
+      await tester.pumpAndSettle();
+      final scrollable = find.byType(Scrollable).first;
+      await tester.scrollUntilVisible(find.text('Widget looks'), 150, scrollable: scrollable);
+      await tester.tap(find.text('Widget looks'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Home screen widgets'), findsOneWidget);
+      // The Hero widget draws the car's name and its closest reminder.
+      expect(find.text('Civic'), findsWidgets);
+      for (final style in ['Opaque', 'Translucent', 'Frosted', 'Liquid glass', 'Clear']) {
+        await tester.tap(find.text(style));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: style);
+      }
+      // Opacity only shows for the see through styles.
+      await tester.tap(find.text('Opaque'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Opacity'), findsNothing);
+      await tester.tap(find.text('Liquid glass'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Opacity 18%'), 150, scrollable: find.byType(Scrollable).first);
+      expect(find.text('Opacity 18%'), findsOneWidget);
+    });
+  });
+
   group('Theme', () {
     Color? titleColor(WidgetTester tester) =>
         tester.widget<Text>(find.text('Appearance')).style?.color;

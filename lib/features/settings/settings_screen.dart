@@ -8,6 +8,7 @@ import '../../ui/widgets/press_feedback.dart';
 import '../../ui/widgets/section_title.dart';
 import '../garage/garage_repository.dart';
 import '../tracking/tracking_setup_screen.dart';
+import '../widgets/widgets_screen.dart';
 import 'battery_help_screen.dart';
 
 /// Settings: appearance, notifications, the monthly mileage nudge and the
@@ -180,6 +181,20 @@ class _SettingsScreenState extends State<SettingsScreen>
                 ],
               ),
             ],
+            const SectionTitle('Home screen widgets'),
+            _Card(
+              children: [
+                PressFeedback(
+                  onTap: () => Navigator.of(context, rootNavigator: true)
+                      .push(WidgetsScreen.route()),
+                  child: _Row(
+                    title: 'Widget looks',
+                    subtitle: 'Preview the five card styles',
+                    trailing: Icon(Icons.chevron_right, color: AppColors.textMuted),
+                  ),
+                ),
+              ],
+            ),
             const SectionTitle('Battery'),
             _Card(
               children: [
