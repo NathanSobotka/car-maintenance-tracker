@@ -6,7 +6,7 @@ Read these first: README.md (setup), DESIGN.md (how it looks and what it does), 
 
 ## Status
 
-Phases 0, 1, 2 and 3 are done. Phase 0: the project is scaffolded as CarVitals (package `car_vitals`, app id `com.nathansobotka.car_vitals`), the Drift code generates and the debug build installed on the Samsung (SM S948U, Android 17). The launcher icon comes from `flutter_launcher_icons.yaml`. Phase 4 is built and waiting for the phone check (a reminder set for Dec 10 at 9:00). Phases 5 and 5b are done. Phase 6 is built and waiting for the phone check (your real VIN, below). Phase 7 is built and installed, and waiting for a real drive (below).
+Phases 0, 1, 2 and 3 are done. Phase 0: the project is scaffolded as CarVitals (package `car_vitals`, app id `com.nathansobotka.car_vitals`), the Drift code generates and the debug build installed on the Samsung (SM S948U, Android 17). The launcher icon comes from `flutter_launcher_icons.yaml`. Phase 4 is built and waiting for the phone check (a reminder set for Dec 10 at 9:00). Phases 5 and 5b are done. Phase 6 is built and waiting for the phone check (your real VIN, below). Phase 7 is built and installed, and waiting for a real drive (below). Phase 8 is done (widgets checked on the phone); its photo extras are not built (below).
 
 ## Which model for which job
 
@@ -156,7 +156,7 @@ Goal: the eight home screen widgets from DESIGN.md.
 
 Status (2026-12-09):
 - Done: widget style mockup (`docs/mockups/widgets_styles.png`). Car photo flow, checked on the phone. The user replaced the original eight widgets with the 17 in `docs/WIDGETS.md`: all are drawn in Flutter in the five styles with a palette color option, light and dark, with empty states.
-- Built, waiting for the phone check: the Android widget bridge (`HomeWidgets.kt`). Four providers, one per size (4x2, 4x1, 2x2, 2x3), so the Android picker lists four entries; placing one opens the app's editor to pick which design of that size, the car and the look. Each placed widget's settings are saved under `widget:<id>` in the settings table and can be changed at any time from Settings, Your widgets, or the widget's own Settings on a long press. "Add to home screen" in the editor asks the launcher to place one. Flutter draws each widget off screen to a PNG (2.75x) and Android shows it; taps open the matching screen, Quick actions has four tap areas.
+- Done, checked on the phone (2026-12-09): the Android widget bridge (`HomeWidgets.kt`). Four providers, one per size (4x2, 4x1, 2x2, 2x3), so the Android picker lists four entries; placing one opens the app's editor to pick which design of that size, the car and the look. Each placed widget's settings are saved under `widget:<id>` in the settings table and can be changed at any time from Settings, Your widgets, or the widget's own Settings on a long press. "Add to home screen" in the editor asks the launcher to place one. Flutter draws each widget off screen to a PNG (2.75x) and Android shows it; taps open the matching screen, Quick actions has four tap areas.
 - Limits: widgets redraw when the app's data changes and when the app comes back to the front. A trip that ends or a day that passes while the app is closed shows on the widget the next time the app opens. Parked map draws a placeholder map.
 - Not done: the Share menu import, the brush to fix cutout edges, the license plate blur.
 
