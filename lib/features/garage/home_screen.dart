@@ -7,11 +7,9 @@ import '../../ui/widgets/press_feedback.dart';
 import '../../ui/widgets/reminder_row.dart';
 import '../../ui/widgets/section_title.dart';
 import '../../ui/widgets/vehicle_cards.dart';
-import 'add_service_screen.dart';
 import 'add_vehicle_screen.dart';
 import 'garage_models.dart';
 import 'sold_cars_screen.dart';
-import 'update_mileage_sheet.dart';
 import 'vehicle_detail_screen.dart';
 
 /// Home (Garage). Built to docs/mockups/a_home.html.
@@ -47,8 +45,6 @@ class HomeScreen extends StatelessWidget {
     final vehicles = data.vehicles;
     // Home shows the few most urgent. The Reminders tab has the rest.
     final reminders = data.comingUp.take(comingUpLimit).toList();
-    final hero = vehicles.isEmpty ? null : vehicles.first;
-    final others = vehicles.skip(1).toList();
 
     return CustomScrollView(
       slivers: [
@@ -87,36 +83,25 @@ class HomeScreen extends StatelessWidget {
                               '${data.comingUp.length} ${data.comingUp.length == 1 ? 'reminder' : 'reminders'}',
                       style: AppText.body,
                     ),
-                    const SizedBox(height: 18),
-                    if (hero == null)
-                      _EmptyGarage(onAdd: () => _addCar(context))
-                    else
-                      VehicleHeroCard(
-                        name: hero.name,
-                        mileageText: hero.mileageText,
-                        status: hero.status,
-                        statusText: hero.statusText,
-                        progress: hero.progress,
-                        progressCaption: hero.progressCaption,
-                        onOpen: () => _open(context, hero),
-                        onUpdateMileage: () =>
-                            showUpdateMileageSheet(context, hero),
-                        onLogService: () => Navigator.of(context)
-                            .push(AddServiceScreen.route(hero)),
-                      ),
+                    const SizedBox(height: 6),
+                    if (vehicles.isEmpty) ...[
+                      const SizedBox(height: 12),
+                      _EmptyGarage(onAdd: () => _addCar(context)),
+                    ],
                   ],
                 ),
               ),
+              // Every car, most urgent first, in the compact card.
               SliverList.builder(
-                itemCount: others.length,
+                itemCount: vehicles.length,
                 itemBuilder: (context, i) => Padding(
                   padding: const EdgeInsets.only(top: 12),
                   child: VehicleCompactCard(
-                    name: others[i].name,
-                    mileageText: others[i].mileageText,
-                    status: others[i].status,
-                    statusText: others[i].statusText,
-                    onOpen: () => _open(context, others[i]),
+                    name: vehicles[i].name,
+                    mileageText: vehicles[i].mileageText,
+                    status: vehicles[i].status,
+                    statusText: vehicles[i].statusText,
+                    onOpen: () => _open(context, vehicles[i]),
                   ),
                 ),
               ),

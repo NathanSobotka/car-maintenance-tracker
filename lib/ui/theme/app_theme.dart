@@ -149,6 +149,13 @@ enum VehicleStatus {
 
   final Color background;
   final Color foreground;
+
+  /// The short words for the chip on a compact card.
+  String get label => switch (this) {
+        VehicleStatus.dueSoon => 'Due soon',
+        VehicleStatus.allCaughtUp => 'All caught up',
+        VehicleStatus.overdue => 'Overdue',
+      };
   final Color fill;
 }
 

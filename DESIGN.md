@@ -138,12 +138,18 @@ Build each of these as one reusable Flutter widget.
 
 Top to bottom:
 1. Title "Garage" with a soft "Add car" button on the right. A line underneath says how many vehicles and reminders there are.
-2. VehicleHeroCard for the vehicle with the most urgent reminder.
-3. VehicleCompactCard for each other vehicle.
+2. VehicleCompactCard for every vehicle, most urgent first.
+3. (Removed: the VehicleHeroCard. The user chose compact cards for every car, Dec 2026. This overrides the a_home mockup. The widget is kept in the code, unused. Update mileage and Log service are on the Vehicle detail screen: the Miles tile and Add service.)
 4. Section "Coming up" with a ReminderRow list across all vehicles, sorted by urgency.
 5. Bottom bar with Garage active.
 
 Data: Vehicles (nickname, year, make, model, trim, current mileage), Reminders (service type, due date, due mileage, completed), ServiceRecords (last service mileage for the progress bar).
+
+The compact card's chip shows a short status (Due soon, Overdue, All caught up). When something is due, a third line in the status color says what, for example "Oil change due in 350 mi".
+
+### Reminders tab
+
+Same layout as Home: title, a line of help, then one VehicleCompactCard per car whose second line counts reminders ("2 reminders, 7 not logged yet"). Tapping a card opens that car's reminders: "Back to reminders", the car name and mileage, Add reminder, every schedule item and one time reminder as a ReminderRow, and "Add a service to the schedule". The tab has its own Navigator like Garage, so the bottom bar stays.
 
 ### 2. Vehicle detail
 

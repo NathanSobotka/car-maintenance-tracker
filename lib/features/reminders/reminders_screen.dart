@@ -5,13 +5,26 @@ import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/app_buttons.dart';
 import '../../ui/widgets/press_feedback.dart';
 import '../../ui/widgets/reminder_row.dart';
+import '../../ui/widgets/vehicle_cards.dart';
 import '../garage/garage_models.dart';
 import 'reminder_sheets.dart';
 
-/// The Reminders tab: every car's reminders and schedule, grouped by car, most
-/// urgent first within each car.
+/// The Reminders tab: one card per car, like Home. Tapping a card opens that
+/// car's reminders.
 class RemindersScreen extends StatelessWidget {
   const RemindersScreen({super.key});
+
+  /// "3 reminders, 6 not logged yet".
+  static String summary(VehicleSummary vehicle) {
+    final items = vehicle.due.items;
+    final set = items.where((i) => !i.notLogged).length;
+    final notLogged = items.length - set;
+    final parts = [
+      '$set ${set == 1 ? 'reminder' : 'reminders'}',
+      if (notLogged > 0) '$notLogged not logged yet',
+    ];
+    return parts.join(', ');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -45,19 +58,24 @@ class RemindersScreen extends StatelessWidget {
                         Text(
                           cars.isEmpty
                               ? 'Add a car on the Garage tab first.'
-                              : 'Tap a service to change how often it is due.',
+                              : 'Pick a car to see and change its reminders.',
                           style: AppText.body,
                         ),
+                        const SizedBox(height: 6),
                       ],
                     ),
                   ),
                   SliverList.builder(
                     itemCount: cars.length,
                     itemBuilder: (context, i) => Padding(
-                      padding: const EdgeInsets.only(top: 24),
-                      child: VehicleRemindersSection(
-                        vehicle: cars[i],
-                        showName: true,
+                      padding: const EdgeInsets.only(top: 12),
+                      child: VehicleCompactCard(
+                        name: cars[i].name,
+                        mileageText: summary(cars[i]),
+                        status: cars[i].status,
+                        statusText: cars[i].statusText,
+                        onOpen: () => Navigator.of(context)
+                            .push(VehicleRemindersScreen.route(cars[i].id)),
                       ),
                     ),
                   ),
@@ -67,6 +85,64 @@ class RemindersScreen extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// Every reminder for one car, opened from its card on the Reminders tab.
+class VehicleRemindersScreen extends StatelessWidget {
+  const VehicleRemindersScreen({super.key, required this.vehicleId});
+
+  final int vehicleId;
+
+  static Route<void> route(int vehicleId) => MaterialPageRoute<void>(
+        builder: (_) => VehicleRemindersScreen(vehicleId: vehicleId),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final store = AppScope.of(context).garage;
+    return ColoredBox(
+      color: AppColors.background,
+      child: ListenableBuilder(
+        listenable: store,
+        builder: (context, _) {
+          // Null while loading, or once the car is sold or deleted.
+          final vehicle = store.data?.vehicleById(vehicleId);
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.screenSide,
+              AppSpace.detailTop,
+              AppSpace.screenSide,
+              24,
+            ),
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: PressFeedback(
+                  onTap: () => Navigator.of(context).maybePop(),
+                  child: Container(
+                    constraints:
+                        const BoxConstraints(minHeight: AppSpace.minTap),
+                    alignment: Alignment.centerLeft,
+                    child: Text('Back to reminders', style: AppText.link),
+                  ),
+                ),
+              ),
+              if (vehicle != null && !vehicle.isSold) ...[
+                Semantics(
+                  header: true,
+                  child: Text(vehicle.name, style: AppText.detailTitle),
+                ),
+                const SizedBox(height: 2),
+                Text(vehicle.mileageText, style: AppText.body),
+                const SizedBox(height: 16),
+                VehicleRemindersSection(vehicle: vehicle),
+              ],
+            ],
+          );
+        },
+      ),
     );
   }
 }

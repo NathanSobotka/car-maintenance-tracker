@@ -370,7 +370,9 @@ void main() {
       (tester) async {
     await pumpApp(tester);
 
-    await tester.tap(find.text('Update mileage'));
+    await tester.tap(find.text('2022 Honda Civic Sport'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Miles'));
     await tester.pumpAndSettle();
 
     // Lower than the current 48,250: refused.
@@ -383,6 +385,8 @@ void main() {
     await tester.tap(find.text('Save mileage'));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.text('Back to garage'));
+    await tester.pumpAndSettle();
     expect(find.textContaining('49,000 mi, updated'), findsOneWidget);
     final readings =
         await tester.runAsync(() => db.select(db.mileageReadings).get());
@@ -395,7 +399,9 @@ void main() {
       (tester) async {
     await pumpApp(tester);
 
-    await tester.tap(find.text('Log service'));
+    await tester.tap(find.text('2022 Honda Civic Sport'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add service'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Tire rotation'));
     await tester.pumpAndSettle();
@@ -520,8 +526,14 @@ void main() {
     await tester.tap(find.text('Reminders'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Tap a service to change how often it is due.'),
+    expect(find.text('Pick a car to see and change its reminders.'),
         findsOneWidget);
+    expect(find.text('2 reminders, 8 not logged yet'), findsOneWidget);
+    expect(find.text('0 reminders, 9 not logged yet'), findsOneWidget);
+
+    await tester.tap(find.text('2022 Honda Civic Sport'));
+    await tester.pumpAndSettle();
+    expect(find.text('Back to reminders'), findsOneWidget);
     expect(
       find.text('Every 5,000 mi or 6 months. '
           'Last done ${formatDate(oilDate)} at 45,800 mi'),
@@ -535,6 +547,8 @@ void main() {
       (tester) async {
     await pumpApp(tester);
     await tester.tap(find.text('Reminders'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('2022 Honda Civic Sport'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Oil change').first);
@@ -566,6 +580,8 @@ void main() {
     await pumpApp(tester);
     await tester.tap(find.text('Reminders'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('2022 Honda Civic Sport'));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Add reminder').first);
     await tester.pumpAndSettle();
@@ -592,6 +608,8 @@ void main() {
   testWidgets('Mark done ends a one time reminder', (tester) async {
     await pumpApp(tester);
     await tester.tap(find.text('Reminders'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('2022 Honda Civic Sport'));
     await tester.pumpAndSettle();
 
     // The Civic's own reminder is due soon, so it is the first row.

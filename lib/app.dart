@@ -122,6 +122,8 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   final GlobalKey<NavigatorState> _garageNavigator = GlobalKey<NavigatorState>();
+  final GlobalKey<NavigatorState> _remindersNavigator =
+      GlobalKey<NavigatorState>();
   int _tab = 0;
   ValueNotifier<String?>? _taps;
 
@@ -200,7 +202,16 @@ class _AppShellState extends State<AppShell> {
                         ),
                       ),
                     ),
-                    const RemindersScreen(),
+                    NavigatorPopHandler(
+                      onPopWithResult: (_) =>
+                          _remindersNavigator.currentState?.maybePop(),
+                      child: Navigator(
+                        key: _remindersNavigator,
+                        onGenerateRoute: (_) => MaterialPageRoute<void>(
+                          builder: (_) => const RemindersScreen(),
+                        ),
+                      ),
+                    ),
                     const _TabPlaceholder(title: 'History'),
                     const SettingsScreen(),
                   ],
@@ -209,10 +220,14 @@ class _AppShellState extends State<AppShell> {
               AppBottomBar(
                 selectedIndex: _tab,
                 onSelected: (i) {
-                  if (i == _tab && i == 0) {
-                    // Tapping Garage again returns to the garage list.
-                    _garageNavigator.currentState
-                        ?.popUntil((route) => route.isFirst);
+                  if (i == _tab) {
+                    // Tapping the open tab again returns to its list.
+                    final nav = switch (i) {
+                      0 => _garageNavigator,
+                      1 => _remindersNavigator,
+                      _ => null,
+                    };
+                    nav?.currentState?.popUntil((route) => route.isFirst);
                   }
                   setState(() => _tab = i);
                 },

@@ -13,7 +13,8 @@ BoxDecoration _cardDecoration() => BoxDecoration(
     );
 
 /// The car with the most urgent reminder: name, mileage, status chip, progress
-/// bar with a caption, and two buttons.
+/// bar with a caption, and two buttons. From the Home mockup. Not used since
+/// the user chose compact cards for every car on Home; kept to bring back.
 class VehicleHeroCard extends StatelessWidget {
   const VehicleHeroCard({
     super.key,
@@ -90,7 +91,9 @@ class VehicleHeroCard extends StatelessWidget {
   }
 }
 
-/// Every other car: name and mileage on the left, status chip on the right.
+/// A car on Home and the Reminders tab: name and a line of detail on the left,
+/// a short status chip on the right. When something is due, [statusText]
+/// ("Oil change due in 350 mi") shows as a third line in the status color.
 class VehicleCompactCard extends StatelessWidget {
   const VehicleCompactCard({
     super.key,
@@ -106,6 +109,8 @@ class VehicleCompactCard extends StatelessWidget {
   final VehicleStatus status;
   final String statusText;
   final VoidCallback onOpen;
+
+  bool get _showStatusLine => status != VehicleStatus.allCaughtUp;
 
   @override
   Widget build(BuildContext context) {
@@ -124,11 +129,18 @@ class VehicleCompactCard extends StatelessWidget {
                     Text(name, style: AppText.cardTitleSmall),
                     const SizedBox(height: 2),
                     Text(mileageText, style: AppText.body),
+                    if (_showStatusLine) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        statusText,
+                        style: AppText.body.copyWith(color: status.foreground),
+                      ),
+                    ],
                   ],
                 ),
               ),
               const SizedBox(width: 12),
-              StatusChip(status: status, text: statusText),
+              StatusChip(status: status, text: status.label),
             ],
           ),
         ),
