@@ -588,7 +588,7 @@ Sizes in the mockups are 350 wide for a 4 column widget, 170 wide for 2 columns,
 
 Every widget can use any of these looks. The user picks one when adding the widget and can change it later from the widget's settings. The style changes only the card (background, border, highlights) and the text contrast. Layout, sizes and content stay as specified above.
 
-Status: planned, and no mockup exists for these yet. The numbers below are starting values to tune on the real phone. Before anyone claims these match a mockup, make a mockup of each style first and measure from it.
+Status: mockup made 2026-12-09, `docs/mockups/widgets_styles.html` and `.png` (the Hero widget in all five styles over a busy wallpaper). It is a browser drawing, so the Frosted blur is a CSS blur that a real widget cannot do; on the phone it is an imitation. The numbers below are starting values to tune on the real phone. Liquid glass over a light wallpaper has the weakest contrast of the five (white text on a pale card), so check it against the 4.5 to 1 rule on the phone.
 
 | Style | Look | Starting values |
 |---|---|---|
