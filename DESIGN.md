@@ -1,6 +1,52 @@
 # Design: Option A, Dashboard cards
 
-This is the visual and layout guide for the app, based on mockup A. The mockups were static pictures, so everything here is a starting point to build from, not a final spec.
+This is the visual and layout guide for the app, based on mockup A. The Home screen, the Vehicle detail screen and the widgets must look exactly like the mockups saved in this repo. Everything else follows the same colors, type and patterns.
+
+## Match the mockups exactly
+
+### Source of truth
+
+The mockups are saved in this repo in `docs/mockups/`. Each one is a plain HTML file with every size, color and space written inline, plus a 2x picture of how it looks. Open the HTML in a browser, or read it, to get any measurement.
+
+| Screen or widget | HTML file | Picture |
+| --- | --- | --- |
+| Home (Garage) | docs/mockups/a_home.html | docs/mockups/a_home.png |
+| Vehicle detail, History tab | docs/mockups/a_vehicle_detail.html | docs/mockups/a_vehicle_detail.png |
+| Widgets on a home screen | docs/mockups/widgets_on_home_screen.html | docs/mockups/widgets_on_home_screen.png |
+| All widgets, dark and light | docs/mockups/widgets_all_dark_and_light.html | docs/mockups/widgets_all_dark_and_light.png |
+| Photo widgets | docs/mockups/widgets_photo.html | docs/mockups/widgets_photo.png |
+
+The drawn car used in the widgets is saved as `assets/images/car_top_view_grey.svg` and `assets/images/car_top_view_blue.svg`. Use these files, do not redraw the car.
+
+### Rules
+
+1. **One mockup pixel is one Flutter logical pixel** (the same as one dp on Android). A 20 pixel margin in the mockup is 20 in Flutter.
+2. **The mockup wins.** If this guide's text and a mockup ever disagree, build what the mockup shows, then fix the text here.
+3. **Use the exact hex values** from the Color table and the mockup files. Do not swap in Material theme colors or nearby shades.
+4. **Use the Inter font** at the exact sizes and weights listed. Bundle it in the app so it works offline. The photo widget headline uses weight 800.
+5. **Add nothing the mockup does not show:** no shadows, no gradients, no extra borders, no ripple colors that change the look of a card.
+6. **The words in the mockups are sample data.** Layout, sizes and colors must match. The text itself comes from the database.
+
+### What counts as covered
+
+- **Exact match required:** Home, Vehicle detail (History tab), and all eight widgets, in the sizes and states shown.
+- **Not in the mockups yet:** Add vehicle, Add service, Reminders, History, Settings and the other screens in "Screens still to design". Build them with the same colors, type, spacing, cards and buttons. They cannot be checked against a mockup until one exists.
+
+### Allowed differences
+
+- **Real content:** lists scroll, and names can wrap to two lines. The mockups show everything fitting on one screen.
+- **Phone width:** the mockups are 390 wide. Real phones vary, so cards stretch to fit while the 20 pixel side margins stay.
+- **Phone parts:** the status bar, the navigation bar and the dock in the widget pictures belong to the phone, not the app.
+- **Blur:** Android widgets cannot blur what is behind them, so the photo widgets use the see through fill described below.
+- **Text height:** the same font can sit 1 or 2 pixels differently between a browser and Flutter. That is fine. Anything bigger is a bug.
+
+### How to check a screen
+
+1. Run the app on a 390 by 844 device or emulator, so the width matches.
+2. Take a screenshot.
+3. Put it over the matching picture in `docs/mockups/` at 50 percent opacity in any image editor. Edges of cards, text lines, buttons and bars should land on top of each other.
+4. Go down the exact measurement tables below for any place that looks off.
+5. For widgets, add each widget to the home screen and compare it with `widgets_all_dark_and_light.png` and `widgets_photo.png`.
 
 ## Principles
 
@@ -110,6 +156,185 @@ Top to bottom:
 
 Data: Vehicles, ServiceRecords (sum of costs for the current year, count), Reminders for the Reminders tab.
 
+## Exact specs for the mockup screens
+
+All sizes are logical pixels. "Font" is size, then weight. Screen size in the mockup is 390 by 844. Colors are the tokens from the Color table.
+
+### Home screen (a_home)
+
+Screen background #F4F6FA. Content padding: 28 top, 20 left and right. The bottom bar sits on top of the content, so the scrolling area needs 72 pixels of bottom room.
+
+| Element | Measurements |
+| --- | --- |
+| Header row | Title on the left, button on the right, centered vertically |
+| Title "Garage" | Font 30, 700, text, no margin |
+| "Add car" button | Height 44, padding 0 16, radius 22, background primarySoft, text primarySoftText, font 14, 600 |
+| Subtitle | Margin top 2, font 14, 400, textMuted, "2 vehicles, 3 reminders" |
+| Hero card | Margin top 18, background surface, 1px border, radius 20, padding 20 |
+| Vehicle name | Font 20, 700, text |
+| Mileage | Margin top 2, font 15, 400, textMuted |
+| Status chip | Margin top 12, padding 5 vertical and 10 horizontal, radius 12, background warningBg, text warningText, font 13, 600, hugs its text |
+| Progress bar | Margin top 14, height 10, radius 5, track color border, fill warningFill at 85 percent of the width, same height and radius |
+| Bar caption | Margin top 8, font 13, 400, textMuted |
+| Hero buttons row | Margin top 16, two buttons of equal width, gap 10, height 44, radius 12 |
+| Update mileage button | Background primary, text white, font 15, 600 |
+| Log service button | Background surface, 1px border outline, text text, font 15, 600 |
+| Second vehicle card | Margin top 12, surface, 1px border, radius 20, padding 16 vertical and 20 horizontal, name and mileage on the left, chip on the right, centered vertically |
+| Second card name | Font 17, 700, text |
+| Second card mileage | Margin top 2, font 14, 400, textMuted |
+| All caught up chip | Padding 5 and 10, radius 12, background successBg, text successText, font 13, 600 |
+| "Coming up" heading | Margin 24 top and 10 bottom, font 18, 700, text |
+| Reminder list card | Surface, 1px border, radius 20, rows divided by 1px border lines (none under the last row) |
+| Reminder row | Padding 14 vertical and 16 horizontal, gap 12 between dot, text and value, centered vertically |
+| Row dot | 10 by 10, radius 5. Warning rows use warningFill, normal rows use primary |
+| Row title | Font 15, 600, text |
+| Row subtitle (vehicle) | Font 13, 400, textMuted |
+| Row value (miles or date) | Font 14, 600, text, right aligned |
+| Bottom bar | Height 72, background surface, 1px top border, four equal buttons |
+| Tab labels | Font 13. Active: 700, primaryText. Inactive: 500, textMuted |
+
+Row contents in the mockup: Oil change, Civic, 750 mi (warning dot). Tire rotation, Civic, Jun 1. Cabin air filter, F-150, Jul 15.
+
+### Vehicle detail screen, History tab (a_vehicle_detail)
+
+Screen background #F4F6FA. Content padding: 20 top, 20 left and right.
+
+| Element | Measurements |
+| --- | --- |
+| Back link "Back to garage" | Height 44, no padding, no background, font 15, 600, primaryText |
+| Title | No margin, font 24, 700, text, the full vehicle name |
+| Stat tile grid | Margin top 14, three equal columns, gap 10 |
+| Stat tile | Surface, 1px border, radius 14, padding 12 |
+| Stat value | Font 18, 700, text |
+| Stat label | Margin top 2, font 12, 400, textMuted. Can wrap to two lines ("Spent this year") |
+| Tabs row | Margin top 16, 1px bottom line in outline, three equal tabs |
+| Tab | Height 44, no background. Active: 3px bottom line in primary, font 14, 700, primaryText. Inactive: font 14, 500, textMuted |
+| Record list | Margin top 12, cards stacked with gap 10 |
+| Service record card | Surface, 1px border, radius 16, padding 14 vertical and 16 horizontal, text on the left, cost on the right, centered vertically |
+| Record title | Font 16, 600, text |
+| Record subtitle | Margin top 2, font 13, 400, textMuted, date then mileage, for example "Mar 12, 45,800 mi" |
+| Record cost | Font 15, 600, text |
+| "Add service" button | Fixed 20 from each side and 88 from the bottom, height 52, radius 26, background primary, text white, font 16, 700 |
+| Bottom bar | Same as the Home screen, Garage tab active |
+
+Record contents in the mockup: Oil change, Mar 12, 45,800 mi, $74. Tire rotation, Jan 28, 43,900 mi, $35. Front brake pads, Nov 3, 41,200 mi, $289. Engine air filter, Sep 15, 39,600 mi, $28. Stat tiles: 48,250 Miles, $612 Spent this year, 14 Services.
+
+### Widgets
+
+#### Theme values
+
+| Value | Dark | Light | Photo |
+| --- | --- | --- | --- |
+| Background | #121214 | #FFFFFF | rgba(34,29,26,0.78) |
+| Border (1px) | #2A2A2E | #E4E4E7 | rgba(255,255,255,0.20) |
+| Text | #F4F4F5 | #18181B | #FFFFFF |
+| Muted text | #A1A1AA | #52525B | #D6CFC8 |
+| Empty track | #2E2E33 | #E4E4E7 | rgba(255,255,255,0.20) |
+| Accent (due soon) | #FBBF24 | #D97706 | #FBBF24 |
+| Grey dot | #71717A | #A1A1AA | not used |
+| Map pin | #60A5FA | #2563EB | not used |
+| Map ground | #1F1F23 | #E4E4E7 | not used |
+| Map roads | #3A3A40 | #FFFFFF | not used |
+
+Every widget: corner radius 28, 1px border, content clipped to the rounded shape, font Inter. Widths below are for a 4 column widget (350) and a 2 column widget (170). Offsets are measured inside the border from the top left corner of the widget.
+
+The drawn car is the SVG from `assets/images/`, 160 by 300, turned 90 degrees clockwise so the nose points right. The grey car is used on the dark and light widgets, the blue one on the photo widgets. A box size below means the size of the SVG before it is turned. The turned car is that box with width and height swapped, centered on the same point.
+
+#### Hero, 4 by 2 (350 by 170)
+
+| Element | Measurements |
+| --- | --- |
+| Vehicle name | Left 18, top 16, font 15, 600, muted |
+| Miles number "750" | Margin top 4, font 46, 700, line height 1.05, text. Followed by " mi" in font 18, 600, muted |
+| Caption "to oil change" | Font 13, 400, muted |
+| Next line | Left 18, bottom 14, font 13, muted for "Next: " and text, 600 for the service and date |
+| Car | Box 96 by 180, left 200, top minus 5, turned 90 degrees |
+
+#### Coming up, 4 by 2 (350 by 170)
+
+| Element | Measurements |
+| --- | --- |
+| Content padding | 14 top, 18 left and right |
+| Heading "Civic, coming up" | Font 13, muted, margin bottom 6 |
+| Row | Height 36, gap 10, 1px bottom line in the border color except on the last row |
+| Dot | 9 by 9, radius 5. First row accent, others grey dot |
+| Service name | Font 14, 600, text, fills the row |
+| Value | Font 13, 400, muted |
+
+#### Driven this week, 4 by 2 (350 by 170)
+
+| Element | Measurements |
+| --- | --- |
+| Label "Driven this week" | Left 18, top 16, font 13, muted |
+| Number "142" | Margin top 4, font 34, 700, text. Followed by " mi" in font 15, 600, muted |
+| Caption "Tracked by Bluetooth" | Margin top 4, font 12, muted |
+| Bars | Right 16, bottom 14, seven columns each 22 wide with gap 6, bottoms aligned |
+| Bar | Width 14, radius 5. Heights Monday to Sunday: 40, 22, 58, 10, 48, 70, 16. Today (Saturday in the mockup) uses accent, the rest use the empty track color |
+| Day letter | Font 11, muted, margin top 5 under its bar |
+
+#### Oil ring, 2 by 2 (170 by 170)
+
+| Element | Measurements |
+| --- | --- |
+| Ring | 96 by 96 at left 37, top 14. Radius 40, stroke 8, rounded ends, starts at the top and runs clockwise. Track uses the empty track color, progress uses accent (85 percent in the mockup) |
+| Number in the ring | Centered, font 24, 700, text |
+| Title "Oil change" | Top 118, centered, font 15, 600 |
+| Subtitle "Civic, miles left" | Centered, margin top 2, font 12, muted |
+
+#### Parked car, 2 by 2 (170 by 170)
+
+| Element | Measurements |
+| --- | --- |
+| Map | Full width, 92 tall, at the top, ground color from the theme |
+| Roads | Three straight roads in the road color: one from the left edge at height 62 to the right edge at height 40, 8 thick. One from the top at x 60 to the bottom at x 84, 6 thick. One from the top at x 118 to the bottom at x 130, 5 thick |
+| Pin | Circle at x 92, y 50, radius 9, pin color, with a white dot of radius 3.5 in the middle |
+| Text block | Padding 8 vertical and 14 horizontal |
+| "Parked 2:09 PM" | Font 12, muted |
+| "0.4 mi away" | Margin top 1, font 15, 600, text |
+
+Map positions above are for the drawn placeholder map. A real map shows the real parking spot with the pin in the same place and the same size.
+
+#### Strip, 4 by 1 (350 by 80)
+
+| Element | Measurements |
+| --- | --- |
+| Layout | One row, padding 0 18, gap 12, centered vertically |
+| Ring | 48 by 48, radius 19, stroke 5, no number inside |
+| Title "Oil in 750 mi" | Font 16, 700, text |
+| Subtitle "Civic, 48,250 mi est." | Font 12, muted |
+| Right block | Right aligned. "Tires" font 12, muted. "Jun 1" font 15, 600, text |
+
+#### Photo hero, 4 by 3 (350 by 284), photo theme
+
+| Element | Measurements |
+| --- | --- |
+| Vehicle name | Left 18, top 14, capitals, font 13, 700, letter spacing 1 |
+| "Updated 9:41 AM" | Right 18, top 15, font 12, muted |
+| Headline "ALL" over "GOOD" | Left 18, top 38, font 54, weight 800, line height 0.92, letter spacing minus 1.5 |
+| Car | Blue car, box 96 by 180, left 187, top 25, turned 90 degrees. It sits in front of the headline and covers the end of the last word, and must not touch the progress row |
+| Progress row | Left and right 18, top 170 |
+| "Oil life" | Font 13, muted |
+| Miles left | Right aligned, number font 20, 700, then " mi left" in font 13, 600, muted. Baseline aligned with the label |
+| Progress bar | Margin top 6, height 7, radius 4, track rgba(255,255,255,0.20), fill accent at 85 percent |
+| Quick buttons | Left and right 18, bottom 14, four equal buttons, gap 8 |
+| Quick button | Height 50, radius 14, background rgba(255,255,255,0.10), 1px border rgba(255,255,255,0.18), icon 18 by 18 with a 2px white stroke and round ends, label under it in font 11, 500, gap 3, everything centered |
+| Button labels and icons | Log (plus), Miles (gauge arc with a needle), Parked (map pin), Recalls (shield). The icon paths are in widgets_photo.html |
+
+#### Garage stack, 4 by 3 (350 by 240), photo theme
+
+| Element | Measurements |
+| --- | --- |
+| Outer widget | Padding 12, two cards stacked with gap 8 |
+| Vehicle card | Height 104, radius 20, background rgba(255,255,255,0.08), 1px border rgba(255,255,255,0.14) |
+| Name | Left 16, top 14, font 16, 700 |
+| Mileage | Margin top 2, font 13, muted, for example "48,250 mi est." |
+| Status row | Margin top 8, font 13, dot 8 by 8 with radius 4, gap 6. Dot is accent for due soon and #86EFAC for all good |
+| Car | Blue car, box 56 by 106, left 204, top minus 4, turned 90 degrees |
+
+#### How the widgets sit in the widget pictures
+
+In `widgets_on_home_screen`, the widgets are 20 from each side and start 56 from the top, with a gap of 12 between rows. The two 2 by 2 widgets sit side by side with a gap of 10. In `widgets_photo` the gap between the two widgets is 14. The rounded dock at the bottom of those pictures is the phone's own dock, not part of the app.
+
 ## Status rules
 
 These are suggestions for the first version.
@@ -156,6 +381,7 @@ These were not in the mockups. Keep the same cards, colors and buttons.
 - Inter can come from the google_fonts package or be bundled as a font asset. Bundling works offline from the first launch, so it is the safer choice for this app.
 - Use NavigationBar for the bottom bar, Card with a 1px border and zero elevation for cards, and FilledButton, OutlinedButton and FilledButton.tonal for the three button styles.
 - Keep the home screen scrollable with the bottom bar fixed. The mockups showed it all fitting on one screen, but real data will not.
+- Register the two car drawings in `pubspec.yaml` under assets (`assets/images/`) and draw them with the flutter_svg package. Widgets on the Android home screen are drawn natively, so the car also has to be handed to the widget as an image (see the widget notes).
 - Add semantic labels on every icon only button, and do not rely on color alone for status. The chip text says the status in words.
 
 ## Mileage tracking and reminders
@@ -435,4 +661,4 @@ Notes:
 
 ## Mockup reference
 
-The mockup boards are named "A Home" and "A Vehicle detail" in the shared mockup canvas. The widget boards are named "Widgets on the home screen", "All widgets, dark and light" and "Photo widgets". The Photo widgets board uses the drawn car where the real photo cutout will go. The other options on that canvas (A2, A3, A4, B to I) are alternatives and are not part of this guide. A2 is the dark version of this design and A4 shows a tile grid layout, so they are good sources if you want a dark theme or a more compact home screen later.
+The exact files are in `docs/mockups/` (see "Match the mockups exactly" at the top). The same designs are also on the shared mockup canvas as the boards "A Home" and "A Vehicle detail". The widget boards are named "Widgets on the home screen", "All widgets, dark and light" and "Photo widgets". The Photo widgets board uses the drawn car where the real photo cutout will go. The other options on that canvas (A2, A3, A4, B to I) are alternatives and are not part of this guide. A2 is the dark version of this design and A4 shows a tile grid layout, so they are good sources if you want a dark theme or a more compact home screen later.
