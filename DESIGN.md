@@ -427,14 +427,14 @@ Decisions and limits:
 | --- | --- |
 | MileageReadings (new) | vehicleId, mileage, readAt, source (manual, service, trip estimate) |
 | Trips (new) | vehicleId, startedAt, endedAt, distanceMiles |
-| Vehicles | bluetoothName, bluetoothAddress, trackingEnabled, gpsCalibration (starts at 1.0) |
+| Vehicles | trackingMode (written: bluetooth or manual, default manual), soldDate, soldMileage, soldPrice (written); bluetoothName, bluetoothAddress, gpsCalibration (starts at 1.0) still to add |
 | Reminders | estimatedDueDate (worked out from the daily average, replaced on every update) |
 
 ### Interface changes
 
 - **Update mileage sheet:** one number field. Saving it adds a MileageReadings row and recalculates reminders.
 - **Reminder rows and chips:** a mileage reminder also shows its estimated date, for example "750 mi, about Aug 19". Use the same Due soon rules as before, applied to the estimate.
-- **Vehicle detail, Details tab:** shows the linked Bluetooth device, tracking on or off, and the current correction factor in plain words.
+- **Vehicle detail, Details tab:** shows the tracking mode (Bluetooth or Manual), the linked Bluetooth device if any, and the current correction factor in plain words.
 - **Settings:** a "Mileage tracking" section with the monthly nudge switch, the Bluetooth device picker, the tracking switch and the battery tip.
 - **Trips list:** a simple list of recent trips with distance and date, each swipeable to delete.
 
@@ -442,6 +442,42 @@ Decisions and limits:
 
 - Is a monthly mileage nudge acceptable, or would it get ignored? If it would be ignored, photo of the odometer is the next idea to try.
 - Should the app ask to confirm the estimated mileage after a few weeks of trips, for example "Is your odometer around 48,900?"
+
+## Cars you no longer own
+
+Status: the database part is written (not compiled or tested). The screens are planned.
+
+Two different actions, kept apart so nobody loses history by accident:
+
+| Action | What it does | Undo |
+|---|---|---|
+| **Sold or no longer own it** (the normal choice) | Hides the car from Home. Keeps every service record, receipt photo and trip. Ends its reminders and cancels their notifications. Saves the sold date, the mileage at sale and the sale price (all optional). | Yes: "Restore" on the sold car |
+| **Delete permanently** | Removes the car, its records, reminders and trips for good | No |
+
+- **Where:** Vehicle detail, the three dot menu, "Sold or no longer own". "Delete permanently" is a second, red item in the same menu, below it.
+- **Sold sheet:** date (defaults to today), mileage (defaults to the current mileage), price (optional), and a "Mark as sold" button. A short line says history is kept.
+- **Delete confirm:** a dialog that names the car and says how many service records will go, with the red button labeled "Delete car and records". Offer "Export history first" (CSV or PDF) in the same dialog. Use slide to confirm for the final step.
+- **Where sold cars live:** a "Sold cars" row at the bottom of Home, or in Settings, opening a simple list with sold date and a Restore action. Hidden when there are none.
+- **After marking sold:** the car's widgets show "Sold" with the sold date, and stop updating. The Bluetooth link is turned off for that car, and the Bluetooth device can be linked to a new car. The service history PDF is still available, which is handy for the buyer.
+- **Database:** Vehicles has soldDate, soldMileage and soldPrice (null soldDate means still owned). `markSold`, `restoreVehicle`, `deleteVehicle` and `watchSoldVehicles` are in `lib/data/database.dart`. Notifications cannot be cancelled from the database layer, so the screen code that calls `markSold` or `deleteVehicle` must cancel that car's scheduled notifications first.
+- **Edge case:** if the user deletes their only car, Home shows the "Add your first car" empty state.
+
+## Manual mileage mode (cars without Bluetooth)
+
+Status: planned. This is the same fail safe described above, now a proper per car setting, so a car with no Bluetooth (or a user who does not want location tracking) works fully.
+
+- **A per car setting:** Vehicles has `trackingMode`, either `bluetooth` or `manual`. New cars start as `manual`, so nothing is needed to get going. The user can switch to Bluetooth later from the Details tab or Settings, after picking a Bluetooth device.
+- **What manual mode does:**
+  - The Update mileage sheet (one number) is the main way to keep mileage current. It is one tap from Home and from the car's widget ("Miles" button).
+  - Every typed mileage and every logged service adds a MileageReadings row.
+  - The app works out the daily average from those readings and estimates each mileage reminder's due date, then reschedules the date notification (see "Version 1" above).
+  - A monthly "Update your mileage?" notification asks for a fresh number. In manual mode it is on by default, and the day is chosen in Settings. If the user ignores it twice, reminders show "estimate may be out of date" instead of a confident date.
+  - Each service record has a mileage field, so logging a service also corrects the mileage.
+- **What manual mode does not do:** no GPS, no background location permission, no trips list, and no automatic parking spot (the user can still drop a pin by hand from the Parked widget or the car's menu).
+- **Labeling:** mileage in manual mode is shown as the typed number and its date ("48,250 mi, updated Mar 12"), not as "est.". Estimated due dates are always labeled as estimates.
+- **Mixed households:** one car on Bluetooth and another on manual works. Each car uses its own setting.
+- **Switching:** Bluetooth to manual keeps all old trips and the calibration factor. Manual to Bluetooth starts tracking from the next drive. The first typed odometer reading after the switch sets the starting point.
+- **Fallback inside Bluetooth mode:** if a car on Bluetooth has no trips for a while (phone left at home, tracking blocked by battery settings), show "No trips recorded lately. Update your mileage?" and treat the typed reading as the truth.
 
 ## Planned features
 

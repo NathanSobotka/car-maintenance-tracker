@@ -66,7 +66,7 @@
    "models": [
     {
      "name": "A3",
-     "yearStart": 1996,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "Premium",
@@ -78,7 +78,7 @@
     },
     {
      "name": "A4",
-     "yearStart": 1995,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "Premium",
@@ -101,7 +101,7 @@
     },
     {
      "name": "A6",
-     "yearStart": 1995,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "Premium",
@@ -173,7 +173,7 @@
     },
     {
      "name": "3 Series",
-     "yearStart": 1975,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "320i",
@@ -196,7 +196,7 @@
     },
     {
      "name": "5 Series",
-     "yearStart": 1972,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "530i",
@@ -353,7 +353,7 @@
     },
     {
      "name": "Escalade",
-     "yearStart": 1999,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "Luxury",
@@ -378,7 +378,7 @@
    "models": [
     {
      "name": "Silverado 1500",
-     "yearStart": 1999,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "WT",
@@ -479,7 +479,7 @@
     },
     {
      "name": "Tahoe",
-     "yearStart": 1995,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "LS",
@@ -492,7 +492,7 @@
     },
     {
      "name": "Suburban",
-     "yearStart": 1935,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "LS",
@@ -505,7 +505,7 @@
     },
     {
      "name": "Malibu",
-     "yearStart": 1964,
+     "yearStart": 2000,
      "yearEnd": 2024,
      "trims": [
       "LS",
@@ -516,7 +516,7 @@
     },
     {
      "name": "Impala",
-     "yearStart": 1958,
+     "yearStart": 2000,
      "yearEnd": 2020,
      "trims": [
       "LS",
@@ -537,7 +537,7 @@
     },
     {
      "name": "Camaro",
-     "yearStart": 1967,
+     "yearStart": 2000,
      "yearEnd": 2024,
      "trims": [
       "1LS",
@@ -552,7 +552,7 @@
     },
     {
      "name": "Corvette",
-     "yearStart": 1953,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "Stingray",
@@ -616,7 +616,7 @@
    "models": [
     {
      "name": "Charger",
-     "yearStart": 1966,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "SXT",
@@ -630,7 +630,7 @@
     },
     {
      "name": "Challenger",
-     "yearStart": 1970,
+     "yearStart": 2000,
      "yearEnd": 2023,
      "trims": [
       "SXT",
@@ -644,7 +644,7 @@
     },
     {
      "name": "Durango",
-     "yearStart": 1998,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "SXT",
@@ -669,7 +669,7 @@
     },
     {
      "name": "Grand Caravan",
-     "yearStart": 1984,
+     "yearStart": 2000,
      "yearEnd": 2020,
      "trims": [
       "SE",
@@ -691,7 +691,7 @@
     },
     {
      "name": "Avenger",
-     "yearStart": 1995,
+     "yearStart": 2000,
      "yearEnd": 2014,
      "trims": [
       "SE",
@@ -712,7 +712,7 @@
     },
     {
      "name": "Viper",
-     "yearStart": 1992,
+     "yearStart": 2000,
      "yearEnd": 2017,
      "trims": [
       "Base",
@@ -728,7 +728,7 @@
    "models": [
     {
      "name": "F-150",
-     "yearStart": 1975,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "XL",
@@ -745,7 +745,7 @@
     },
     {
      "name": "F-250 Super Duty",
-     "yearStart": 1999,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "XL",
@@ -759,7 +759,7 @@
     },
     {
      "name": "Ranger",
-     "yearStart": 1983,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "XL",
@@ -834,7 +834,7 @@
     },
     {
      "name": "Explorer",
-     "yearStart": 1991,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "Base",
@@ -849,7 +849,7 @@
     },
     {
      "name": "Expedition",
-     "yearStart": 1997,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "XL",
@@ -862,7 +862,7 @@
     },
     {
      "name": "Mustang",
-     "yearStart": 1965,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "EcoBoost",
@@ -941,7 +941,7 @@
    "models": [
     {
      "name": "Sierra 1500",
-     "yearStart": 1999,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "Pro",
@@ -1000,7 +1000,7 @@
     },
     {
      "name": "Yukon",
-     "yearStart": 1992,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "SLE",
@@ -1072,7 +1072,7 @@
    "models": [
     {
      "name": "Civic",
-     "yearStart": 1973,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "LX",
@@ -1088,7 +1088,7 @@
     },
     {
      "name": "Accord",
-     "yearStart": 1976,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "LX",
@@ -1135,7 +1135,7 @@
     },
     {
      "name": "CR-V",
-     "yearStart": 1997,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "LX",
@@ -1176,7 +1176,7 @@
     },
     {
      "name": "Odyssey",
-     "yearStart": 1995,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "LX",
@@ -1215,7 +1215,7 @@
    "models": [
     {
      "name": "Accent",
-     "yearStart": 1995,
+     "yearStart": 2000,
      "yearEnd": 2022,
      "trims": [
       "SE",
@@ -1225,7 +1225,7 @@
     },
     {
      "name": "Elantra",
-     "yearStart": 1991,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "SE",
@@ -1238,7 +1238,7 @@
     },
     {
      "name": "Sonata",
-     "yearStart": 1989,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "SE",
@@ -1412,7 +1412,7 @@
    "models": [
     {
      "name": "Wrangler",
-     "yearStart": 1987,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "Sport",
@@ -1439,7 +1439,7 @@
     },
     {
      "name": "Grand Cherokee",
-     "yearStart": 1993,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "Laredo",
@@ -1454,7 +1454,7 @@
     },
     {
      "name": "Cherokee",
-     "yearStart": 1984,
+     "yearStart": 2000,
      "yearEnd": 2023,
      "trims": [
       "Latitude",
@@ -1610,7 +1610,7 @@
     },
     {
      "name": "Sportage",
-     "yearStart": 1995,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "LX",
@@ -1705,7 +1705,7 @@
    "models": [
     {
      "name": "IS",
-     "yearStart": 1999,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "IS 300",
@@ -1716,7 +1716,7 @@
     },
     {
      "name": "ES",
-     "yearStart": 1989,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "ES 250",
@@ -1749,7 +1749,7 @@
     },
     {
      "name": "RX",
-     "yearStart": 1998,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "RX 350",
@@ -1782,7 +1782,7 @@
     },
     {
      "name": "LX",
-     "yearStart": 1996,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "LX 600",
@@ -1899,7 +1899,7 @@
     },
     {
      "name": "MX-5 Miata",
-     "yearStart": 1990,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "Sport",
@@ -1924,7 +1924,7 @@
     },
     {
      "name": "C-Class",
-     "yearStart": 1994,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "C 300",
@@ -1934,7 +1934,7 @@
     },
     {
      "name": "E-Class",
-     "yearStart": 1993,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "E 350",
@@ -1945,7 +1945,7 @@
     },
     {
      "name": "S-Class",
-     "yearStart": 1972,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "S 500",
@@ -2062,7 +2062,7 @@
    "models": [
     {
      "name": "Altima",
-     "yearStart": 1993,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "S",
@@ -2075,7 +2075,7 @@
     },
     {
      "name": "Sentra",
-     "yearStart": 1982,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "S",
@@ -2096,7 +2096,7 @@
     },
     {
      "name": "Maxima",
-     "yearStart": 1981,
+     "yearStart": 2000,
      "yearEnd": 2023,
      "trims": [
       "S",
@@ -2143,7 +2143,7 @@
     },
     {
      "name": "Pathfinder",
-     "yearStart": 1986,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "S",
@@ -2166,7 +2166,7 @@
     },
     {
      "name": "Frontier",
-     "yearStart": 1998,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "S",
@@ -2289,7 +2289,7 @@
    "models": [
     {
      "name": "Impreza",
-     "yearStart": 1993,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "Base",
@@ -2300,7 +2300,7 @@
     },
     {
      "name": "Legacy",
-     "yearStart": 1990,
+     "yearStart": 2000,
      "yearEnd": 2025,
      "trims": [
       "Base",
@@ -2346,7 +2346,7 @@
     },
     {
      "name": "Forester",
-     "yearStart": 1998,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "Base",
@@ -2359,7 +2359,7 @@
     },
     {
      "name": "Outback",
-     "yearStart": 1995,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "Base",
@@ -2451,7 +2451,7 @@
    "models": [
     {
      "name": "Camry",
-     "yearStart": 1983,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "LE",
@@ -2464,7 +2464,7 @@
     },
     {
      "name": "Corolla",
-     "yearStart": 1968,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "L",
@@ -2493,7 +2493,7 @@
     },
     {
      "name": "RAV4",
-     "yearStart": 1996,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "LE",
@@ -2535,7 +2535,7 @@
     },
     {
      "name": "Tacoma",
-     "yearStart": 1995,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "SR",
@@ -2563,7 +2563,7 @@
     },
     {
      "name": "4Runner",
-     "yearStart": 1984,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "SR5",
@@ -2588,7 +2588,7 @@
     },
     {
      "name": "Land Cruiser",
-     "yearStart": 1958,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "1958",
@@ -2611,7 +2611,7 @@
     },
     {
      "name": "Sienna",
-     "yearStart": 1998,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "LE",
@@ -2624,7 +2624,7 @@
     },
     {
      "name": "Avalon",
-     "yearStart": 1995,
+     "yearStart": 2000,
      "yearEnd": 2022,
      "trims": [
       "XLE",
@@ -2690,7 +2690,7 @@
    "models": [
     {
      "name": "Jetta",
-     "yearStart": 1980,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "S",
@@ -2702,7 +2702,7 @@
     },
     {
      "name": "Golf",
-     "yearStart": 1974,
+     "yearStart": 2000,
      "yearEnd": null,
      "trims": [
       "S",
@@ -2713,7 +2713,7 @@
     },
     {
      "name": "Passat",
-     "yearStart": 1990,
+     "yearStart": 2000,
      "yearEnd": 2022,
      "trims": [
       "S",

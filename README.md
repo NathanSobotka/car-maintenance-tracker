@@ -23,7 +23,7 @@ The tables are written in Drift in `lib/data/tables.dart`.
 
 | Table | Main columns |
 | --- | --- |
-| Vehicles | nickname, year, makeId, modelId, trimId (from the catalog), customMake, customModel, customTrim (for cars not in the catalog), vin, currentMileage |
+| Vehicles | nickname, year, makeId, modelId, trimId (from the catalog), customMake, customModel, customTrim (for cars not in the catalog), vin, currentMileage, trackingMode (manual or bluetooth), soldDate, soldMileage, soldPrice (set when you no longer own the car) |
 | ServiceRecords | vehicleId, type, serviceDate, mileage, cost, notes, photoPath |
 | Reminders | vehicleId, serviceType, dueDate, dueMileage, repeatMonths, repeatMiles, completed, notificationId |
 
@@ -41,7 +41,7 @@ A reminder must have a due date, a due mileage, or both. Deleting a vehicle dele
 
 The catalog covers 27 brands, around 230 models and around 1,000 trims: Toyota, Nissan, Mazda, Honda, Ford, Chevrolet, Kia, Hyundai, Dodge, Jeep, Ram, Chrysler, GMC, Subaru, Volkswagen, BMW, Mercedes-Benz, Audi, Lexus, Tesla, Acura, Infiniti, Genesis, Buick, Cadillac, Mitsubishi and Volvo.
 
-It was written from general knowledge, not pulled from an official source. Models and years are solid, but trims change from year to year, so treat the trims as a starting list. That is why Vehicles has custom make, model and trim columns, so a car that is missing never blocks someone.
+It only lists model years 2000 and newer. It was written from general knowledge, not pulled from an official source. Models and years are solid, but trims change from year to year, so treat the trims as a starting list. That is why Vehicles has custom make, model and trim columns, so a car that is missing never blocks someone.
 
 To add or fix cars:
 1. Edit `data/catalog.txt` (one model per line, the format is explained at the top of the file).

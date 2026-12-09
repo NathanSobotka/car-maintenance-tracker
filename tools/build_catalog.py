@@ -19,6 +19,8 @@ for n, line in enumerate(src.read_text().splitlines(), 1):
     make, model, start, end, trims = parts
     if not start.isdigit() or (end and not end.isdigit()):
         sys.exit(f"line {n}: bad year: {line}")
+    if int(start) < 2000 or (end and int(end) < 2000):
+        sys.exit(f"line {n}: years before 2000 are not kept: {line}")
     trim_list = [t.strip() for t in trims.split(";") if t.strip()]
     if len(set(trim_list)) != len(trim_list):
         sys.exit(f"line {n}: duplicate trim: {line}")

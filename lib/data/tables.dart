@@ -54,6 +54,17 @@ class Vehicles extends Table {
   TextColumn get vin => text().nullable()();
   IntColumn get currentMileage => integer().withDefault(const Constant(0))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  // How mileage is kept up to date: 'bluetooth' (automatic trips) or 'manual'
+  // (typed readings only). Manual is the default so a car with no Bluetooth
+  // works from day one.
+  TextColumn get trackingMode => text().withDefault(const Constant('manual'))();
+
+  // Set when the car is sold or otherwise no longer owned. The car is hidden
+  // from the main list but its history is kept. Null means still owned.
+  DateTimeColumn get soldDate => dateTime().nullable()();
+  IntColumn get soldMileage => integer().nullable()();
+  RealColumn get soldPrice => real().nullable()();
 }
 
 class ServiceRecords extends Table {

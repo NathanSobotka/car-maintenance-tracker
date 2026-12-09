@@ -58,7 +58,47 @@ class AppDatabase extends _$AppDatabase {
 
   // User data basics.
 
-  Stream<List<Vehicle>> watchVehicles() => select(vehicles).watch();
+  /// Cars you still own.
+  Stream<List<Vehicle>> watchVehicles() =>
+      (select(vehicles)..where((t) => t.soldDate.isNull())).watch();
+
+  /// Cars you no longer own, newest sale first.
+  Stream<List<Vehicle>> watchSoldVehicles() => (select(vehicles)
+        ..where((t) => t.soldDate.isNotNull())
+        ..orderBy([(t) => OrderingTerm.desc(t.soldDate)]))
+      .watch();
+
+  /// Marks a car as no longer owned. Keeps its records, and ends its active
+  /// reminders so nothing keeps nagging. The caller must also cancel the
+  /// scheduled notifications for those reminders.
+  Future<void> markSold(
+    int vehicleId, {
+    DateTime? soldDate,
+    int? soldMileage,
+    double? soldPrice,
+  }) =>
+      transaction(() async {
+        await (update(vehicles)..where((t) => t.id.equals(vehicleId))).write(
+          VehiclesCompanion(
+            soldDate: Value(soldDate ?? DateTime.now()),
+            soldMileage: Value(soldMileage),
+            soldPrice: Value(soldPrice),
+          ),
+        );
+        await (update(reminders)
+              ..where((t) => t.vehicleId.equals(vehicleId)))
+            .write(const RemindersCompanion(completed: Value(true)));
+      });
+
+  /// Brings a sold car back to the main list. Its reminders stay ended.
+  Future<void> restoreVehicle(int vehicleId) =>
+      (update(vehicles)..where((t) => t.id.equals(vehicleId)))
+          .write(const VehiclesCompanion(soldDate: Value(null)));
+
+  /// Permanently deletes a car with all its service records and reminders
+  /// (the foreign keys cascade). This cannot be undone.
+  Future<void> deleteVehicle(int vehicleId) =>
+      (delete(vehicles)..where((t) => t.id.equals(vehicleId))).go();
 
   Stream<List<ServiceRecord>> watchServiceRecords(int vehicleId) =>
       (select(serviceRecords)

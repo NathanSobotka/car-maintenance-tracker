@@ -53,6 +53,8 @@ Goal: add, edit and delete your own cars.
 - Add vehicle form with make, model and trim dropdowns from the catalog, with typed entry as a fallback.
 - Drivetrain, paint color and VIN fields. Add the Drift migration for any new columns.
 - Home and detail screens read from the database instead of sample data.
+- "Sold or no longer own" (keeps history, ends reminders, can be restored) and "Delete permanently" actions, plus the Sold cars list. See DESIGN.md, Cars you no longer own.
+- Per car tracking mode, manual by default, so a car with no Bluetooth works from the start.
 - Done when: you add your real car and it shows on Home after restarting the app.
 - Model: Sonnet. Haiku for catalog additions (for example, adding drivetrain choices to data/catalog.txt).
 
@@ -68,7 +70,7 @@ Goal: log what you did to the car.
 
 ### Phase 4: Reminders and the fail safe mileage estimate
 
-Goal: dependable reminders that work with no Bluetooth tracking at all.
+Goal: dependable reminders that work with no Bluetooth tracking at all. Manual mode (see DESIGN.md, Manual mileage mode) is built here and stays as the fallback for every car.
 
 - Editable maintenance intervals per vehicle (miles, months, or both, whichever comes first).
 - Daily average miles and the estimated due date.
