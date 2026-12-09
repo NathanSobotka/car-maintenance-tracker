@@ -253,4 +253,139 @@ void main() {
     expect((await db.vehicleById(1))!.currentMileage, 105000);
     expect(await db.setting('nudge_enabled'), isNull);
   });
+  group('specs and recalls', () {
+    late AppDatabase db;
+    late int car;
+
+    setUp(() async {
+      db = AppDatabase.forTesting(NativeDatabase.memory());
+      car = await db.addVehicle(
+        VehiclesCompanion.insert(nickname: 'Rogue', year: 2016),
+      );
+    });
+    tearDown(() => db.close());
+
+    RecallsCompanion recall(String number, {String summary = 'Seat issue'}) =>
+        RecallsCompanion.insert(
+          vehicleId: car,
+          campaignNumber: number,
+          summary: Value(summary),
+        );
+
+    test('a typed spec is saved, replaced and removed', () async {
+      await db.saveUserSpec(car, 'oilType', ' 0W-20 ');
+      var specs = await db.allSpecs();
+      expect(specs.single.value, '0W-20');
+      expect(specs.single.source, 'user');
+      expect(specs.single.verified, isFalse);
+
+      await db.setSpecVerified(specs.single.id, true);
+      expect((await db.allSpecs()).single.verified, isTrue);
+
+      // Changing the value clears the tick: it has not been checked.
+      await db.saveUserSpec(car, 'oilType', '5W-30');
+      specs = await db.allSpecs();
+      expect(specs.single.value, '5W-30');
+      expect(specs.single.verified, isFalse);
+
+      await db.saveUserSpec(car, 'oilType', '   ');
+      expect(await db.allSpecs(), isEmpty);
+    });
+
+    test('a lookup fills specs but never overwrites what you typed', () async {
+      await db.saveUserSpec(car, 'engineSize', '2.0 L (typed)');
+      final saved = await db.saveLookedUpSpecs(
+        car,
+        {'engineSize': '2.5 L', 'cylinders': '4', 'driveType': '  '},
+        'vin',
+      );
+      expect(saved, 1); // only cylinders: engine size is yours, drive is blank
+      final byKey = {for (final s in await db.allSpecs()) s.specKey: s};
+      expect(byKey['engineSize']!.value, '2.0 L (typed)');
+      expect(byKey['engineSize']!.source, 'user');
+      expect(byKey['cylinders']!.source, 'vin');
+      expect(byKey.containsKey('driveType'), isFalse);
+
+      // A later lookup replaces an older lookup value and resets the tick.
+      await db.setSpecVerified(byKey['cylinders']!.id, true);
+      await db.saveLookedUpSpecs(car, {'cylinders': '6'}, 'epa');
+      final again = (await db.allSpecs()).firstWhere((s) => s.specKey == 'cylinders');
+      expect([again.value, again.source, again.verified], ['6', 'epa', false]);
+    });
+
+    test('a recall check adds new recalls and reports only those', () async {
+      var added = await db.mergeRecalls(car, [recall('16V244000'), recall('17V716000')]);
+      expect(added.map((r) => r.campaignNumber), ['16V244000', '17V716000']);
+      expect((await db.allRecalls()).every((r) => r.status == 'new'), isTrue);
+
+      added = await db.mergeRecalls(car, [recall('16V244000'), recall('23V093000')]);
+      expect(added.map((r) => r.campaignNumber), ['23V093000']);
+      expect(await db.allRecalls(), hasLength(3));
+    });
+
+    test('a recall you marked fixed stays fixed, and its text can update',
+        () async {
+      await db.mergeRecalls(car, [recall('16V244000')]);
+      final id = (await db.allRecalls()).single.id;
+      await db.setRecallStatus(id, 'fixed');
+
+      final added = await db.mergeRecalls(car, [recall('16V244000', summary: 'Reworded')]);
+      expect(added, isEmpty);
+      final r = (await db.allRecalls()).single;
+      expect(r.status, 'fixed');
+      expect(r.summary, 'Reworded');
+    });
+
+    test('opening the list marks new recalls seen, nothing else', () async {
+      await db.mergeRecalls(car, [recall('A'), recall('B'), recall('C')]);
+      final all = await db.allRecalls();
+      await db.setRecallStatus(all[1].id, 'dismissed');
+      await db.markRecallsSeen(car);
+      final byNumber = {for (final r in await db.allRecalls()) r.campaignNumber: r.status};
+      expect(byNumber, {'A': 'seen', 'B': 'dismissed', 'C': 'seen'});
+    });
+
+    test('deleting a car deletes its specs and recalls', () async {
+      await db.saveUserSpec(car, 'oilType', '0W-20');
+      await db.mergeRecalls(car, [recall('16V244000')]);
+      await db.deleteVehicle(car);
+      expect(await db.allSpecs(), isEmpty);
+      expect(await db.allRecalls(), isEmpty);
+    });
+  });
+
+  test('upgrading from schema 4 adds specs and recalls and keeps the car',
+      () async {
+    final db = AppDatabase.forTesting(
+      NativeDatabase.memory(
+        setup: (raw) {
+          raw.execute('''
+            CREATE TABLE vehicles (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              nickname TEXT NOT NULL,
+              year INTEGER NOT NULL,
+              make_id INTEGER, model_id INTEGER, trim_id INTEGER,
+              custom_make TEXT, custom_model TEXT, custom_trim TEXT,
+              vin TEXT, drivetrain TEXT, paint_color TEXT,
+              current_mileage INTEGER NOT NULL DEFAULT 0,
+              created_at INTEGER NOT NULL DEFAULT 0,
+              tracking_mode TEXT NOT NULL DEFAULT 'manual',
+              sold_date INTEGER, sold_mileage INTEGER, sold_price REAL
+            )
+          ''');
+          raw.execute("INSERT INTO vehicles (nickname, year, current_mileage) VALUES ('Rogue', 2016, 105000)");
+          raw.execute('PRAGMA user_version = 4');
+        },
+      ),
+    );
+    addTearDown(db.close);
+
+    expect((await db.vehicleById(1))!.currentMileage, 105000);
+    await db.saveUserSpec(1, 'oilType', '0W-20');
+    await db.mergeRecalls(1, [
+      RecallsCompanion.insert(vehicleId: 1, campaignNumber: '16V244000'),
+    ]);
+    expect(await db.allSpecs(), hasLength(1));
+    expect(await db.allRecalls(), hasLength(1));
+  });
 }

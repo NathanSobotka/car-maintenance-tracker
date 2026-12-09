@@ -20,6 +20,8 @@ part 'database.g.dart'; // made by: dart run build_runner build
     ReceiptPhotos,
     MaintenanceIntervals,
     AppSettings,
+    VehicleSpecs,
+    Recalls,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -29,7 +31,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -72,6 +74,11 @@ class AppDatabase extends _$AppDatabase {
             for (final car in cars) {
               await _seedScheduleSql(car.read<int>('id'));
             }
+          }
+          // Version 5: specs (with where each came from) and recalls.
+          if (from < 5) {
+            await m.createTable(vehicleSpecs);
+            await m.createTable(recalls);
           }
         },
         beforeOpen: (details) async {
@@ -136,6 +143,8 @@ class AppDatabase extends _$AppDatabase {
           receiptPhotos,
           maintenanceIntervals,
           appSettings,
+          vehicleSpecs,
+          recalls,
         ]),
       );
 
@@ -348,6 +357,138 @@ class AppDatabase extends _$AppDatabase {
 
   Future<void> deleteReminder(int id) =>
       (delete(reminders)..where((t) => t.id.equals(id))).go();
+
+  // Specs.
+
+  Future<List<VehicleSpec>> allSpecs() => select(vehicleSpecs).get();
+
+  /// Saves one spec the user typed. An empty value removes it.
+  Future<void> saveUserSpec(int vehicleId, String key, String value) async {
+    final text = value.trim();
+    if (text.isEmpty) {
+      await (delete(vehicleSpecs)
+            ..where((t) => t.vehicleId.equals(vehicleId) & t.specKey.equals(key)))
+          .go();
+      return;
+    }
+    await into(vehicleSpecs).insert(
+      VehicleSpecsCompanion.insert(
+        vehicleId: vehicleId,
+        specKey: key,
+        value: text,
+        source: 'user',
+      ),
+      onConflict: DoUpdate(
+        (_) => VehicleSpecsCompanion(
+          value: Value(text),
+          source: const Value('user'),
+          // A changed value has not been checked yet.
+          verified: const Value(false),
+          updatedAt: Value(DateTime.now()),
+        ),
+        target: [vehicleSpecs.vehicleId, vehicleSpecs.specKey],
+      ),
+    );
+  }
+
+  /// Saves what a lookup found ([source] is "vin" or "epa"). A lookup never
+  /// overwrites something the user typed. Returns how many were saved.
+  Future<int> saveLookedUpSpecs(
+    int vehicleId,
+    Map<String, String> values,
+    String source,
+  ) async {
+    return transaction(() async {
+      final existing = await (select(vehicleSpecs)
+            ..where((t) => t.vehicleId.equals(vehicleId)))
+          .get();
+      final typed = {
+        for (final s in existing)
+          if (s.source == 'user') s.specKey,
+      };
+      var saved = 0;
+      for (final entry in values.entries) {
+        if (typed.contains(entry.key) || entry.value.trim().isEmpty) continue;
+        await into(vehicleSpecs).insert(
+          VehicleSpecsCompanion.insert(
+            vehicleId: vehicleId,
+            specKey: entry.key,
+            value: entry.value.trim(),
+            source: source,
+          ),
+          onConflict: DoUpdate(
+            (_) => VehicleSpecsCompanion(
+              value: Value(entry.value.trim()),
+              source: Value(source),
+              verified: const Value(false),
+              updatedAt: Value(DateTime.now()),
+            ),
+            target: [vehicleSpecs.vehicleId, vehicleSpecs.specKey],
+          ),
+        );
+        saved++;
+      }
+      return saved;
+    });
+  }
+
+  Future<void> setSpecVerified(int id, bool verified) =>
+      (update(vehicleSpecs)..where((t) => t.id.equals(id)))
+          .write(VehicleSpecsCompanion(verified: Value(verified)));
+
+  Future<void> deleteSpec(int id) =>
+      (delete(vehicleSpecs)..where((t) => t.id.equals(id))).go();
+
+  // Recalls.
+
+  Future<List<Recall>> allRecalls() => select(recalls).get();
+
+  /// Adds the recalls a check found. A campaign already saved keeps its status
+  /// (so a recall marked fixed stays fixed). Returns the ones never seen
+  /// before, for the notification.
+  Future<List<Recall>> mergeRecalls(
+    int vehicleId,
+    List<RecallsCompanion> found,
+  ) {
+    return transaction(() async {
+      final existing = await (select(recalls)
+            ..where((t) => t.vehicleId.equals(vehicleId)))
+          .get();
+      final known = {for (final r in existing) r.campaignNumber: r};
+      final added = <Recall>[];
+      for (final r in found) {
+        final number = r.campaignNumber.value;
+        final old = known[number];
+        if (old == null) {
+          final id = await into(recalls).insert(r);
+          added.add(await (select(recalls)..where((t) => t.id.equals(id))).getSingle());
+        } else {
+          // The maker may reword it. The user's status stays.
+          await (update(recalls)..where((t) => t.id.equals(old.id))).write(
+            RecallsCompanion(
+              component: r.component,
+              summary: r.summary,
+              consequence: r.consequence,
+              remedy: r.remedy,
+              manufacturer: r.manufacturer,
+              parkIt: r.parkIt,
+              reportDate: r.reportDate,
+            ),
+          );
+        }
+      }
+      return added;
+    });
+  }
+
+  Future<void> setRecallStatus(int id, String status) =>
+      (update(recalls)..where((t) => t.id.equals(id)))
+          .write(RecallsCompanion(status: Value(status)));
+
+  /// Opening the list counts as seeing every new recall for the car.
+  Future<void> markRecallsSeen(int vehicleId) => (update(recalls)
+        ..where((t) => t.vehicleId.equals(vehicleId) & t.status.equals('new')))
+      .write(const RecallsCompanion(status: Value('seen')));
 
   // Settings.
 

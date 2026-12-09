@@ -174,3 +174,49 @@ class AppSettings extends Table {
   @override
   Set<Column> get primaryKey => {key};
 }
+
+/// One spec of a car, such as its engine size or oil type. Added in schema
+/// version 5. [source] says where the value came from ("vin", "epa" or "user"),
+/// and [verified] is the user's tick that they checked it.
+class VehicleSpecs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get vehicleId =>
+      integer().references(Vehicles, #id, onDelete: KeyAction.cascade)();
+
+  /// A `SpecField` name, for example "engineSize".
+  TextColumn get specKey => text()();
+  TextColumn get value => text()();
+  TextColumn get source => text()();
+  BoolColumn get verified => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+        {vehicleId, specKey},
+      ];
+}
+
+/// A safety recall found for a car. Added in schema version 5. [status] is
+/// "new" (not looked at yet), "seen", "fixed" or "dismissed". Recalls found by
+/// make, model and year say a recall exists for that kind of car, not whether
+/// this one was repaired, so the user marks it fixed.
+class Recalls extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get vehicleId =>
+      integer().references(Vehicles, #id, onDelete: KeyAction.cascade)();
+  TextColumn get campaignNumber => text()();
+  TextColumn get component => text().withDefault(const Constant(''))();
+  TextColumn get summary => text().withDefault(const Constant(''))();
+  TextColumn get consequence => text().withDefault(const Constant(''))();
+  TextColumn get remedy => text().withDefault(const Constant(''))();
+  TextColumn get manufacturer => text().withDefault(const Constant(''))();
+  BoolColumn get parkIt => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get reportDate => dateTime().nullable()();
+  TextColumn get status => text().withDefault(const Constant('new'))();
+  DateTimeColumn get firstSeenAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+        {vehicleId, campaignNumber},
+      ];
+}
