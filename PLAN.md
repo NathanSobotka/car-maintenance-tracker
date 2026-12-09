@@ -40,6 +40,8 @@ Goal: the project builds and shows something on your phone.
 
 Goal: the app looks like the mockups, using sample data.
 
+Status: built and checked against the mockup PNGs in a 390 by 844 render (borders, dividers and the bottom bar on the same pixel, text within 1 pixel). The on-phone check is still to do. Home and Vehicle detail read from `lib/sample/sample_data.dart` until Phase 2. Other buttons say "not built yet" when tapped.
+
 - AppTheme with the color, text and spacing tokens from DESIGN.md. Bundle the Inter font.
 - Bottom navigation, Home screen and Vehicle detail screen, built to the exact numbers in DESIGN.md.
 - Add `lib/ui/motion.dart` with the motion tokens, and the basic press feedback.

@@ -113,7 +113,7 @@ Font family: Inter.
 | Chip radius | 12 |
 | Card button radius | 12 |
 | Main floating button | Full width, height 52, radius 26 |
-| Bottom tab bar | Height 72, 1px top border |
+| Bottom tab bar | Height 72 plus a 1px top border, 73 in total (measured from a_home.png, where the border starts at y 771 on an 844 tall screen) |
 | Minimum tap target | 44 by 44 |
 
 ## Components
@@ -190,7 +190,7 @@ Screen background #F4F6FA. Content padding: 28 top, 20 left and right. The botto
 | Row title | Font 15, 600, text |
 | Row subtitle (vehicle) | Font 13, 400, textMuted |
 | Row value (miles or date) | Font 14, 600, text, right aligned |
-| Bottom bar | Height 72, background surface, 1px top border, four equal buttons |
+| Bottom bar | Height 72 plus the 1px top border (73 in total), background surface, four equal text buttons |
 | Tab labels | Font 13. Active: 700, primaryText. Inactive: 500, textMuted |
 
 Row contents in the mockup: Oil change, Civic, 750 mi (warning dot). Tire rotation, Civic, Jun 1. Cabin air filter, F-150, Jul 15.
@@ -379,7 +379,11 @@ These were not in the mockups. Keep the same cards, colors and buttons.
 
 - Build a single AppTheme class that holds the color and text style tokens above, and use it through ThemeData instead of hardcoding hex values in widgets.
 - Inter can come from the google_fonts package or be bundled as a font asset. Bundling works offline from the first launch, so it is the safer choice for this app.
-- Use NavigationBar for the bottom bar, Card with a 1px border and zero elevation for cards, and FilledButton, OutlinedButton and FilledButton.tonal for the three button styles.
+- The bottom bar, cards and buttons are small custom widgets in `lib/ui/widgets/`, not NavigationBar, Card or the Material buttons. The mockup bar is text only with no icons or selection pill, and the cards have no elevation and no ripple, so the stock widgets would add things the mockup does not show.
+- **Borders:** use `Container` (not `DecoratedBox`) for anything with a 1px border. `Container` adds the border width to the padding, like CSS does. `DecoratedBox` only paints it, which puts content 1px off.
+- **Line height:** the mockups were drawn in a browser, which rounds Inter's ascent (0.96875 em) and descent (0.2412 em) to whole pixels, so a 15px line is 19px tall and a 13px line is 16px. `AppText.lineHeightFor` copies that. Without an explicit height Flutter adds the font's line gap, and every text block is about 15 percent too tall.
+- **Inter** is one variable font (`assets/fonts/Inter.ttf`, with its license beside it). Weight is set on the wght axis in `AppText`. Text in the mockup PNGs is set about a quarter pixel per character tighter than Flutter sets it, so long lines are 2 to 3 percent narrower there. That comes from the browser's rendering, so it is left alone.
+- **Checking a screen without a phone:** a widget test can render the app at 390 by 844 with Inter loaded and write a 2x PNG, which diffs cleanly against the mockup PNG. In Phase 1 every card edge, divider and the bottom bar landed on the same pixel as the mockup, and text rows were within 1 pixel.
 - Keep the home screen scrollable with the bottom bar fixed. The mockups showed it all fitting on one screen, but real data will not.
 - Register the two car drawings in `pubspec.yaml` under assets (`assets/images/`) and draw them with the flutter_svg package. Widgets on the Android home screen are drawn natively, so the car also has to be handed to the widget as an image (see the widget notes).
 - Add semantic labels on every icon only button, and do not rely on color alone for status. The chip text says the status in words.
