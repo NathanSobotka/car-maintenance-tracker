@@ -147,6 +147,8 @@ These were not in the mockups. Keep the same cards, colors and buttons.
 12. **Backup and restore.** In Settings, with the last backup time.
 13. **Specs review.** The grouped specs screen shown after adding a car.
 14. **Receipt viewer.** Full screen photo with pinch to zoom.
+15. **Car photo.** Source picker, crop, cutout preview and paint color.
+16. **Widget setup.** Pick the vehicle, the theme and which service the ring shows.
 
 ## Flutter notes
 
@@ -221,23 +223,77 @@ Status: planned, not built yet. Each feature lists what it does, how it should w
 
 ### 1. Home screen widgets
 
-Widgets show the most useful numbers without opening the app. The mockups are in the shared canvas under "Home screen widgets". They use a dark, monochrome look inspired by the reference screenshot, with a light version of each.
+Widgets show the most useful numbers without opening the app. The mockups are in the shared canvas under "Home screen widgets", "All widgets, dark and light" and "Photo widgets". The look is inspired by the reference screenshots: dark and monochrome, with the car as the centerpiece.
 
-| Widget | Size | Shows |
+#### Widget list
+
+| Widget | Size | Mockup board |
 | --- | --- | --- |
-| Hero | 4 by 2 | Car picture, miles to the next service, the next reminder after it |
-| Coming up | 4 by 2 | The next three reminders with a colored dot for urgency |
-| Driven this week | 4 by 2 | Miles this week from Bluetooth trips, with a bar for each day |
-| Oil ring | 2 by 2 | A ring for how much of the oil interval is used, and miles left |
-| Parked car | 2 by 2 | A small map with the parking spot, time parked, distance away |
-| Strip | 4 by 1 | Ring, the next service, and the next date |
+| Photo hero | 4 by 3 | Photo widgets |
+| Garage stack | 4 by 3 | Photo widgets |
+| Hero | 4 by 2 | All widgets, Widgets on the home screen |
+| Coming up | 4 by 2 | All widgets, Widgets on the home screen |
+| Driven this week | 4 by 2 | All widgets, Widgets on the home screen |
+| Oil ring | 2 by 2 | All widgets, Widgets on the home screen |
+| Parked car | 2 by 2 | All widgets, Widgets on the home screen |
+| Strip | 4 by 1 | All widgets, Widgets on the home screen |
 
-How it should work:
-- Each widget is set up for one vehicle. If there are two cars, you can add two widgets.
-- Tapping a widget opens the app on that vehicle. Tapping the Parked car widget opens the parking map.
-- Widgets refresh when something changes (a trip ends, mileage is updated, a service is logged) and on a timer in the background. Android limits how often widgets can refresh by timer, so do not promise live numbers.
-- Widgets follow the phone's light or dark setting.
-- Android widgets are built with native Android code, so Flutter needs a bridge to hand the data over. Check the current options (the home_widget package is one to look at) before building.
+Sizes in the mockups are 350 wide for a 4 column widget, 170 wide for 2 columns, and 80, 170 or 284 tall for 1, 2 or 3 rows. Real sizes depend on the phone, so build every widget to stretch.
+
+#### Shared rules
+
+- **One vehicle per widget.** Setting up a widget asks which vehicle and which theme (dark, light, or follow the phone). Two cars means two widgets, or one Garage stack.
+- **Shape:** corner radius 28, inner padding 18, Inter font.
+- **Dark theme colors:** background #121214, border #2A2A2E, text #F4F4F5, muted text #A1A1AA, empty track #2E2E33, warning accent #FBBF24, map pin #60A5FA.
+- **Light theme colors:** background #FFFFFF, border #E4E4E7, text #18181B, muted text #52525B, empty track #E4E4E7, warning accent #D97706, map pin #2563EB.
+- **Photo widgets** use a see through dark card over the wallpaper: background about 78 percent of #221D1A, a thin white border at 20 percent, muted text #D6CFC8. Android widgets cannot blur what is behind them, so this is as close to frosted glass as it gets.
+- **Status words and colors (dark):** ALL GOOD in white, DUE SOON in #FBBF24, OVERDUE in #FCA5A5, RECALL in #FCA5A5. If several apply, the most urgent wins: RECALL and OVERDUE, then DUE SOON, then ALL GOOD.
+- **Mileage is labeled "est."** whenever it comes from Bluetooth trips and has not been confirmed by a real odometer reading.
+- **Refresh:** widgets update when something changes (a trip ends, mileage is updated, a service is logged, a photo is saved) and on a background timer. Android limits how often a timer can refresh a widget, so do not promise live numbers.
+- **Tapping:** the widget body opens the vehicle detail screen. Specific buttons and the Parked car widget open their own screens, as listed below.
+- **Technical note:** Android widgets are built with native Android code, so Flutter needs a bridge to pass data and images to them. Check the current options (the home_widget package is one to look at) before building. Android refuses a widget whose images are too large, so every image sent to a widget is shrunk first.
+
+#### Photo hero (4 by 3)
+
+- **Top row:** vehicle nickname in capitals on the left, "Updated" time on the right.
+- **Headline:** the status word (ALL GOOD, DUE SOON, OVERDUE, RECALL) in very large heavy type, two lines when it needs them, with the car picture overlapping the end of it.
+- **Car picture:** the cutout of the user's own car. If there is no photo, the drawn car in the vehicle's paint color.
+- **Progress row:** "Oil life" label, miles left in bold, and a thin bar. The row shows whichever service is closest to due.
+- **Four quick buttons**, each with an icon and a label. Log opens Add service for this vehicle. Miles opens the Update mileage sheet. Parked opens the parking map. Recalls opens the recall list.
+- **Empty states:** no photo means the drawn car. No mileage estimate yet means the progress row says "Add your mileage" and the Miles button is highlighted.
+
+#### Garage stack (4 by 3)
+
+- **Two vehicle cards** stacked inside one widget, each with the name, estimated mileage, a colored dot and a status line such as "Oil in 750 mi" or "All good", and a small car picture on the right.
+- Tapping a card opens that vehicle. With one vehicle, use Photo hero instead.
+- With more than two vehicles, show the two most urgent.
+
+#### Hero (4 by 2)
+
+- Vehicle name, miles to the next service in very large type, the words "to oil change" (or whichever service is next), the next reminder after it, and the car picture on the right.
+
+#### Coming up (4 by 2)
+
+- A heading "Civic, coming up" and the next three reminders, each with a dot (accent for due soon, grey otherwise), the service name, and miles or date on the right. Tapping a row opens that reminder.
+
+#### Driven this week (4 by 2)
+
+- Miles driven this week as a large number, the words "Tracked by Bluetooth", and seven bars for Monday to Sunday with today's bar in the accent color. Data comes from trips.
+- If tracking is off, show "Turn on trip tracking" instead of the chart.
+
+#### Oil ring (2 by 2)
+
+- A ring for how much of the interval is used, miles left in the middle, the service name and vehicle below. The service shown is the one closest to due, not always oil.
+
+#### Parked car (2 by 2)
+
+- A small map with a pin, "Parked" with the time, and the distance from you. Tapping opens the full parking map.
+- If the car is in use right now, it says "In use" with no map.
+- If there is no saved spot yet, it says "No parking spot yet".
+
+#### Strip (4 by 1)
+
+- A small ring, the next service in bold, the vehicle and estimated mileage under it, and the next date on the right.
 
 ### 2. Recall checks
 
@@ -333,6 +389,31 @@ Do not promise that every spec is filled in automatically. Say what is filled in
 
 The vehicle catalog needs one more change: add drivetrain as a field, so "Rogue SV" and "Rogue SV AWD" are different cars.
 
+### 8. Car photo and cutout
+
+What it does: shows your own car in the vehicle cards and the widgets, with the background removed, like the reference screenshots.
+
+Where the picture comes from:
+1. **Camera.** Take a photo in the app.
+2. **Gallery.** Pick an existing photo.
+3. **Screenshots.** Pick a screenshot from the gallery, or use Android's Share menu from any app and choose this app, then pick which vehicle the picture is for.
+4. **A ready made PNG with a see through background,** for example one made with Samsung's cut out tool in the Gallery. The app detects the see through background and skips the cutout step.
+
+How it works:
+1. **Crop.** A crop screen opens first. For screenshots, start the crop box on the largest area that is not the status bar, the navigation bar or text, and let the user adjust it.
+2. **Cutout.** The app removes the background on the phone, so the photo does not leave the phone. Google's ML Kit has a subject cutout feature that is worth checking for this. Confirm which Flutter package or native bridge works before building.
+3. **Preview.** Show the cutout on a copy of the Photo hero widget and the vehicle card. Offer "Try again", "Use without cutout" (the whole photo in a rounded rectangle), and later a small brush to erase or restore edges.
+4. **Save.** Keep the original and the cutout, plus a shrunken copy for widgets (about 600 pixels on the longest side).
+5. **Paint color.** Also ask for the car's color. It tints the drawn car used when there is no photo.
+
+Photo tips shown to the user: a side or three quarter view, the whole car in the frame, landscape orientation, a plain background and good light. Dark cars in dim light cut out poorly.
+
+Notes:
+- Use photos you took or have the right to use.
+- The cutout can fail when the car is the same color as its background. That is why "Use without cutout" exists.
+- Later idea: blur the license plate.
+- Photos are part of the backup.
+
 ### Data model additions for these features
 
 | Table | Purpose and main columns |
@@ -342,7 +423,7 @@ The vehicle catalog needs one more change: add drivetrain as a field, so "Rogue 
 | MaintenanceIntervals | vehicleId, serviceType, intervalMiles, intervalMonths, enabled, isCustom, defaultMiles, defaultMonths |
 | ReceiptPhotos | serviceRecordId, filePath, addedAt (replaces the photoPath column on ServiceRecords) |
 | VehicleSpecs | vehicleId, group, name, value, source (vin, epa, manual, suggested), checked, updatedAt |
-| Vehicles | add drivetrain, lastRecallCheckAt |
+| Vehicles | add drivetrain, lastRecallCheckAt, paintColor, photoOriginalPath, photoCutoutPath, photoWidgetPath |
 | BackupLog | createdAt, destination, sizeBytes, success |
 
 ### Open questions for these features
@@ -350,7 +431,8 @@ The vehicle catalog needs one more change: add drivetrain as a field, so "Rogue 
 - Which map should the parking screen use, Google Maps (needs a key) or OpenStreetMap (no key)?
 - For specs, is typing in the manual specs once per car acceptable, or is a paid data source worth looking at?
 - Should backups stay manual for the first version?
+- Which cutout method is acceptable if the on phone one is not good enough: a manual brush, or sending the photo to an outside service?
 
 ## Mockup reference
 
-The mockup boards are named "A Home" and "A Vehicle detail" in the shared mockup canvas. The widget boards are named "Widgets on the home screen" and "All widgets, dark and light". The other options on that canvas (A2, A3, A4, B to I) are alternatives and are not part of this guide. A2 is the dark version of this design and A4 shows a tile grid layout, so they are good sources if you want a dark theme or a more compact home screen later.
+The mockup boards are named "A Home" and "A Vehicle detail" in the shared mockup canvas. The widget boards are named "Widgets on the home screen", "All widgets, dark and light" and "Photo widgets". The Photo widgets board uses the drawn car where the real photo cutout will go. The other options on that canvas (A2, A3, A4, B to I) are alternatives and are not part of this guide. A2 is the dark version of this design and A4 shows a tile grid layout, so they are good sources if you want a dark theme or a more compact home screen later.
