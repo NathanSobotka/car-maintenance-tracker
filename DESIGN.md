@@ -398,7 +398,7 @@ These were not in the mockups. Keep the same cards, colors and buttons.
 
 ## Mileage tracking and reminders
 
-Status: the fail safe (manual mileage and date estimates) is built in Phase 4. Bluetooth trip tracking is Phase 7.
+Status: the fail safe (manual mileage and date estimates) is built in Phase 4. Bluetooth trip tracking is Phase 7, designed in "Phase 7 build design" below.
 
 Bluetooth tracking is the main way the app keeps mileage current. Manual mileage entries and the date estimates are the fail safe, used when tracking misses a trip, the phone was left behind, or tracking is switched off.
 
@@ -464,6 +464,47 @@ Decisions and limits:
 
 - Is a monthly mileage nudge acceptable, or would it get ignored? If it would be ignored, photo of the odometer is the next idea to try.
 - Should the app ask to confirm the estimated mileage after a few weeks of trips, for example "Is your odometer around 48,900?"
+
+### Phase 7 build design
+
+Written before building, as PLAN.md asks. Choices made on 2026-12-09.
+
+**Who does what.** The Kotlin side tracks drives, because Flutter is not running when the phone connects in your pocket. The Drift database stays owned by Dart. Kotlin never writes to it.
+
+1. **Link (Dart to Kotlin).** Settings saves the car's Bluetooth name and address on the vehicle. After every garage change, Dart sends the list of owned cars in Bluetooth mode (address, vehicle id, short name) to Kotlin, which keeps it in SharedPreferences. A sold car or a car in manual mode is not on the list, so its device is ignored.
+2. **Connect.** A manifest receiver for `BluetoothDevice.ACTION_ACL_CONNECTED` and `ACTION_ACL_DISCONNECTED` (both are exempt from Android's implicit broadcast limits) checks the address against the list. On connect it starts `TripService`, a foreground service of type `location`, with a quiet ongoing notification ("Tracking a drive in your Rogue, 3.2 mi").
+3. **Measure.** `TripService` asks the platform `LocationManager` for GPS fixes every second (no Google Play services dependency). `DistanceMeter` (plain Kotlin, unit tested) adds up the distance:
+   - Fixes worse than 30 m accuracy are skipped.
+   - Distance is measured from an anchor point. The anchor only moves once the phone is clearly away from it (more than the larger of 8 m and the two fixes' average accuracy), so GPS jitter while stopped at a light adds nothing and no distance is lost on slow streets.
+   - A jump faster than 70 m/s (157 mph) is a bad fix and is dropped.
+   - The trip's progress is saved every 15 seconds, so a killed service loses at most 15 seconds of driving.
+4. **Disconnect.** The trip ends. Trips under 0.1 mile (sitting in the car) are dropped. The parking spot is the best accuracy fix from the last 2 minutes, because the last fix in a garage is often poor. If the service was killed, the receiver ends the saved trip itself and uses the phone's last known location for parking.
+5. **Hand over (Kotlin to Dart).** Finished trips and parking spots go into a small queue file. Each event has a random id. When the app opens, comes to the front, or is told a trip just ended, Dart reads the queue, inserts the events into Drift (the id is unique, so an event can never be counted twice), then tells Kotlin to delete them.
+6. **A safety stop.** A trip that runs over 8 hours ends on its own.
+
+**When Android blocks the start.** Android 12 and newer only let a background app start a location service in some cases. One of them is when battery optimization is off for the app, which is Samsung's "Unrestricted" setting. The setup screen checks it and asks for it. If the start is still refused, the app posts a notification, "Tap to track this drive", and tapping it starts tracking. Location must be "Allow all the time", and Bluetooth needs the Nearby devices permission (Android 12 and newer).
+
+**Database (schema 6).**
+- Vehicles: `bluetoothName`, `bluetoothAddress`, `gpsCalibration` (starts at 1.0).
+- Trips: vehicleId, eventId (unique), startedAt, endedAt, rawMiles (what GPS measured), isTest.
+- ParkedLocations: vehicleId, eventId (unique), latitude, longitude, accuracyMeters, parkedAt. Only the newest 10 per car are kept.
+
+**Estimated mileage.** The typed mileage stays the firm number. Overdue still comes only from firm facts.
+- Estimated mileage = the newest typed reading (manual or service) + each later trip's rawMiles × the car's calibration. Test trips never count.
+- When the estimate is above the typed number, Home and Vehicle detail show it with "est." ("48,612 mi est."). The Update mileage sheet still asks for the real odometer.
+- Reminders use the estimate for Due soon and for the estimated due date ("probably due now" when the estimate has passed the due mileage). The daily average gets the estimate as an extra, newest point, so trips keep the date estimates current without typing.
+
+**Calibration.** When you type an odometer reading for a car in Bluetooth mode, the app compares the miles since the previous typed reading with the raw GPS miles of the trips between them (pure Dart, unit tested):
+- It only learns from at least 25 GPS miles.
+- It only learns when the two agree within 10 percent. A bigger gap means a missed trip (phone at home) or a passenger's phone, not GPS error.
+- It blends the new ratio in by weight (more miles, more weight, at most half), and the factor stays between 0.95 and 1.05, so one bad entry cannot wreck it.
+- The Details tab says it in words, for example "GPS reads about 0.4% low, corrected", or "Not calibrated yet".
+
+**Screens.**
+- Settings, Mileage tracking: one row per car, opening a setup screen. It shows four checks with a button each: Nearby devices, Location all the time, Battery unrestricted, Notifications. Below them are the paired device list to pick the car's Bluetooth, the "Track mileage with Bluetooth" switch, and a "Test tracking" start and stop for a walk or drive without the car's Bluetooth. Test trips are marked Test and never count.
+- Vehicle detail, Details tab: Parked and Trips rows. Trips is a list of recent trips with distance and time, each swipeable to delete.
+- Home card: "Parked 2 h ago" or "Driving now" as a line under the mileage.
+- Parking screen: a Google map with a pin and an accuracy circle, the time parked, distance from you and a Directions button that opens Google Maps. The API key is read from `android/local.properties` (`MAPS_API_KEY=...`), which git ignores. Without a key the screen shows the same facts and an "Open in Maps" button instead of the map.
 
 ## Cars you no longer own
 
@@ -747,7 +788,7 @@ Notes:
 
 ### Open questions for these features
 
-- Which map should the parking screen use, Google Maps (needs a key) or OpenStreetMap (no key)?
+- Map for the parking screen: decided, Google Maps inside the app (Phase 7 build design).
 - For specs, is typing in the manual specs once per car acceptable, or is a paid data source worth looking at?
 - Should backups stay manual for the first version?
 - Which cutout method is acceptable if the on phone one is not good enough: a manual brush, or sending the photo to an outside service?
