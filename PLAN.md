@@ -115,6 +115,7 @@ Goal: the eight home screen widgets from DESIGN.md.
 - Native Android widgets fed by the app (for example, with the home_widget package; check that it is still maintained).
 - Car photo import from camera, gallery or a shared screenshot, on device cutout, crop and preview.
 - Widgets shrink images to about 600 px wide so Android does not crash them.
+- Widget appearance styles from DESIGN.md (Opaque, Translucent, Frosted, Liquid glass, Clear): a style picker with live preview, opacity, tint, radius and text color, drawn as cached bitmaps. Make a mockup of each style first. Frosted from the wallpaper depends on what current Android allows, so start with the car photo backdrop.
 - Done when: all eight widgets can be added to your home screen and update when data changes.
 - Model: Opus for the native bridge. Sonnet for the Flutter side and the photo flow.
 

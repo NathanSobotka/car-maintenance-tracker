@@ -37,7 +37,7 @@ The drawn car used in the widgets is saved as `assets/images/car_top_view_grey.s
 - **Real content:** lists scroll, and names can wrap to two lines. The mockups show everything fitting on one screen.
 - **Phone width:** the mockups are 390 wide. Real phones vary, so cards stretch to fit while the 20 pixel side margins stay.
 - **Phone parts:** the status bar, the navigation bar and the dock in the widget pictures belong to the phone, not the app.
-- **Blur:** Android widgets cannot blur what is behind them, so the photo widgets use the see through fill described below.
+- **Blur:** Android widgets cannot blur what is behind them, so the photo widgets use the see through fill described below. The Frosted and Liquid glass styles under "Widget appearance styles" are drawn imitations, not real blur.
 - **Text height:** the same font can sit 1 or 2 pixels differently between a browser and Flutter. That is fine. Anything bigger is a bug.
 
 ### How to check a screen
@@ -468,16 +468,49 @@ Sizes in the mockups are 350 wide for a 4 column widget, 170 wide for 2 columns,
 
 #### Shared rules
 
-- **One vehicle per widget.** Setting up a widget asks which vehicle and which theme (dark, light, or follow the phone). Two cars means two widgets, or one Garage stack.
+- **One vehicle per widget.** Setting up a widget asks which vehicle, which theme (dark, light, or follow the phone) and which appearance style (see "Widget appearance styles"). Two cars means two widgets, or one Garage stack.
 - **Shape:** corner radius 28, inner padding 18, Inter font.
 - **Dark theme colors:** background #121214, border #2A2A2E, text #F4F4F5, muted text #A1A1AA, empty track #2E2E33, warning accent #FBBF24, map pin #60A5FA.
 - **Light theme colors:** background #FFFFFF, border #E4E4E7, text #18181B, muted text #52525B, empty track #E4E4E7, warning accent #D97706, map pin #2563EB.
-- **Photo widgets** use a see through dark card over the wallpaper: background about 78 percent of #221D1A, a thin white border at 20 percent, muted text #D6CFC8. Android widgets cannot blur what is behind them, so this is as close to frosted glass as it gets.
+- **Photo widgets** use a see through dark card over the wallpaper: background about 78 percent of #221D1A, a thin white border at 20 percent, muted text #D6CFC8. This is the Translucent style. Other looks (Opaque, Frosted, Liquid glass, Clear) are listed under "Widget appearance styles". Android widgets cannot blur what is behind them, so Frosted and Liquid glass are drawn imitations.
 - **Status words and colors (dark):** ALL GOOD in white, DUE SOON in #FBBF24, OVERDUE in #FCA5A5, RECALL in #FCA5A5. If several apply, the most urgent wins: RECALL and OVERDUE, then DUE SOON, then ALL GOOD.
 - **Mileage is labeled "est."** whenever it comes from Bluetooth trips and has not been confirmed by a real odometer reading.
 - **Refresh:** widgets update when something changes (a trip ends, mileage is updated, a service is logged, a photo is saved) and on a background timer. Android limits how often a timer can refresh a widget, so do not promise live numbers.
 - **Tapping:** the widget body opens the vehicle detail screen. Specific buttons and the Parked car widget open their own screens, as listed below.
 - **Technical note:** Android widgets are built with native Android code, so Flutter needs a bridge to pass data and images to them. Check the current options (the home_widget package is one to look at) before building. Android refuses a widget whose images are too large, so every image sent to a widget is shrunk first.
+
+#### Widget appearance styles
+
+Every widget can use any of these looks. The user picks one when adding the widget and can change it later from the widget's settings. The style changes only the card (background, border, highlights) and the text contrast. Layout, sizes and content stay as specified above.
+
+Status: planned, and no mockup exists for these yet. The numbers below are starting values to tune on the real phone. Before anyone claims these match a mockup, make a mockup of each style first and measure from it.
+
+| Style | Look | Starting values |
+|---|---|---|
+| Opaque | Solid card, the default and the safest to read | Fill 100 percent of the theme background, 1 px border from the theme |
+| Translucent | See through tinted card, the wallpaper shows behind it | Fill 55 to 85 percent opacity (slider, default 78), border white at 20 percent |
+| Frosted | Looks like frosted glass, a soft blurred version of what is behind the widget | Blurred backdrop (radius about 24), tint at 35 percent, border white at 24 percent |
+| Liquid glass | Clear glass with bright edges and a soft shine | Fill 12 to 30 percent white (slider, default 18), 1.5 px rim that is brighter at the top left and fades toward the bottom right (white 70 percent to 10 percent), soft inner glow, a faint diagonal shine across the top third |
+| Clear | Only text, icons and the car, no card | No fill, no border, text gets a soft shadow so it stays readable |
+
+Options on every style:
+- **Opacity** slider, where the style allows it.
+- **Tint color:** neutral (follows the theme), the car's paint color, or a color the user picks.
+- **Corner radius:** 28 (default), 20, or 36.
+- **Text color:** automatic (light or dark, whichever reads better), or fixed light or dark.
+- A **live preview** in the picker over the user's wallpaper, or over sample backgrounds if wallpaper access is not given.
+
+How it is built, and what is honest about it:
+- Android widgets cannot blur or refract what is behind them as far as I know. A real "see through glass that blurs the wallpaper" is not available. These styles are drawn pictures, so Frosted and Liquid glass are good imitations, not real glass.
+- **Card as a picture.** The app draws the card background (fill, border, shine, noise) into a bitmap at the widget's exact pixel size and passes it to the native widget as its background image. The app redraws it only when the style, size or theme changes, and caches it.
+- **Frosted needs a backdrop.** Two ways, and the first one needs no permission:
+  1. A pre blurred backdrop built from the car photo, the paint color or a built in gradient the user picks.
+  2. A blurred crop of the user's wallpaper, cut to where the widget sits. This needs wallpaper access, does not know when the user moves the widget or changes the wallpaper (so it can go stale until the next refresh), and Android's rules for reading the wallpaper have changed between versions. Check what current Android allows before building it, and fall back to Translucent plus fine noise if it fails.
+- **Liquid glass** is built from layers drawn in order: the clear fill, a blurred soft glow along the inside of the edge, the gradient rim, then the diagonal shine. Keep the fill low so text stays readable, and always check contrast.
+- **Readability rules:** body text must keep at least 4.5 to 1 contrast against its card. If the chosen style makes that impossible (a light wallpaper under Clear, for example), switch the text to dark automatically and add the soft text shadow.
+- **Performance:** draw the bitmaps once per change, never on every refresh. Keep each bitmap within the widget image size limit (about 600 px wide, see the technical note above). Blur only while drawing the bitmap, never while the widget is updating.
+- **Photo widgets** default to Liquid glass or Translucent so the car stays visible. All other widgets default to Opaque.
+- **Stored per widget:** style, opacity, tint, corner radius and text color. Adding these columns needs a Drift migration.
 
 #### Photo hero (4 by 3)
 
