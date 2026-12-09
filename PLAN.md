@@ -125,6 +125,7 @@ Status: built and tested (131 tests pass), installed on the phone, not yet check
 - NHTSA vPIC (VIN decode) needs no key. Its FAQ says there is no daily limit, its About page mentions quotas and automatic throttling, so the app asks only when you tap, when a car is added, or once a day per car.
 - NHTSA recalls has no working VIN lookup (the VIN addresses answer 403). Recalls are found by make, model and year, so they say a recall exists for that kind of car, not that yours is still open. The Recalls screen links to NHTSA's own VIN page for the exact answer, and you mark each recall Fixed or Dismissed.
 - EPA fueleconomy.gov needs no key and publishes no limits. It fills the three mpg numbers only, after you pick which version of the model is yours. The VIN decode fills engine, transmission and drive.
+- Decided 2026-12-09: recalls stay by make, model and year. Status for your exact car by VIN was looked at and dropped, since no free source allows apps to ask. The "Check my VIN on NHTSA" button stays.
 - Not built: the weekly check while the app is closed (it needs a background job plugin). Recalls are checked when the app opens or returns to the front, at most once a day per car.
 
 ### Phase 7: Bluetooth trip tracking, parking and calibration (hardest)
@@ -158,17 +159,6 @@ Goal: your data is safe and the app is easy to update.
 - Your own signing key (kept outside the repo), version bump process, release build tested with `adb install -r`.
 - Done when: you back up, uninstall, reinstall and restore with everything intact.
 - Model: Opus for backup and restore. Sonnet for the exports. Haiku for the release notes.
-
-### Phase 10: Recalls for your exact car (by VIN)
-
-Goal: when a car has its VIN entered, each recall says whether it affects that car and is still open, not only that it exists for the model.
-
-- Today (Phase 6) recalls come by make, model and year, because NHTSA's public recalls API refused VIN lookups (answered 403 when checked on 2026-12-09). The Recalls screen links to NHTSA's VIN page instead, and you mark recalls Fixed by hand.
-- First, research a real source for VIN level recall status: NHTSA's current services (the VIN lookup on nhtsa.gov may use an API that is allowed for apps), and the makers' own VIN lookups (Nissan, Mazda and so on). Check each one's terms before using it, and do not scrape a site whose terms forbid it.
-- If a source works: when the VIN is set, check it alongside the model list. Mark each recall "Open on your car" or "Repaired or does not apply", say where the answer came from and when it was checked, and keep the Fixed and Dismissed buttons for anything the source cannot answer.
-- If no allowed source exists, say so in DESIGN.md and keep the NHTSA VIN link.
-- Done when: your real VIN shows, for each recall, whether your car is affected, or the research shows no allowed source and the plan says so.
-- Model: Sonnet.
 
 ## Every phase
 
