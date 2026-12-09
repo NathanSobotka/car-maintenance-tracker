@@ -6,7 +6,7 @@ Read these first: README.md (setup), DESIGN.md (how it looks and what it does), 
 
 ## Status
 
-Phases 0, 1, 2 and 3 are done. Phase 0: the project is scaffolded as CarVitals (package `car_vitals`, app id `com.nathansobotka.car_vitals`), the Drift code generates and the debug build installed on the Samsung (SM S948U, Android 17). The launcher icon comes from `flutter_launcher_icons.yaml`. Phase 4 is built and waiting for the phone check (a reminder set for Dec 10 at 9:00). Phases 5 and 5b are done. Next is Phase 6, specs and recalls.
+Phases 0, 1, 2 and 3 are done. Phase 0: the project is scaffolded as CarVitals (package `car_vitals`, app id `com.nathansobotka.car_vitals`), the Drift code generates and the debug build installed on the Samsung (SM S948U, Android 17). The launcher icon comes from `flutter_launcher_icons.yaml`. Phase 4 is built and waiting for the phone check (a reminder set for Dec 10 at 9:00). Phases 5 and 5b are done. Phase 6 is built and waiting for the phone check (your real VIN, below).
 
 ## Which model for which job
 
@@ -120,6 +120,12 @@ Goal: pull up details when you add a car, and warn about recalls.
 - Recall check by VIN, with a notification and a badge.
 - Done when: your real VIN fills in engine, transmission and drive, and the recall check runs.
 - Model: Sonnet. Needs internet. Check each service's current terms and rate limits before relying on it.
+
+Status: built and tested (131 tests pass), installed on the phone, not yet checked with a real VIN. Findings from checking the services on 2026-12-09:
+- NHTSA vPIC (VIN decode) needs no key. Its FAQ says there is no daily limit, its About page mentions quotas and automatic throttling, so the app asks only when you tap, when a car is added, or once a day per car.
+- NHTSA recalls has no working VIN lookup (the VIN addresses answer 403). Recalls are found by make, model and year, so they say a recall exists for that kind of car, not that yours is still open. The Recalls screen links to NHTSA's own VIN page for the exact answer, and you mark each recall Fixed or Dismissed.
+- EPA fueleconomy.gov needs no key and publishes no limits. It fills the three mpg numbers only, after you pick which version of the model is yours. The VIN decode fills engine, transmission and drive.
+- Not built: the weekly check while the app is closed (it needs a background job plugin). Recalls are checked when the app opens or returns to the front, at most once a day per car.
 
 ### Phase 7: Bluetooth trip tracking, parking and calibration (hardest)
 

@@ -28,6 +28,8 @@ The tables are written in Drift in `lib/data/tables.dart`.
 | Vehicles | nickname, year, makeId, modelId, trimId (from the catalog), customMake, customModel, customTrim (for cars not in the catalog), vin, currentMileage, trackingMode (manual or bluetooth), soldDate, soldMileage, soldPrice (set when you no longer own the car) |
 | ServiceRecords | vehicleId, type, serviceDate, mileage, cost, notes, photoPath |
 | Reminders | vehicleId, serviceType, dueDate, dueMileage, repeatMonths, repeatMiles, completed, notificationId |
+| VehicleSpecs | vehicleId, specKey (engineSize, oilType, tireSize and so on), value, source (vin, epa or user), verified |
+| Recalls | vehicleId, campaignNumber, component, summary, consequence, remedy, reportDate, status (new, seen, fixed or dismissed) |
 
 A reminder must have a due date, a due mileage, or both. Deleting a vehicle deletes its service records and reminders.
 

@@ -623,6 +623,8 @@ How it should work:
 4. The Vehicle detail screen has a Recalls row. It says "No recalls found, checked today" or "2 recalls", and opens a list. Each recall shows the problem, the risk, the fix, the recall number and the date.
 5. Each recall can be marked as "Fixed" or "Dismissed".
 
+Built in Phase 6 (changes from the plan above): the NHTSA recalls service answers 403 for a VIN, so recalls are by make, model and year only, and the Recalls screen has a "Check my VIN on NHTSA" button that opens NHTSA's own page for the exact answer. The check runs when a car is added, when the app opens and when it returns to the front, at most once a day per car. The weekly background check is not built yet. A new recall shows as a red "N open recalls" line on the car's Home card and on the Details tab, and as a notification that opens the list.
+
 Things to be honest about:
 - A lookup by make, model and year lists recalls that exist for that kind of car. It cannot tell whether your car was already repaired. That is why marking a recall as fixed matters. Only a VIN based check can say whether your specific car is still open, so use it when a VIN is saved.
 - It needs internet. When offline, show the last result with its date.
