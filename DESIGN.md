@@ -359,8 +359,8 @@ These are suggestions for the first version.
 These were not in the mockups. Keep the same cards, colors and buttons.
 
 1. **Add vehicle (built in Phase 2, also used for Edit car).** Pick make, then model, then trim from the catalog, with a "My car is not listed" option that shows typed fields. Then year, nickname, mileage and an optional VIN.
-2. **Update mileage.** A small bottom sheet with one number field.
-3. **Add service.** Type, date, mileage, cost, notes, photo.
+2. **Update mileage (built in Phase 3).** A small bottom sheet with one number field.
+3. **Add service (built in Phase 3, with one tap Quick log buttons).** Type, date, mileage, cost, notes, photo.
 4. **Add reminder.** Service type, due by date, miles, or both, plus an optional repeat.
 5. **Reminders tab.** All reminders grouped by vehicle or by urgency.
 6. **History tab.** All service records across vehicles with a filter.
@@ -371,7 +371,7 @@ These were not in the mockups. Keep the same cards, colors and buttons.
 11. **Maintenance schedule.** The editable list of intervals and its edit sheet.
 12. **Backup and restore.** In Settings, with the last backup time.
 13. **Specs review.** The grouped specs screen shown after adding a car.
-14. **Receipt viewer.** Full screen photo with pinch to zoom.
+14. **Receipt viewer (built in Phase 3).** Full screen photo with pinch to zoom.
 15. **Car photo.** Source picker, crop, cutout preview and paint color.
 16. **Widget setup.** Pick the vehicle, the theme and which service the ring shows.
 
@@ -429,7 +429,7 @@ Decisions and limits:
 
 | Table | New columns or purpose |
 | --- | --- |
-| MileageReadings (new) | vehicleId, mileage, readAt, source (manual, service, trip estimate) |
+| MileageReadings (built in Phase 3) | vehicleId, mileage, readAt, source (manual, service, trip estimate), serviceRecordId (set for service readings, so deleting a record removes its reading) |
 | Trips (new) | vehicleId, startedAt, endedAt, distanceMiles |
 | Vehicles | trackingMode (written: bluetooth or manual, default manual), soldDate, soldMileage, soldPrice (written); bluetoothName, bluetoothAddress, gpsCalibration (starts at 1.0) still to add |
 | Reminders | estimatedDueDate (worked out from the daily average, replaced on every update) |
@@ -720,7 +720,7 @@ Notes:
 | Recalls | vehicleId, campaignNumber, component, summary, consequence, remedy, reportDate, status (new, seen, fixed, dismissed), lastCheckedAt |
 | ParkedLocations | vehicleId, latitude, longitude, accuracyMeters, parkedAt, note |
 | MaintenanceIntervals | vehicleId, serviceType, intervalMiles, intervalMonths, enabled, isCustom, defaultMiles, defaultMonths |
-| ReceiptPhotos | serviceRecordId, filePath, addedAt (replaces the photoPath column on ServiceRecords) |
+| ReceiptPhotos (built in Phase 3) | serviceRecordId, filePath, addedAt (replaced the photoPath column on ServiceRecords) |
 | VehicleSpecs | vehicleId, group, name, value, source (vin, epa, manual, suggested), checked, updatedAt |
 | Vehicles | add drivetrain, lastRecallCheckAt, paintColor, photoOriginalPath, photoCutoutPath, photoWidgetPath |
 | BackupLog | createdAt, destination, sizeBytes, success |

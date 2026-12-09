@@ -1,17 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app_scope.dart';
-import '../../ui/not_built_yet.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/app_buttons.dart';
 import '../../ui/widgets/press_feedback.dart';
+import '../../ui/widgets/info_card.dart';
 import '../../ui/widgets/reminder_row.dart';
 import '../../ui/widgets/segmented_tabs.dart';
 import '../../ui/widgets/service_record_card.dart';
 import '../../ui/widgets/stat_tile.dart';
+import 'add_service_screen.dart';
 import 'add_vehicle_screen.dart';
 import 'formatters.dart';
 import 'garage_models.dart';
+import 'service_record_screen.dart';
+import 'update_mileage_sheet.dart';
 import 'vehicle_actions.dart';
 
 /// Vehicle detail. Built to docs/mockups/a_vehicle_detail.html (History tab).
@@ -74,6 +77,8 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
                       child: _Header(
                         vehicle: vehicle,
                         onMenu: () => _openMenu(context, vehicle),
+                        onUpdateMileage: () =>
+                            showUpdateMileageSheet(context, vehicle),
                       ),
                     ),
                     SliverToBoxAdapter(
@@ -103,7 +108,8 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
             child: PrimaryButton(
               label: 'Add service',
               large: true,
-              onTap: () => showNotBuiltYet(context, 'Add service'),
+              onTap: () =>
+                  Navigator.of(context).push(AddServiceScreen.route(vehicle)),
             ),
           ),
         ],
@@ -134,6 +140,9 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
                 title: record.title,
                 subtitle: record.subtitle,
                 costText: record.costText,
+                onTap: () => Navigator.of(context).push(
+                  ServiceRecordScreen.route(vehicle.id, record.id),
+                ),
               );
             },
           ),
@@ -218,10 +227,15 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.vehicle, required this.onMenu});
+  const _Header({
+    required this.vehicle,
+    required this.onMenu,
+    required this.onUpdateMileage,
+  });
 
   final VehicleSummary vehicle;
   final VoidCallback onMenu;
+  final VoidCallback onUpdateMileage;
 
   @override
   Widget build(BuildContext context) {
@@ -276,9 +290,13 @@ class _Header extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
-                child: StatTile(
-                  value: vehicle.stats.milesText,
-                  label: 'Miles',
+                // Tapping Miles opens the Update mileage sheet.
+                child: PressFeedback(
+                  onTap: onUpdateMileage,
+                  child: StatTile(
+                    value: vehicle.stats.milesText,
+                    label: 'Miles',
+                  ),
                 ),
               ),
               const SizedBox(width: 10),
@@ -328,64 +346,19 @@ class _DetailsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final v = vehicle.row;
-    final rows = <_DetailRow>[
-      _DetailRow(
-        'Mileage tracking',
-        v.trackingMode == 'bluetooth'
-            ? 'Bluetooth (estimated)'
-            : 'Manual, you type the mileage',
-      ),
-      _DetailRow('Year', '${v.year}', source: 'Entered by you'),
-      _DetailRow('Drivetrain', v.drivetrain, source: 'Entered by you'),
-      _DetailRow('Paint color', v.paintColor, source: 'Entered by you'),
-      _DetailRow('VIN', v.vin, source: 'Entered by you'),
-    ];
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: Border.all(
-          color: AppColors.border,
-          width: AppSpace.borderWidth,
+    return InfoCard(
+      rows: [
+        InfoRow(
+          'Mileage tracking',
+          v.trackingMode == 'bluetooth'
+              ? 'Bluetooth (estimated)'
+              : 'Manual, you type the mileage',
         ),
-        borderRadius: BorderRadius.circular(AppSpace.listCardRadius),
-      ),
-      child: Column(
-        children: [
-          for (var i = 0; i < rows.length; i++)
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-              decoration: BoxDecoration(
-                border: i == rows.length - 1
-                    ? null
-                    : const Border(
-                        bottom: BorderSide(
-                          color: AppColors.border,
-                          width: AppSpace.borderWidth,
-                        ),
-                      ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(rows[i].label, style: AppText.caption),
-                  const SizedBox(height: 2),
-                  Text(rows[i].value ?? 'Not set', style: AppText.rowValue),
-                  if (rows[i].source != null && rows[i].value != null)
-                    Text(rows[i].source!, style: AppText.captionSmall),
-                ],
-              ),
-            ),
-        ],
-      ),
+        InfoRow('Year', '${v.year}', source: 'Entered by you'),
+        InfoRow('Drivetrain', v.drivetrain, source: 'Entered by you'),
+        InfoRow('Paint color', v.paintColor, source: 'Entered by you'),
+        InfoRow('VIN', v.vin, source: 'Entered by you'),
+      ],
     );
   }
-}
-
-class _DetailRow {
-  const _DetailRow(this.label, this.value, {this.source});
-
-  final String label;
-  final String? value;
-  final String? source;
 }

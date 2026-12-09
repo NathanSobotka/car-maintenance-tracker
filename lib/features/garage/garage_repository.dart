@@ -44,6 +44,8 @@ class GarageRepository {
 
     final allVehicles = await _db.select(_db.vehicles).get();
     final allRecords = await _db.select(_db.serviceRecords).get();
+    final allPhotos = await _db.select(_db.receiptPhotos).get();
+    final readings = await _db.latestReadings();
     final allReminders = await (_db.select(_db.reminders)
           ..where((t) => t.completed.equals(false)))
         .get();
@@ -55,6 +57,8 @@ class GarageRepository {
         v,
         allRecords.where((r) => r.vehicleId == v.id).toList(),
         allReminders.where((r) => r.vehicleId == v.id).toList(),
+        allPhotos,
+        readings[v.id],
         today,
       );
       (v.soldDate == null ? owned : sold).add(built);
@@ -113,6 +117,8 @@ class GarageRepository {
     Vehicle v,
     List<ServiceRecord> records,
     List<Reminder> reminders,
+    List<ReceiptPhoto> allPhotos,
+    MileageReading? lastReading,
     DateTime today,
   ) {
     final name = v.nickname.trim().isNotEmpty
@@ -147,7 +153,11 @@ class GarageRepository {
     final summary = VehicleSummary(
       row: v,
       name: name,
-      mileageText: formatMiles(v.currentMileage),
+      // Manual mileage is the typed number and the day it was typed, not
+      // an estimate (DESIGN.md, Manual mileage mode).
+      mileageText: lastReading != null && v.trackingMode == 'manual'
+          ? '${formatMiles(v.currentMileage)}, updated ${formatDate(lastReading.readAt, now: today)}'
+          : formatMiles(v.currentMileage),
       status: status,
       statusText: worst != null && worst.urgency != _Urgency.ok
           ? worst.statusText
@@ -162,6 +172,17 @@ class GarageRepository {
       records: [
         for (final r in sortedRecords)
           ServiceRecordSummary(
+            id: r.id,
+            vehicleId: r.vehicleId,
+            date: r.serviceDate,
+            mileage: r.mileage,
+            cost: r.cost,
+            notes: r.notes,
+            photos: [
+              for (final p in allPhotos)
+                if (p.serviceRecordId == r.id)
+                  ReceiptImage(id: p.id, path: p.filePath),
+            ],
             title: r.type,
             subtitle:
                 '${formatDate(r.serviceDate, now: today)}, ${formatMiles(r.mileage)}',

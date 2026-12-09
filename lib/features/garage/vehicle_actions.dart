@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app_scope.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/app_buttons.dart';
+import '../../ui/widgets/confirm_dialog.dart';
 import '../../ui/widgets/form_fields.dart';
 import '../../ui/widgets/press_feedback.dart';
 import 'formatters.dart';
@@ -150,58 +151,30 @@ Future<bool> confirmDeleteVehicle(
   BuildContext context,
   VehicleSummary vehicle,
 ) async {
-  final db = AppScope.of(context).db;
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (context) {
-      final count = vehicle.records.length;
-      return Dialog(
-        backgroundColor: AppColors.surface,
-        insetPadding: const EdgeInsets.symmetric(horizontal: AppSpace.screenSide),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSpace.heroRadius),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Semantics(
-                header: true,
-                child: Text('Delete ${vehicle.name}?', style: AppText.sectionTitle),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                count == 0
-                    ? 'This removes the car and its reminders for good. '
-                        'It cannot be undone.'
-                    : 'This removes the car, its reminders and '
-                        '$count service ${count == 1 ? 'record' : 'records'} '
-                        'for good. It cannot be undone. '
-                        'If you only sold it, choose Sold or no longer own instead.',
-                style: AppText.body,
-              ),
-              const SizedBox(height: 20),
-              DangerButton(
-                label: 'Delete car and records',
-                onTap: () => Navigator.of(context).pop(true),
-              ),
-              const SizedBox(height: 10),
-              OutlineButton(
-                label: 'Cancel',
-                onTap: () => Navigator.of(context).pop(false),
-              ),
-            ],
-          ),
-        ),
-      );
-    },
+  final scope = AppScope.of(context);
+  final count = vehicle.records.length;
+  final confirmed = await showDestructiveDialog(
+    context,
+    title: 'Delete ${vehicle.name}?',
+    body: count == 0
+        ? 'This removes the car and its reminders for good. '
+            'It cannot be undone.'
+        : 'This removes the car, its reminders and '
+            '$count service ${count == 1 ? 'record' : 'records'} '
+            'with their receipt photos, for good. It cannot be undone. '
+            'If you only sold it, choose Sold or no longer own instead.',
+    confirmLabel: 'Delete car and records',
   );
-  if (confirmed != true) return false;
+  if (!confirmed) return false;
+  // The database cascades the rows. The photo files are deleted here.
+  final photoPaths = [
+    for (final r in vehicle.records)
+      for (final p in r.photos) p.path,
+  ];
   // No scheduled notifications exist yet. Phase 4 must cancel this car's
   // notifications here before the delete.
-  await db.deleteVehicle(vehicle.id);
+  await scope.db.deleteVehicle(vehicle.id);
+  await scope.receipts.deleteFiles(photoPaths);
   return true;
 }
 

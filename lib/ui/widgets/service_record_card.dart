@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'press_feedback.dart';
 
 /// Service name, date and mileage under it, cost on the right.
 class ServiceRecordCard extends StatelessWidget {
@@ -9,15 +10,17 @@ class ServiceRecordCard extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.costText,
+    this.onTap,
   });
 
   final String title;
   final String subtitle;
   final String costText;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final card = Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
         border: Border.all(
@@ -46,5 +49,6 @@ class ServiceRecordCard extends StatelessWidget {
         ),
       ),
     );
+    return onTap == null ? card : PressFeedback(onTap: onTap, child: card);
   }
 }

@@ -51,16 +51,39 @@ class VehicleStats {
 
 class ServiceRecordSummary {
   const ServiceRecordSummary({
+    required this.id,
+    required this.vehicleId,
     required this.title,
     required this.subtitle,
     required this.costText,
+    required this.date,
+    required this.mileage,
+    this.cost,
+    this.notes,
+    this.photos = const [],
   });
+
+  final int id;
+  final int vehicleId;
+  final DateTime date;
+  final int mileage;
+  final double? cost;
+  final String? notes;
+  final List<ReceiptImage> photos;
 
   final String title;
 
   /// Date, then mileage, for example "Mar 12, 45,800 mi".
   final String subtitle;
   final String costText;
+}
+
+/// One saved receipt photo of a service record.
+class ReceiptImage {
+  const ReceiptImage({required this.id, required this.path});
+
+  final int id;
+  final String path;
 }
 
 class ReminderSummary {

@@ -34,6 +34,17 @@ void main() {
               sold_date INTEGER, sold_mileage INTEGER, sold_price REAL
             )
           ''');
+          // Version 1 also had service records (with the old single photo).
+          raw.execute('''
+            CREATE TABLE service_records (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              vehicle_id INTEGER NOT NULL REFERENCES vehicles (id) ON DELETE CASCADE,
+              type TEXT NOT NULL,
+              service_date INTEGER NOT NULL,
+              mileage INTEGER NOT NULL,
+              cost REAL, notes TEXT, photo_path TEXT
+            )
+          ''');
           raw.execute(
             "INSERT INTO vehicles (nickname, year, current_mileage) "
             "VALUES ('Old car', 2010, 90000)",
@@ -62,5 +73,107 @@ void main() {
     final updated = await db.vehicleById(cars.single.id);
     expect(updated!.drivetrain, 'AWD');
     expect(updated.paintColor, 'Blue');
+  });
+  test('upgrading from schema 2 adds readings and moves receipt photos',
+      () async {
+    final db = AppDatabase.forTesting(
+      NativeDatabase.memory(
+        setup: (raw) {
+          raw.execute('''
+            CREATE TABLE vehicles (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              nickname TEXT NOT NULL,
+              year INTEGER NOT NULL,
+              make_id INTEGER, model_id INTEGER, trim_id INTEGER,
+              custom_make TEXT, custom_model TEXT, custom_trim TEXT,
+              vin TEXT, drivetrain TEXT, paint_color TEXT,
+              current_mileage INTEGER NOT NULL DEFAULT 0,
+              created_at INTEGER NOT NULL DEFAULT 0,
+              tracking_mode TEXT NOT NULL DEFAULT 'manual',
+              sold_date INTEGER, sold_mileage INTEGER, sold_price REAL
+            )
+          ''');
+          raw.execute('''
+            CREATE TABLE service_records (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              vehicle_id INTEGER NOT NULL REFERENCES vehicles (id) ON DELETE CASCADE,
+              type TEXT NOT NULL,
+              service_date INTEGER NOT NULL,
+              mileage INTEGER NOT NULL,
+              cost REAL, notes TEXT, photo_path TEXT
+            )
+          ''');
+          raw.execute("INSERT INTO vehicles (nickname, year, current_mileage, created_at) VALUES ('Old car', 2010, 90000, 1700000000)");
+          raw.execute("INSERT INTO service_records (vehicle_id, type, service_date, mileage, photo_path) VALUES (1, 'Oil change', 1700000000, 89000, '/old/receipt.jpg')");
+          raw.execute("INSERT INTO service_records (vehicle_id, type, service_date, mileage) VALUES (1, 'Tires', 1700000000, 89500)");
+          raw.execute('PRAGMA user_version = 2');
+        },
+      ),
+    );
+    addTearDown(db.close);
+
+    // The car's typed mileage became its first reading, dated when it was added.
+    final readings = await db.select(db.mileageReadings).get();
+    expect(readings, hasLength(1));
+    expect(readings.single.mileage, 90000);
+    expect(readings.single.source, 'manual');
+    expect(readings.single.readAt.millisecondsSinceEpoch, 1700000000 * 1000);
+
+    // The old single photo moved into the new table, and the column is gone.
+    final photos = await db.select(db.receiptPhotos).get();
+    expect(photos.map((p) => p.filePath), ['/old/receipt.jpg']);
+    expect(photos.single.serviceRecordId, 1);
+    expect(await db.select(db.serviceRecords).get(), hasLength(2));
+    final columns = await db
+        .customSelect("SELECT name FROM pragma_table_info('service_records')")
+        .get();
+    expect(columns.map((r) => r.read<String>('name')),
+        isNot(contains('photo_path')));
+  });
+
+  test('a service record adds a reading and only ever raises the mileage',
+      () async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    final car = await db.addVehicle(
+      VehiclesCompanion.insert(
+        nickname: 'Car',
+        year: 2020,
+        currentMileage: const Value(50000),
+      ),
+    );
+
+    final id = await db.addServiceRecord(
+      vehicleId: car,
+      type: 'Oil change',
+      serviceDate: DateTime(2026, 1, 5),
+      mileage: 51000,
+      cost: 70,
+      photoPaths: ['/a.jpg', '/b.jpg'],
+    );
+    expect((await db.vehicleById(car))!.currentMileage, 51000);
+
+    // An older record logged late does not lower the mileage.
+    await db.addServiceRecord(
+      vehicleId: car,
+      type: 'Tires',
+      serviceDate: DateTime(2025, 6, 1),
+      mileage: 40000,
+    );
+    expect((await db.vehicleById(car))!.currentMileage, 51000);
+    expect(await db.select(db.mileageReadings).get(), hasLength(2));
+    expect(await db.select(db.receiptPhotos).get(), hasLength(2));
+
+    // Deleting a record removes its reading and photo rows, and returns the
+    // file paths to delete.
+    final paths = await db.deleteServiceRecord(id);
+    expect(paths, ['/a.jpg', '/b.jpg']);
+    expect(await db.select(db.receiptPhotos).get(), isEmpty);
+    expect(await db.select(db.mileageReadings).get(), hasLength(1));
+
+    // Typing a mileage saves a reading and sets the current mileage.
+    await db.recordMileage(car, 52000);
+    expect((await db.vehicleById(car))!.currentMileage, 52000);
+    expect((await db.latestReadings())[car]!.mileage, 52000);
   });
 }

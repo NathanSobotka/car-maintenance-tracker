@@ -283,10 +283,15 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
       currentMileage: Value(int.parse(_mileage.text.trim())),
     );
 
+    final mileage = int.parse(_mileage.text.trim());
     if (_editing) {
       await db.updateVehicle(widget.vehicle!.id, fields);
+      if (mileage != widget.vehicle!.currentMileage) {
+        await db.recordMileage(widget.vehicle!.id, mileage);
+      }
     } else {
-      await db.addVehicle(fields);
+      final id = await db.addVehicle(fields);
+      await db.recordMileage(id, mileage);
     }
     if (mounted) navigator.pop();
   }

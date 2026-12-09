@@ -6,7 +6,7 @@ Read these first: README.md (setup), DESIGN.md (how it looks and what it does), 
 
 ## Status
 
-Phases 0, 1 and 2 are done. Phase 0: the project is scaffolded as CarVitals (package `car_vitals`, app id `com.nathansobotka.car_vitals`), the Drift code generates and the debug build installed on the Samsung (SM S948U, Android 17). The launcher icon comes from `flutter_launcher_icons.yaml`. Next is Phase 3.
+Phases 0, 1 and 2 are done. Phase 0: the project is scaffolded as CarVitals (package `car_vitals`, app id `com.nathansobotka.car_vitals`), the Drift code generates and the debug build installed on the Samsung (SM S948U, Android 17). The launcher icon comes from `flutter_launcher_icons.yaml`. Phase 3 is built and waiting for the phone check.
 
 ## Which model for which job
 
@@ -71,6 +71,8 @@ Goal: log what you did to the car.
 - Receipt photos: camera or gallery, resize, save in the app folder, thumbnails, full screen view.
 - Done when: you log an oil change with a receipt photo and see it in the history.
 - Model: Sonnet.
+
+Status: built, not yet checked on the phone. `flutter analyze` is clean and 20 tests pass, including the schema 2 to 3 upgrade. Drift schemaVersion is 3: new MileageReadings and ReceiptPhotos tables, and the single photoPath column on ServiceRecords is gone (any old photo moves into ReceiptPhotos, and each car's typed mileage becomes its first reading). Built: Update mileage sheet (Home hero button and the Miles tile on Vehicle detail), Add service form, quick log buttons with Undo, receipt photos from camera or gallery (resized to 1,600 px by the picker, saved in the app folder, thumbnails, full screen pinch to zoom viewer, delete), a service record screen, and file cleanup when a record or car is deleted. Left for later: editing a saved record, and Photos in backup (Phase 9).
 
 ### Phase 4: Reminders and the fail safe mileage estimate
 

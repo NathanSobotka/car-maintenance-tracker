@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import 'data/database.dart';
+import 'data/receipt_storage.dart';
 import 'features/garage/garage_models.dart';
 import 'features/garage/garage_repository.dart';
 
@@ -36,11 +37,13 @@ class AppScope extends InheritedWidget {
     super.key,
     required this.db,
     required this.garage,
+    required this.receipts,
     required super.child,
   });
 
   final AppDatabase db;
   final GarageStore garage;
+  final ReceiptStorage receipts;
 
   static AppScope of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AppScope>();
@@ -50,5 +53,7 @@ class AppScope extends InheritedWidget {
 
   @override
   bool updateShouldNotify(AppScope oldWidget) =>
-      db != oldWidget.db || garage != oldWidget.garage;
+      db != oldWidget.db ||
+      garage != oldWidget.garage ||
+      receipts != oldWidget.receipts;
 }

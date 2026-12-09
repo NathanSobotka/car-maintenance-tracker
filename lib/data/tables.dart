@@ -82,7 +82,6 @@ class ServiceRecords extends Table {
   IntColumn get mileage => integer()();
   RealColumn get cost => real().nullable()();
   TextColumn get notes => text().nullable()();
-  TextColumn get photoPath => text().nullable()();
 }
 
 class Reminders extends Table {
@@ -108,4 +107,35 @@ class Reminders extends Table {
   List<String> get customConstraints => [
         'CHECK (due_date IS NOT NULL OR due_mileage IS NOT NULL)',
       ];
+}
+
+/// Every odometer number the user types, and the mileage on each service
+/// record. The daily average (Phase 4) is worked out from these. Added in
+/// schema version 3.
+class MileageReadings extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get vehicleId =>
+      integer().references(Vehicles, #id, onDelete: KeyAction.cascade)();
+  IntColumn get mileage => integer()();
+  DateTimeColumn get readAt => dateTime()();
+
+  // 'manual' (typed), 'service' (from a service record) or, in Phase 7,
+  // 'trip' (estimated).
+  TextColumn get source => text().withDefault(const Constant('manual'))();
+
+  // Set for 'service' readings, so deleting the record removes its reading.
+  IntColumn get serviceRecordId => integer()
+      .nullable()
+      .references(ServiceRecords, #id, onDelete: KeyAction.cascade)();
+}
+
+/// Photos of a receipt. A service record can have several. The files live in
+/// the app's own folder, resized to about 1,600 px on the longest side.
+/// Replaces the old single photoPath column. Added in schema version 3.
+class ReceiptPhotos extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get serviceRecordId =>
+      integer().references(ServiceRecords, #id, onDelete: KeyAction.cascade)();
+  TextColumn get filePath => text()();
+  DateTimeColumn get addedAt => dateTime().withDefault(currentDateAndTime)();
 }

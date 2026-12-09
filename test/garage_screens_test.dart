@@ -2,13 +2,29 @@ import 'dart:ui' show Size;
 
 import 'package:car_vitals/app.dart';
 import 'package:car_vitals/data/database.dart';
+import 'package:car_vitals/data/receipt_storage.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show BottomSheet, EditableText, Scrollable;
 
+/// Stands in for the camera, gallery and the app's photo folder.
+class FakeReceiptStorage implements ReceiptStorage {
+  int _count = 0;
+  final List<String> deleted = [];
+
+  @override
+  Future<String?> pickAndSave(ReceiptSource source) async =>
+      '/fake/receipt_${++_count}.jpg';
+
+  @override
+  Future<void> deleteFiles(Iterable<String> paths) async =>
+      deleted.addAll(paths);
+}
+
 void main() {
   late AppDatabase db;
+  late FakeReceiptStorage storage;
 
   /// Opens an in memory database (which seeds the catalog) and adds two cars:
   /// a Civic with records and an oil change due in 750 miles, and an F-150
@@ -62,7 +78,8 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await openDatabase(tester, withCars: withCars);
-    await tester.pumpWidget(CarVitalsApp(db: db));
+    storage = FakeReceiptStorage();
+    await tester.pumpWidget(CarVitalsApp(db: db, receipts: storage));
     await tester.pumpAndSettle();
   }
 
@@ -175,8 +192,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('2022 Honda Civic Sport'), findsOneWidget);
-    expect(find.text('48,250 mi'), findsOneWidget);
+    // Typed mileage shows the day it was typed, not an estimate.
+    expect(find.textContaining('48,250 mi, updated'), findsOneWidget);
     expect(find.text('Add your first car'), findsNothing);
+    final readings = await tester.runAsync(() => db.select(db.mileageReadings).get());
+    expect(readings!.single.mileage, 48250);
   });
 
   testWidgets('A car that is not in the catalog can be typed in',
@@ -298,5 +318,150 @@ void main() {
     await tester.tap(find.text('Garage'));
     await tester.pumpAndSettle();
     expect(find.text('Coming up'), findsOneWidget);
+  });
+  testWidgets('Update mileage saves a reading and checks for a lower number',
+      (tester) async {
+    await pumpApp(tester);
+
+    await tester.tap(find.text('Update mileage'));
+    await tester.pumpAndSettle();
+
+    // Lower than the current 48,250: refused.
+    await tester.enterText(find.byType(EditableText), '40000');
+    await tester.tap(find.text('Save mileage'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('lower than 48,250 mi'), findsOneWidget);
+
+    await tester.enterText(find.byType(EditableText), '49000');
+    await tester.tap(find.text('Save mileage'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('49,000 mi, updated'), findsOneWidget);
+    final readings =
+        await tester.runAsync(() => db.select(db.mileageReadings).get());
+    expect(readings!.map((r) => r.mileage), [49000]);
+    expect((await tester.runAsync(() => db.vehicleById(1)))!.currentMileage,
+        49000);
+  });
+
+  testWidgets('Quick log saves a service in one tap, and Undo removes it',
+      (tester) async {
+    await pumpApp(tester);
+
+    await tester.tap(find.text('Log service'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tire rotation'));
+    await tester.pumpAndSettle();
+
+    var records = await tester.runAsync(() => db.select(db.serviceRecords).get());
+    expect(records!.map((r) => r.type), contains('Tire rotation'));
+    final quick = records.firstWhere((r) => r.type == 'Tire rotation');
+    expect(quick.mileage, 48250);
+    expect(find.text('Logged Tire rotation at 48,250 mi.'), findsOneWidget);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    records = await tester.runAsync(() => db.select(db.serviceRecords).get());
+    expect(records!.map((r) => r.type), isNot(contains('Tire rotation')));
+  });
+
+  testWidgets('Log a service with a receipt and see it in the history',
+      (tester) async {
+    await pumpApp(tester);
+
+    await tester.tap(find.text('2019 Ford F-150 XLT'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add service'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Pick a service'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cabin air filter').last);
+    await tester.pumpAndSettle();
+
+    // Mileage is first, then cost.
+    await tester.enterText(find.byType(EditableText).at(0), '88000');
+    await tester.enterText(find.byType(EditableText).at(1), '28.50');
+
+    await tester.ensureVisible(find.text('Add receipt'));
+    await tester.tap(find.text('Add receipt'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Choose from gallery'));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Remove photo'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Save service'));
+    await tester.tap(find.text('Save service'));
+    await tester.pumpAndSettle();
+
+    // Back on the detail screen: the record, the new mileage and the count.
+    expect(find.text('Cabin air filter'), findsOneWidget);
+    expect(find.text(r'$28.50'), findsWidgets);
+    expect(find.text('88,000'), findsOneWidget);
+    final photos = await tester.runAsync(() => db.select(db.receiptPhotos).get());
+    expect(photos, hasLength(1));
+
+    // Open the record: the receipt is there, and deleting the record deletes
+    // the photo file too.
+    await tester.tap(find.text('Cabin air filter'));
+    await tester.pumpAndSettle();
+    expect(find.text('Receipts'), findsOneWidget);
+    expect(find.bySemanticsLabel('Receipt photo'), findsOneWidget);
+
+    await tester.tap(find.text('Delete record'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete record').last);
+    await tester.pumpAndSettle();
+    expect(storage.deleted, ['/fake/receipt_1.jpg']);
+    expect(
+      find.text('No service records yet. Tap Add service to log the first one.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('The service form checks the service and mileage',
+      (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('2019 Ford F-150 XLT'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add service'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(EditableText).at(0), '');
+    await tester.ensureVisible(find.text('Save service'));
+    await tester.tap(find.text('Save service'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pick a service'), findsWidgets);
+    expect(find.text('Enter the mileage'), findsOneWidget);
+    final records = await tester.runAsync(() => db.select(db.serviceRecords).get());
+    expect(records!.where((r) => r.vehicleId == 2), isEmpty);
+  });
+
+  testWidgets('Deleting a car also deletes its receipt photo files',
+      (tester) async {
+    await pumpApp(tester);
+    await tester.runAsync(() async {
+      final id = await db.addServiceRecord(
+        vehicleId: 1,
+        type: 'Brakes',
+        serviceDate: DateTime.now(),
+        mileage: 48000,
+        photoPaths: ['/fake/old_1.jpg', '/fake/old_2.jpg'],
+      );
+      expect(id, greaterThan(0));
+    });
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('2022 Honda Civic Sport'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('More options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete permanently'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete car and records'));
+    await tester.pumpAndSettle();
+
+    expect(storage.deleted, containsAll(['/fake/old_1.jpg', '/fake/old_2.jpg']));
   });
 }

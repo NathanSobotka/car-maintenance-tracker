@@ -36,6 +36,7 @@ class AppTextField extends StatelessWidget {
     this.inputFormatters,
     this.validator,
     this.maxLength,
+    this.maxLines = 1,
     this.textInputAction = TextInputAction.next,
   });
 
@@ -50,6 +51,7 @@ class AppTextField extends StatelessWidget {
   final List<TextInputFormatter>? inputFormatters;
   final FormFieldValidator<String>? validator;
   final int? maxLength;
+  final int maxLines;
   final TextInputAction textInputAction;
 
   @override
@@ -66,6 +68,8 @@ class AppTextField extends StatelessWidget {
           inputFormatters: inputFormatters,
           validator: validator,
           maxLength: maxLength,
+          maxLines: maxLines,
+          minLines: 1,
           style: AppText.fieldValue,
           cursorColor: AppColors.primary,
           decoration: InputDecoration(

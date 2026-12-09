@@ -3,15 +3,19 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_scope.dart';
 import 'data/database.dart';
+import 'data/receipt_storage.dart';
 import 'features/garage/garage_repository.dart';
 import 'features/garage/home_screen.dart';
 import 'ui/theme/app_theme.dart';
 import 'ui/widgets/app_bottom_bar.dart';
 
 class CarVitalsApp extends StatefulWidget {
-  const CarVitalsApp({super.key, required this.db});
+  const CarVitalsApp({super.key, required this.db, this.receipts});
 
   final AppDatabase db;
+
+  /// Null uses the phone's camera and gallery. Tests pass a fake.
+  final ReceiptStorage? receipts;
 
   @override
   State<CarVitalsApp> createState() => _CarVitalsAppState();
@@ -20,6 +24,8 @@ class CarVitalsApp extends StatefulWidget {
 class _CarVitalsAppState extends State<CarVitalsApp> {
   late final GarageStore _garage =
       GarageStore(GarageRepository(widget.db));
+  late final ReceiptStorage _receipts =
+      widget.receipts ?? DeviceReceiptStorage();
 
   @override
   void dispose() {
@@ -32,6 +38,7 @@ class _CarVitalsAppState extends State<CarVitalsApp> {
     return AppScope(
       db: widget.db,
       garage: _garage,
+      receipts: _receipts,
       child: MaterialApp(
         title: 'CarVitals',
         debugShowCheckedModeBanner: false,

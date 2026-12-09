@@ -20,6 +20,9 @@ abstract final class AppColors {
   static const Color dangerBg = Color(0xFFFEE2E2);
   static const Color dangerText = Color(0xFF991B1B);
   static const Color onPrimary = Color(0xFFFFFFFF);
+
+  /// Behind a receipt photo shown full screen.
+  static const Color viewerBackground = Color(0xFF000000);
 }
 
 /// Sizes, radii and spacing from DESIGN.md. One mockup pixel is one logical pixel.

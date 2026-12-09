@@ -1,16 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app_scope.dart';
-import '../../ui/not_built_yet.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/app_buttons.dart';
 import '../../ui/widgets/press_feedback.dart';
 import '../../ui/widgets/reminder_row.dart';
 import '../../ui/widgets/section_title.dart';
 import '../../ui/widgets/vehicle_cards.dart';
+import 'add_service_screen.dart';
 import 'add_vehicle_screen.dart';
 import 'garage_models.dart';
 import 'sold_cars_screen.dart';
+import 'update_mileage_sheet.dart';
 import 'vehicle_detail_screen.dart';
 
 /// Home (Garage). Built to docs/mockups/a_home.html.
@@ -95,9 +96,9 @@ class HomeScreen extends StatelessWidget {
                         progressCaption: hero.progressCaption,
                         onOpen: () => _open(context, hero),
                         onUpdateMileage: () =>
-                            showNotBuiltYet(context, 'Update mileage'),
-                        onLogService: () =>
-                            showNotBuiltYet(context, 'Log service'),
+                            showUpdateMileageSheet(context, hero),
+                        onLogService: () => Navigator.of(context)
+                            .push(AddServiceScreen.route(hero)),
                       ),
                   ],
                 ),
