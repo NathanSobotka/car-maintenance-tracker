@@ -52,6 +52,12 @@ class Vehicles extends Table {
   TextColumn get customTrim => text().nullable()();
 
   TextColumn get vin => text().nullable()();
+
+  // Typed by the user ('FWD', 'RWD', 'AWD', '4WD') until a real source (the VIN
+  // decode in Phase 6) fills them. Added in schema version 2.
+  TextColumn get drivetrain => text().nullable()();
+  TextColumn get paintColor => text().nullable()();
+
   IntColumn get currentMileage => integer().withDefault(const Constant(0))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 

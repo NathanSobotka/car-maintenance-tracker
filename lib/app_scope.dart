@@ -1,0 +1,54 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import 'data/database.dart';
+import 'features/garage/garage_models.dart';
+import 'features/garage/garage_repository.dart';
+
+/// Holds the latest garage data so every screen reads one shared copy instead
+/// of each opening its own database query.
+class GarageStore extends ChangeNotifier {
+  GarageStore(this.repository) {
+    _subscription = repository.watch().listen((data) {
+      _data = data;
+      notifyListeners();
+    });
+  }
+
+  final GarageRepository repository;
+  late final StreamSubscription<GarageData> _subscription;
+  GarageData? _data;
+
+  /// Null until the first read finishes.
+  GarageData? get data => _data;
+
+  @override
+  void dispose() {
+    _subscription.cancel();
+    super.dispose();
+  }
+}
+
+/// Gives screens the database and the garage store.
+class AppScope extends InheritedWidget {
+  const AppScope({
+    super.key,
+    required this.db,
+    required this.garage,
+    required super.child,
+  });
+
+  final AppDatabase db;
+  final GarageStore garage;
+
+  static AppScope of(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<AppScope>();
+    assert(scope != null, 'No AppScope above this widget');
+    return scope!;
+  }
+
+  @override
+  bool updateShouldNotify(AppScope oldWidget) =>
+      db != oldWidget.db || garage != oldWidget.garage;
+}

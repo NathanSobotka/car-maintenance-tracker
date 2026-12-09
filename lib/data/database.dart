@@ -24,7 +24,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -34,6 +34,13 @@ class AppDatabase extends _$AppDatabase {
             this,
             await rootBundle.loadString('assets/vehicle_catalog.json'),
           );
+        },
+        onUpgrade: (m, from, to) async {
+          // Version 2: drivetrain and paint color on Vehicles.
+          if (from < 2) {
+            await m.addColumn(vehicles, vehicles.drivetrain);
+            await m.addColumn(vehicles, vehicles.paintColor);
+          }
         },
         beforeOpen: (details) async {
           // SQLite ignores foreign keys (and cascade deletes) unless this is on.
@@ -57,6 +64,22 @@ class AppDatabase extends _$AppDatabase {
       .get();
 
   // User data basics.
+
+  Future<int> addVehicle(VehiclesCompanion vehicle) =>
+      into(vehicles).insert(vehicle);
+
+  /// Writes the fields set in [changes]. Fields left as `Value.absent()` stay
+  /// as they are, and `Value(null)` clears a nullable field.
+  Future<void> updateVehicle(int id, VehiclesCompanion changes) =>
+      (update(vehicles)..where((t) => t.id.equals(id))).write(changes);
+
+  Future<Vehicle?> vehicleById(int id) =>
+      (select(vehicles)..where((t) => t.id.equals(id))).getSingleOrNull();
+
+  /// Emits whenever a vehicle, service record or reminder changes.
+  Stream<void> watchGarageChanges() => tableUpdates(
+        TableUpdateQuery.onAllTables([vehicles, serviceRecords, reminders]),
+      );
 
   /// Cars you still own.
   Stream<List<Vehicle>> watchVehicles() =>

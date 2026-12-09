@@ -97,6 +97,26 @@ class OutlineButton extends StatelessWidget {
   }
 }
 
+/// Filled red, only for actions that cannot be undone.
+class DangerButton extends StatelessWidget {
+  const DangerButton({super.key, required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return _ButtonShell(
+      label: label,
+      onTap: onTap,
+      style: AppText.button(AppColors.onPrimary),
+      background: AppColors.dangerText,
+      height: AppSpace.minTap,
+      radius: AppSpace.cardButtonRadius,
+    );
+  }
+}
+
 /// Pale blue, for example "Add car". Hugs its text.
 class SoftButton extends StatelessWidget {
   const SoftButton({super.key, required this.label, required this.onTap});

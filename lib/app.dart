@@ -1,20 +1,43 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'app_scope.dart';
+import 'data/database.dart';
+import 'features/garage/garage_repository.dart';
 import 'features/garage/home_screen.dart';
 import 'ui/theme/app_theme.dart';
 import 'ui/widgets/app_bottom_bar.dart';
 
-class CarVitalsApp extends StatelessWidget {
-  const CarVitalsApp({super.key});
+class CarVitalsApp extends StatefulWidget {
+  const CarVitalsApp({super.key, required this.db});
+
+  final AppDatabase db;
+
+  @override
+  State<CarVitalsApp> createState() => _CarVitalsAppState();
+}
+
+class _CarVitalsAppState extends State<CarVitalsApp> {
+  late final GarageStore _garage =
+      GarageStore(GarageRepository(widget.db));
+
+  @override
+  void dispose() {
+    _garage.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'CarVitals',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      home: const AppShell(),
+    return AppScope(
+      db: widget.db,
+      garage: _garage,
+      child: MaterialApp(
+        title: 'CarVitals',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        home: const AppShell(),
+      ),
     );
   }
 }

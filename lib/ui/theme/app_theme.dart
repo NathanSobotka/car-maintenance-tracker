@@ -98,6 +98,16 @@ abstract final class AppText {
   static final TextStyle buttonLarge = _inter(16, 700, AppColors.onPrimary);
   static final TextStyle link = _inter(15, 600, AppColors.primaryText);
 
+  /// Form fields: the label above a field, the typed value and the hint.
+  static final TextStyle fieldLabel = _inter(13, 600, AppColors.textMuted);
+  static final TextStyle fieldValue = _inter(16, 400, AppColors.text);
+  static final TextStyle fieldHint = _inter(16, 400, AppColors.textMuted);
+  static final TextStyle fieldError = _inter(13, 400, AppColors.dangerText);
+
+  /// A row in a picker sheet, and its "type it instead" action.
+  static final TextStyle pickerRow = _inter(16, 500, AppColors.text);
+  static final TextStyle pickerAction = _inter(16, 600, AppColors.primaryText);
+
   /// Bottom bar labels.
   static final TextStyle tabLabel = _inter(13, 500, AppColors.textMuted);
   static final TextStyle tabLabelActive =

@@ -358,7 +358,7 @@ These are suggestions for the first version.
 
 These were not in the mockups. Keep the same cards, colors and buttons.
 
-1. **Add vehicle.** Pick make, then model, then trim from the catalog, with a "My car is not listed" option that shows typed fields. Then year, nickname, mileage and an optional VIN.
+1. **Add vehicle (built in Phase 2, also used for Edit car).** Pick make, then model, then trim from the catalog, with a "My car is not listed" option that shows typed fields. Then year, nickname, mileage and an optional VIN.
 2. **Update mileage.** A small bottom sheet with one number field.
 3. **Add service.** Type, date, mileage, cost, notes, photo.
 4. **Add reminder.** Service type, due by date, miles, or both, plus an optional repeat.
@@ -449,7 +449,7 @@ Decisions and limits:
 
 ## Cars you no longer own
 
-Status: the database part is written (not compiled or tested). The screens are planned.
+Status: built in Phase 2 (database, Sold sheet, Delete dialog, Sold cars list, Restore). The delete step is a confirm dialog for now. Slide to confirm comes in Phase 5, and Export history first in Phase 9.
 
 Two different actions, kept apart so nobody loses history by accident:
 

@@ -1,11 +1,11 @@
+import '../../data/database.dart';
 import '../../ui/theme/app_theme.dart';
 
-/// What the Home and Vehicle detail screens show for one car.
-/// Phase 1 fills these from `lib/sample/sample_data.dart`. Phase 2 builds them
-/// from the database.
+/// What the Home and Vehicle detail screens show for one car. Built from the
+/// database by `GarageRepository`.
 class VehicleSummary {
   const VehicleSummary({
-    required this.id,
+    required this.row,
     required this.name,
     required this.mileageText,
     required this.status,
@@ -17,7 +17,12 @@ class VehicleSummary {
     required this.reminders,
   });
 
-  final int id;
+  /// The saved car, for the edit form and the Details tab.
+  final Vehicle row;
+
+  int get id => row.id;
+  bool get isSold => row.soldDate != null;
+
   final String name;
   final String mileageText;
   final VehicleStatus status;
@@ -74,4 +79,32 @@ class ReminderSummary {
 
   /// Due soon: the dot uses the warning color.
   final bool isWarning;
+}
+
+/// Everything the garage screens need, from one read of the database.
+class GarageData {
+  const GarageData({
+    required this.vehicles,
+    required this.sold,
+    required this.comingUp,
+  });
+
+  /// Cars still owned, most urgent first.
+  final List<VehicleSummary> vehicles;
+
+  /// Cars no longer owned, newest sale first.
+  final List<VehicleSummary> sold;
+
+  /// Active reminders across owned cars, most urgent first.
+  final List<ReminderSummary> comingUp;
+
+  VehicleSummary? vehicleById(int id) {
+    for (final v in vehicles) {
+      if (v.id == id) return v;
+    }
+    for (final v in sold) {
+      if (v.id == id) return v;
+    }
+    return null;
+  }
 }
