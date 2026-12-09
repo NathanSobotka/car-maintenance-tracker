@@ -159,6 +159,17 @@ Goal: your data is safe and the app is easy to update.
 - Done when: you back up, uninstall, reinstall and restore with everything intact.
 - Model: Opus for backup and restore. Sonnet for the exports. Haiku for the release notes.
 
+### Phase 10: Recalls for your exact car (by VIN)
+
+Goal: when a car has its VIN entered, each recall says whether it affects that car and is still open, not only that it exists for the model.
+
+- Today (Phase 6) recalls come by make, model and year, because NHTSA's public recalls API refused VIN lookups (answered 403 when checked on 2026-12-09). The Recalls screen links to NHTSA's VIN page instead, and you mark recalls Fixed by hand.
+- First, research a real source for VIN level recall status: NHTSA's current services (the VIN lookup on nhtsa.gov may use an API that is allowed for apps), and the makers' own VIN lookups (Nissan, Mazda and so on). Check each one's terms before using it, and do not scrape a site whose terms forbid it.
+- If a source works: when the VIN is set, check it alongside the model list. Mark each recall "Open on your car" or "Repaired or does not apply", say where the answer came from and when it was checked, and keep the Fixed and Dismissed buttons for anything the source cannot answer.
+- If no allowed source exists, say so in DESIGN.md and keep the NHTSA VIN link.
+- Done when: your real VIN shows, for each recall, whether your car is affected, or the research shows no allowed source and the plan says so.
+- Model: Sonnet.
+
 ## Every phase
 
 - Run the app on your phone before calling a phase done.
