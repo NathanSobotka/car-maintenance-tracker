@@ -11,6 +11,9 @@ import 'package:car_vitals/logic/reminder_engine.dart';
 import 'package:car_vitals/notifications/reminder_notifier.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
+import 'dart:async';
+
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 class _QuietNotifier implements ReminderNotifier {
@@ -37,8 +40,45 @@ const _types = [
   'Wiper blades',
 ];
 
+/// Logs Flutter's own frame times, a line per burst of frames, as "PERF ...".
+/// Read them with: adb logcat -s flutter
+/// A frame is "slow" when build or raster alone is over the budget (8.3 ms at
+/// 120 Hz, 16.7 ms at 60 Hz), or the two together overrun it.
+void _watchFrames() {
+  final frames = <FrameTiming>[];
+  Timer? flush;
+  void report() {
+    if (frames.isEmpty) return;
+    List<double> ms(Duration Function(FrameTiming) f) =>
+        (frames.map((t) => f(t).inMicroseconds / 1000).toList()..sort());
+    double pct(List<double> v, double p) =>
+        v[((v.length - 1) * p).round()];
+    final build = ms((t) => t.buildDuration);
+    final raster = ms((t) => t.rasterDuration);
+    final total = ms((t) => t.totalSpan);
+    int over(List<double> v, double budget) => v.where((x) => x > budget).length;
+    debugPrint(
+      'PERF frames=${frames.length} '
+      'build p50=${pct(build, .5).toStringAsFixed(1)} p90=${pct(build, .9).toStringAsFixed(1)} max=${build.last.toStringAsFixed(1)} | '
+      'raster p50=${pct(raster, .5).toStringAsFixed(1)} p90=${pct(raster, .9).toStringAsFixed(1)} max=${raster.last.toStringAsFixed(1)} | '
+      'total p99=${pct(total, .99).toStringAsFixed(1)} | '
+      'build>8.3=${over(build, 8.3)} raster>8.3=${over(raster, 8.3)} '
+      'build>16.7=${over(build, 16.7)} raster>16.7=${over(raster, 16.7)} total>16.7=${over(total, 16.7)}',
+    );
+    frames.clear();
+  }
+
+  SchedulerBinding.instance.addTimingsCallback((timings) {
+    frames.addAll(timings);
+    flush?.cancel();
+    // A burst ends when frames stop for a moment.
+    flush = Timer(const Duration(milliseconds: 600), report);
+  });
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  _watchFrames();
   final db = AppDatabase.forTesting(NativeDatabase.memory());
   final names = ['2016 Nissan Rogue SV', '2022 Honda Civic Sport', '2019 Ford F-150 XLT'];
   for (var c = 0; c < names.length; c++) {
