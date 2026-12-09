@@ -140,7 +140,7 @@ These were not in the mockups. Keep the same cards, colors and buttons.
 5. **Reminders tab.** All reminders grouped by vehicle or by urgency.
 6. **History tab.** All service records across vehicles with a filter.
 7. **Settings.** Units (miles or kilometers), notification preferences, export, and the Mileage tracking section described below.
-8. **Trips list.** Recent trips with distance and date (version 2 of mileage tracking).
+8. **Trips list.** Recent trips with distance and date (Bluetooth tracking).
 
 ## Flutter notes
 
@@ -154,11 +154,13 @@ These were not in the mockups. Keep the same cards, colors and buttons.
 
 Status: planned, not built yet.
 
+Bluetooth tracking is the main way the app keeps mileage current. Manual mileage entries and the date estimates are the fail safe, used when tracking misses a trip, the phone was left behind, or tracking is switched off.
+
 ### The problem
 
 A phone does not know how far the car has driven, so a reminder like "oil change at 51,000 miles" cannot fire on its own. The app has to know the mileage, or estimate it. This is the plan for both.
 
-### Version 1: manual mileage and date estimates
+### Fail safe: manual mileage and date estimates
 
 1. **Save every mileage entry with its date.** Entries come from the Update mileage sheet and from every logged service.
 2. **Learn how much the car is driven.** Example: 47,500 mi on Apr 1 and 48,250 mi on May 1 is 750 miles in 30 days, about 25 miles a day. Use the entries from roughly the last 90 days, and need at least two entries that are at least 7 days apart. Until then, show no estimate.
@@ -167,14 +169,14 @@ A phone does not know how far the car has driven, so a reminder like "oil change
 5. **Recalculate on every update.** A new mileage entry changes the daily average, moves the estimated date, and reschedules the notification.
 6. **Nudge for fresh mileage.** A monthly notification asks "Update your mileage?" and opens the Update mileage sheet. The user can turn it off in Settings.
 
-### Version 2: automatic trip tracking over Bluetooth (optional)
+### Main method: automatic trip tracking over Bluetooth
 
 The app measures distance only while the phone is connected to the car's Bluetooth, then adds it to the estimated mileage.
 
 1. **One time setup:** in Settings, pick the car's Bluetooth name from the paired devices and link it to a vehicle. A second car gets its own Bluetooth name, so the app knows which car is being driven without asking.
 2. **When the phone connects:** a background service starts and measures distance with GPS.
 3. **When the phone disconnects:** the trip ends, its distance is saved as a trip, and the vehicle's estimated mileage goes up.
-4. **Feeds version 1:** trip miles keep the estimated mileage current, so the date estimates stay accurate without manual entries.
+4. **Feeds the date estimates:** trip miles keep the estimated mileage current, so the date estimates stay accurate without manual entries. If trips stop arriving, the fail safe takes over and asks for a manual reading.
 
 Decisions and limits:
 - **This app is for personal use on one phone,** so it does not need to go through Google Play's review of background location. If that changes, the review needs planning first.
