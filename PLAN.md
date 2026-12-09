@@ -17,13 +17,12 @@ These are suggestions based on how hard each job is, not benchmarks. Switch up i
 | Opus 5.5 | Hard, risky or hard to test work where a subtle bug is costly | Bluetooth trip tracking (Kotlin foreground service and GPS), the mileage calibration math, database migrations, the Android widget bridge, backup and restore |
 | Sonnet 5.5 | The default for most building | Screens that match the mockups, forms, Drift queries, reminders and notifications, animations, receipt photos, recalls and specs lookups, fixing compile errors |
 | Haiku 5.5 | Small, repetitive, low risk jobs | Adding catalog rows, copy and label text, README edits, renaming, boilerplate tests, formatting |
-| Fable 5.2 | Optional second opinion on big decisions | Reviewing the Bluetooth design before building it, reviewing the final release checklist |
 
 Rules of thumb:
 - If a bug would silently corrupt data or drain the battery, use Opus.
 - If it is mostly layout and wiring, use Sonnet.
 - If you could do it with find and replace, use Haiku.
-- Ask for a review of any Opus phase by a second model before you rely on it.
+- Test any Opus phase on your real phone before you rely on it.
 
 ## Phases
 
@@ -106,7 +105,7 @@ Goal: the main mileage method from DESIGN.md.
 - Trips table, adding trip miles to the estimated mileage, and the calibration factor against typed odometer readings.
 - Where did I park: save the position on disconnect, and show it on a map.
 - Done when: a real drive of a few miles is recorded, and the estimate lands close to your odometer.
-- Model: Opus. Get a second model's review of the design before building. Expect several test and fix rounds on a real phone, because this is where Android background limits and Samsung battery settings bite.
+- Model: Opus. Write the design down in this file before building. Expect several test and fix rounds on a real phone, because this is where Android background limits and Samsung battery settings bite.
 
 ### Phase 8: Widgets and car photo cutout
 
