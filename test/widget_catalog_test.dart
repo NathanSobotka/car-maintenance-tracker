@@ -64,7 +64,7 @@ WidgetData sample({bool empty = false}) {
     timelineNext: empty ? null : '50,500',
     timelineInterval: empty ? null : 'Every 5,000 mi or 6 months',
     costPerMile: empty ? null : 0.18,
-    costDetail: empty ? null : r'$1,284 over about 7,100 mi',
+    costDetail: empty ? null : r'$1,284 over ≈7,100 mi',
     bigMilesLeft: empty ? null : 11750,
     bigTarget: empty ? null : 60000,
     bigProgress: 0.6,

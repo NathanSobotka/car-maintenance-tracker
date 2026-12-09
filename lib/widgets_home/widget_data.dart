@@ -325,7 +325,7 @@ class WidgetData {
       final miles = avg.milesPerDay * day.difference(DateTime(today.year)).inDays.clamp(1, 366);
       if (miles >= 100) {
         cpm = thisYear / miles;
-        cpmDetail = '\$${NumberFormat('#,###', 'en_US').format(thisYear.round())} over about ${NumberFormat('#,###', 'en_US').format(miles.round())} mi';
+        cpmDetail = '\$${NumberFormat('#,###', 'en_US').format(thisYear.round())} over ≈${NumberFormat('#,###', 'en_US').format(miles.round())} mi';
       }
     }
 

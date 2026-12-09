@@ -49,9 +49,9 @@ class CarFirstWidget extends StatelessWidget {
           ),
         ),
         _pos(
-          l: 150,
-          t: 31,
-          child: CarArt(width: 210, height: 108, photoPath: data.photoPath, photoIsCutout: data.photoIsCutout),
+          l: 160,
+          t: 34,
+          child: CarArt(width: 172, height: 90, photoPath: data.photoPath, photoIsCutout: data.photoIsCutout),
         ),
         _pos(l: 18, t: 16, child: Text(data.model.toUpperCase(), style: k.t(12, FontWeight.w700, ls: 1))),
         _pos(
@@ -212,7 +212,7 @@ class ChecklistWidget extends StatelessWidget {
       children: [
         _pos(l: 16, t: 14, child: Text('${data.model} checklist', style: k.t(13, FontWeight.w700))),
         if (data.checklist.isEmpty)
-          _pos(l: 16, r: 16, t: 44, child: Text('Log a service to build a checklist.', style: k.muted(13)))
+          emptyBody(side: 16, lines: [Text('Log a service to build a checklist.', style: k.muted(13))])
         else
           _pos(
             l: 16,
@@ -379,8 +379,11 @@ class StreakWidget extends StatelessWidget {
         height: h,
         children: [
           _pos(l: 18, t: 16, child: Text('This month', style: k.muted(13))),
-          _pos(l: 18, r: 18, t: 44, child: Text('Turn on trip tracking', style: k.t(22, FontWeight.w700))),
-          _pos(l: 18, r: 18, t: 78, child: Text('Settings, then Mileage tracking.', style: k.muted(13))),
+          emptyBody(side: 18, lines: [
+            Text('Turn on trip tracking', style: k.t(22, FontWeight.w700)),
+            const SizedBox(height: 6),
+            Text('Settings, then Mileage tracking.', style: k.muted(13)),
+          ]),
         ],
       );
     }
@@ -396,10 +399,10 @@ class StreakWidget extends StatelessWidget {
       width: w,
       height: h,
       children: [
-        _pos(l: 18, t: 16, child: Text('This month', style: k.muted(13))),
+        _pos(l: 18, t: 38, child: Text('This month', style: k.muted(13))),
         _pos(
           l: 18,
-          t: 36,
+          t: 56,
           child: Text.rich(
             TextSpan(
               children: [
@@ -409,10 +412,10 @@ class StreakWidget extends StatelessWidget {
             ),
           ),
         ),
-        _pos(l: 18, b: 14, child: Text('${_int.format(data.milesThisMonth.round())} mi total', style: k.muted(12))),
+        _pos(l: 18, t: 112, child: Text('${_int.format(data.milesThisMonth.round())} mi total', style: k.muted(12))),
         _pos(
           r: 18,
-          t: 18,
+          t: 44,
           child: Column(
             children: [
               for (var row = 0; row < 4; row++) ...[
@@ -461,7 +464,7 @@ class TimelineWidget extends StatelessWidget {
         height: h,
         children: [
           _pos(l: 18, t: 16, child: Text('${data.model} · Service timeline', style: k.muted(13))),
-          _pos(l: 18, r: 18, t: 60, child: Text('Log a service to see its history.', style: k.muted(13))),
+          emptyBody(side: 18, lines: [Text('Log a service to see its history.', style: k.muted(13))]),
         ],
       );
     }
@@ -553,7 +556,7 @@ class CostPerMileWidget extends StatelessWidget {
       children: [
         _pos(l: 16, t: 16, child: Text('Cost per mile', style: k.muted(12))),
         if (cpm == null)
-          _pos(l: 16, r: 16, t: 44, child: Text('Needs a service cost and some mileage history.', style: k.muted(13)))
+          emptyBody(side: 16, lines: [Text('Needs a service cost and some mileage history.', style: k.muted(13))])
         else ...[
           _pos(l: 16, t: 38, child: Text('\$${cpm.toStringAsFixed(2)}', style: k.t(44, FontWeight.w800, ls: -2, color: k.good))),
           if (data.costDetail != null) _pos(l: 16, r: 8, t: 96, child: Text(data.costDetail!, style: k.muted(12))),
@@ -590,7 +593,7 @@ class BigServiceWidget extends StatelessWidget {
       children: [
         _pos(l: 16, t: 16, child: Text('Next big service', style: k.muted(12))),
         if (left == null)
-          _pos(l: 16, r: 16, t: 44, child: Text('Add a reminder at a high mileage, like 60,000.', style: k.muted(13)))
+          emptyBody(side: 16, lines: [Text('Add a reminder at a high mileage, like 60,000.', style: k.muted(13))])
         else ...[
           _pos(l: 16, t: 38, child: Text(_int.format(left), style: k.t(34, FontWeight.w800, ls: -1))),
           _pos(l: 16, t: 78, child: Text('mi to ${_int.format(data.bigTarget)}', style: k.muted(13))),

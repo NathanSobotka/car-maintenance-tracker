@@ -37,6 +37,19 @@ class WidgetFrame extends StatelessWidget {
 Widget _pos({double? l, double? t, double? r, double? b, required Widget child}) =>
     Positioned(left: l, top: t, right: r, bottom: b, child: child);
 
+/// An empty state: text centered vertically in the space under the header.
+Widget emptyBody({required double side, required List<Widget> lines}) => Positioned(
+  left: side,
+  right: side,
+  top: 36,
+  bottom: 16,
+  child: Column(
+    mainAxisAlignment: MainAxisAlignment.center,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: lines,
+  ),
+);
+
 /// 1. Service health, 4 by 2.
 class ServiceHealthWidget extends StatelessWidget {
   const ServiceHealthWidget({super.key, required this.data, required this.look});
@@ -65,17 +78,12 @@ class ServiceHealthWidget extends StatelessWidget {
           ),
         ),
         if (data.health.isEmpty)
-          _pos(
-            l: 18,
-            r: 18,
-            t: 70,
-            child: Text('Log a service to see how each one is wearing.', style: k.muted(13)),
-          )
+          emptyBody(side: 18, lines: [Text('Log a service to see how each one is wearing.', style: k.muted(13))])
         else
           _pos(
             l: 0,
             r: 0,
-            t: 48,
+            t: 56,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14),
               child: Row(
@@ -270,11 +278,11 @@ class PortraitWidget extends StatelessWidget {
           ),
         ),
         _pos(
-          l: 33,
-          t: 18,
+          l: 38,
+          t: 16,
           child: CarArt(
-            width: 104,
-            height: 196,
+            width: 94,
+            height: 178,
             turned: false,
             photoPath: data.photoPath,
             photoIsCutout: data.photoIsCutout,
@@ -324,12 +332,7 @@ class CountdownWidget extends StatelessWidget {
         height: h,
         children: [
           _pos(l: 16, t: 16, child: Text('Countdown', style: k.muted(12))),
-          _pos(
-            l: 16,
-            r: 16,
-            t: 44,
-            child: Text('Add a reminder with a date to count down to it.', style: k.muted(13)),
-          ),
+          emptyBody(side: 16, lines: [Text('Add a reminder with a date to count down to it.', style: k.muted(13))]),
         ],
       );
     }
@@ -347,7 +350,7 @@ class CountdownWidget extends StatelessWidget {
         ),
         _pos(
           l: 16,
-          t: 34,
+          t: 54,
           child: Text(
             '$n',
             style: k.t(56, FontWeight.w800, ls: -2, lh: 1, color: overdue ? k.bad : k.p.text),
@@ -355,7 +358,7 @@ class CountdownWidget extends StatelessWidget {
         ),
         _pos(
           l: 16,
-          b: 14,
+          t: 116,
           child: Text.rich(
             TextSpan(
               children: [
@@ -370,11 +373,11 @@ class CountdownWidget extends StatelessWidget {
           ),
         ),
         _pos(
-          r: 12,
-          t: 14,
+          r: 16,
+          t: 16,
           child: SizedBox(
-            width: 44,
-            height: 44,
+            width: 40,
+            height: 40,
             child: CustomPaint(
               painter: RingPainter(
                 track: k.p.track,
@@ -540,8 +543,11 @@ class TodayDrivesWidget extends StatelessWidget {
         height: h,
         children: [
           _pos(l: 18, t: 16, child: Text('Today', style: k.muted(13))),
-          _pos(l: 18, r: 18, t: 44, child: Text('Turn on trip tracking', style: k.t(22, FontWeight.w700))),
-          _pos(l: 18, r: 18, t: 78, child: Text('Settings, then Mileage tracking.', style: k.muted(13))),
+          emptyBody(side: 18, lines: [
+            Text('Turn on trip tracking', style: k.t(22, FontWeight.w700)),
+            const SizedBox(height: 6),
+            Text('Settings, then Mileage tracking.', style: k.muted(13)),
+          ]),
         ],
       );
     }
