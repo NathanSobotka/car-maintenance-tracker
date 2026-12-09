@@ -1,4 +1,4 @@
-package com.nathansobotka.car_tracker
+package com.nathansobotka.car_vitals
 
 import io.flutter.embedding.android.FlutterActivity
 

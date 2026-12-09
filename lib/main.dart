@@ -15,6 +15,7 @@ class MakesApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return const MaterialApp(
       debugShowCheckedModeBanner: false,
+      title: 'CarVitals',
       home: MakesPage(),
     );
   }

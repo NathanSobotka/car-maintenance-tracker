@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.nathansobotka.car_tracker"
+    namespace = "com.nathansobotka.car_vitals"
     // Plugins (flutter_local_notifications) need 37 or newer; Flutter's default is 36.
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
@@ -19,7 +19,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.nathansobotka.car_tracker"
+        applicationId = "com.nathansobotka.car_vitals"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

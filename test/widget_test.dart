@@ -1,4 +1,4 @@
-import 'package:car_tracker/data/database.dart';
+import 'package:car_vitals/data/database.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -6,7 +6,7 @@ Read these first: README.md (setup), DESIGN.md (how it looks and what it does), 
 
 ## Status
 
-Phase 0 is mostly done. The project is scaffolded, the Drift code generates, `flutter analyze` is clean, the catalog test passes (27 makes) and a debug APK builds. Still open: installing it on the phone and seeing the 27 makes there, which is waiting on the app icon. Nothing past the database layer and the plain makes list has been built.
+Phase 0 is done. The project is scaffolded as CarVitals (package `car_vitals`, app id `com.nathansobotka.car_vitals`), the Drift code generates, `flutter analyze` is clean, the catalog test passes, and the debug build installed on the Samsung (SM S948U, Android 17) shows 27 makes. The launcher icon was generated from `flutter_launcher_icons.yaml`. Nothing past the database layer and the plain makes list has been built. Next is Phase 1.
 
 ## Which model for which job
 
