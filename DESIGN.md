@@ -1,4 +1,4 @@
-# Design: Option A, Dashboard cards
+# CarVitals design: Option A, Dashboard cards
 
 This is the visual and layout guide for the app, based on mockup A. The Home screen, the Vehicle detail screen and the widgets must look exactly like the mockups saved in this repo. Everything else follows the same colors, type and patterns.
 
@@ -788,6 +788,13 @@ Use one shared file (`lib/ui/motion.dart`) so every animation feels the same. Do
 - Open DevTools, Performance tab. Scroll the home screen and open the detail screen. Look for red frames (slower than the frame budget: about 16 ms at 60 fps, about 8 ms at 120 fps).
 - Targets: no red frames on Home, Vehicle detail or the history list with 500 service records. Cold start to home screen under 1.5 seconds on the user's phone. These are targets to measure, not results.
 - Reduced motion: respect `MediaQuery.disableAnimations`. Show final states immediately and skip staggers and count ups.
+
+## App name and icon
+
+- **Name:** CarVitals. Use it as the Android app label (the text under the icon), in the app bar of the first launch screen and in exported files such as the service history PDF. The Dart package is `car_vitals`.
+- **Icon:** a side view hatchback, white on a solid background, with ringed wheels. The reference is the user's own silhouette. The options are in `docs/mockups/app_icons/` (files starting with `d`, and the sheet `carvitals_icons.png`). Which one ships is not decided yet.
+- **Android rules for the final icon:** build it as an adaptive icon (a foreground layer and a background layer) so any launcher shape works. Keep the car inside the central safe area, which is about two thirds of the icon. Also provide a monochrome layer for Android themed icons. Export with `flutter_launcher_icons` or by hand.
+- **Naming in docs:** the repo and folder stay `car-maintenance-tracker` until the user chooses to rename the GitHub repo. INSTALL.md still says `car_tracker`, and the user asked for it to stay untouched, so README.md is the source of truth for the project name.
 
 ## Mockup reference
 

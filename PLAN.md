@@ -1,4 +1,4 @@
-# Build plan
+# CarVitals build plan
 
 This plan builds the app in phases. Each phase ends with something you can install on your phone and try. Do the phases in order. Later phases depend on earlier ones.
 
@@ -30,7 +30,7 @@ Rules of thumb:
 
 Goal: the project builds and shows something on your phone.
 
-- Run `flutter create .` and add packages (README Step 3), register the catalog asset, run `dart run build_runner build`.
+- Run `flutter create . --project-name car_vitals` and add packages (README Step 3), and set the app label to CarVitals, register the catalog asset, run `dart run build_runner build`.
 - Fix any compile errors in the Drift code.
 - A `main.dart` that opens the database, seeds the catalog and shows a plain list of makes.
 - Done when: the app installs on your phone and the makes list shows 27 brands.

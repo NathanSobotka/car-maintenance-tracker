@@ -1,4 +1,4 @@
-# Car Maintenance Tracker
+# CarVitals
 
 Personal Android app (Flutter, Dart) for one person's Samsung phone. It tracks vehicles, service records, receipts and reminders. Data lives on the phone in SQLite (Drift). No backend.
 

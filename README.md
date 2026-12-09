@@ -1,4 +1,6 @@
-# Car Maintenance Tracker
+# CarVitals
+
+CarVitals is the app's name. The GitHub repo is still called car-maintenance-tracker.
 
 An Android app (built and tested on a Samsung phone) that tracks service history for your vehicles and reminds you when something is due, like an oil change or tire rotation. Data lives on the phone, so it works offline in the garage.
 
@@ -137,8 +139,9 @@ Run these inside the repo folder.
 
 1. Create the Android files around the existing code:
    ```
-   flutter create . --org com.yourname --platforms android --project-name car_tracker
+   flutter create . --org com.yourname --platforms android --project-name car_vitals
    ```
+   Then set the name shown under the icon on your phone. Open `android/app/src/main/AndroidManifest.xml` and change the `android:label` value on the `<application` tag to `CarVitals`.
 2. Add the packages:
    ```
    flutter pub add flutter_riverpod drift drift_flutter path_provider

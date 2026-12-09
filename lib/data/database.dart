@@ -18,7 +18,7 @@ part 'database.g.dart'; // made by: dart run build_runner build
   ],
 )
 class AppDatabase extends _$AppDatabase {
-  AppDatabase() : super(driftDatabase(name: 'car_tracker'));
+  AppDatabase() : super(driftDatabase(name: 'car_vitals'));
 
   /// For tests: pass an in memory executor.
   AppDatabase.forTesting(super.e);
