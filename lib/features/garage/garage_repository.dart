@@ -27,6 +27,9 @@ abstract final class SettingKeys {
   /// turned off.
   static const String nudgeEnabled = 'nudge_enabled';
 
+  /// When the recall list for car [vehicleId] was last fetched (ISO 8601).
+  static String recallChecked(int vehicleId) => 'recall_checked_$vehicleId';
+
   /// "light", "dark" or "system" (Follow phone, the default).
   static const String themeMode = 'theme_mode';
 }
@@ -71,6 +74,8 @@ class GarageRepository {
     final allReminders = await (_db.select(_db.reminders)
           ..where((t) => t.completed.equals(false)))
         .get();
+    final allSpecs = await _db.allSpecs();
+    final allRecalls = await _db.allRecalls();
     final nudgeEnabled =
         (await _db.setting(SettingKeys.nudgeEnabled)) != 'false';
     final themeMode =
@@ -79,8 +84,12 @@ class GarageRepository {
     final owned = <VehicleSummary>[];
     final sold = <VehicleSummary>[];
     for (final v in allVehicles) {
+      final checked = await _db.setting(SettingKeys.recallChecked(v.id));
       final summary = _build(
         v,
+        specs: allSpecs.where((s) => s.vehicleId == v.id).toList(),
+        recalls: allRecalls.where((r) => r.vehicleId == v.id).toList(),
+        recallsCheckedAt: checked == null ? null : DateTime.tryParse(checked),
         records: allRecords.where((r) => r.vehicleId == v.id).toList(),
         photos: allPhotos,
         readings: allReadings.where((r) => r.vehicleId == v.id).toList(),
@@ -170,6 +179,9 @@ class GarageRepository {
     required List<MileageReading> readings,
     required List<MaintenanceInterval> intervals,
     required List<Reminder> reminders,
+    required List<VehicleSpec> specs,
+    required List<Recall> recalls,
+    required DateTime? recallsCheckedAt,
     required DateTime today,
   }) {
     final name = v.nickname.trim().isNotEmpty
@@ -232,6 +244,11 @@ class GarageRepository {
     final lastReading = due.latestReading;
 
     final summary = VehicleSummary(
+      make: makeName(v),
+      model: modelName(v),
+      specs: specs,
+      recalls: recalls,
+      recallsCheckedAt: recallsCheckedAt,
       row: v,
       name: name,
       shortName: modelName(v) ?? name,

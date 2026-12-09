@@ -102,6 +102,7 @@ class VehicleCompactCard extends StatelessWidget {
     required this.status,
     required this.statusText,
     required this.onOpen,
+    this.openRecalls = 0,
   });
 
   final String name;
@@ -109,6 +110,9 @@ class VehicleCompactCard extends StatelessWidget {
   final VehicleStatus status;
   final String statusText;
   final VoidCallback onOpen;
+
+  /// Recalls not yet marked fixed. Shown in words, in the danger color.
+  final int openRecalls;
 
   bool get _showStatusLine => status != VehicleStatus.allCaughtUp;
 
@@ -134,6 +138,15 @@ class VehicleCompactCard extends StatelessWidget {
                       Text(
                         statusText,
                         style: AppText.body.copyWith(color: status.foreground),
+                      ),
+                    ],
+                    if (openRecalls > 0) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        openRecalls == 1
+                            ? '1 open recall'
+                            : '$openRecalls open recalls',
+                        style: AppText.body.copyWith(color: AppColors.dangerText),
                       ),
                     ],
                   ],

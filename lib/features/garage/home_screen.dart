@@ -113,6 +113,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       mileageText: vehicles[i].mileageText,
                       status: vehicles[i].status,
                       statusText: vehicles[i].statusText,
+                      openRecalls: vehicles[i].openRecalls.length,
                       onOpen: () => _open(context, vehicles[i]),
                     ),
                   ),

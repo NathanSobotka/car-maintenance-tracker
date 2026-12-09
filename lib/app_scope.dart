@@ -7,6 +7,7 @@ import 'data/receipt_storage.dart';
 import 'features/garage/garage_models.dart';
 import 'features/garage/garage_repository.dart';
 import 'notifications/reminder_notifier.dart';
+import 'services/lookups.dart';
 
 /// Holds the latest garage data so every screen reads one shared copy instead
 /// of each opening its own database query.
@@ -40,6 +41,7 @@ class AppScope extends InheritedWidget {
     required this.garage,
     required this.receipts,
     required this.notifier,
+    required this.lookups,
     required this.notificationTaps,
     required super.child,
   });
@@ -48,6 +50,9 @@ class AppScope extends InheritedWidget {
   final GarageStore garage;
   final ReceiptStorage receipts;
   final ReminderNotifier notifier;
+
+  /// VIN decode, fuel economy and recall lookups.
+  final Lookups lookups;
 
   /// The payload of a tapped notification, for the shell to act on. Set back
   /// to null once handled.
@@ -64,5 +69,6 @@ class AppScope extends InheritedWidget {
       db != oldWidget.db ||
       garage != oldWidget.garage ||
       receipts != oldWidget.receipts ||
-      notifier != oldWidget.notifier;
+      notifier != oldWidget.notifier ||
+      lookups != oldWidget.lookups;
 }

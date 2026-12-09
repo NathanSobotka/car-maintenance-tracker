@@ -10,6 +10,8 @@ import '../../ui/widgets/segmented_tabs.dart';
 import '../../ui/widgets/service_record_card.dart';
 import '../../ui/widgets/stat_tile.dart';
 import '../reminders/reminders_screen.dart';
+import '../specs/recalls_screen.dart';
+import '../specs/specs_section.dart';
 import 'add_service_screen.dart';
 import 'add_vehicle_screen.dart';
 import 'formatters.dart';
@@ -164,7 +166,19 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
           ),
         ];
       default:
-        return [SliverToBoxAdapter(child: _DetailsCard(vehicle: vehicle))];
+        return [
+          SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _RecallsRow(vehicle: vehicle),
+                const SizedBox(height: 16),
+                _DetailsCard(vehicle: vehicle),
+                SpecsSection(vehicle: vehicle),
+              ],
+            ),
+          ),
+        ];
     }
   }
 
@@ -336,8 +350,60 @@ class _Note extends StatelessWidget {
   }
 }
 
-/// The Details tab. Each value says where it came from. Until a real source
-/// (the VIN decode, Phase 6) fills a field, it is whatever the user typed.
+/// One tappable row on the Details tab: how many recalls are open. Opens the
+/// recall list, where they can be checked again.
+class _RecallsRow extends StatelessWidget {
+  const _RecallsRow({required this.vehicle});
+
+  final VehicleSummary vehicle;
+
+  @override
+  Widget build(BuildContext context) {
+    final open = vehicle.openRecalls.length;
+    final checked = vehicle.recallsCheckedAt;
+    final text = open > 0
+        ? (open == 1 ? '1 open recall' : '$open open recalls')
+        : checked == null
+            ? 'Not checked yet'
+            : 'No open recalls';
+    return PressFeedback(
+      onTap: () => Navigator.of(context).push(RecallsScreen.route(vehicle.id)),
+      child: Container(
+        width: double.infinity,
+        constraints: const BoxConstraints(minHeight: AppSpace.minTap),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+        decoration: BoxDecoration(
+          color: open > 0 ? AppColors.dangerBg : AppColors.surface,
+          border: Border.all(color: AppColors.border, width: AppSpace.borderWidth),
+          borderRadius: BorderRadius.circular(AppSpace.listCardRadius),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Recalls', style: AppText.caption),
+                  const SizedBox(height: 2),
+                  Text(
+                    text,
+                    style: AppText.rowValue.copyWith(
+                      color: open > 0 ? AppColors.dangerText : null,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right, color: AppColors.textMuted),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The Details tab. Each value says where it came from. The specs below it
+/// come from the VIN, the EPA or the user, and say which.
 class _DetailsCard extends StatelessWidget {
   const _DetailsCard({required this.vehicle});
 

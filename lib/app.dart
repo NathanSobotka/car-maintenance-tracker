@@ -10,8 +10,14 @@ import 'features/garage/update_mileage_sheet.dart';
 import 'features/garage/vehicle_detail_screen.dart';
 import 'features/reminders/reminders_screen.dart';
 import 'features/settings/settings_screen.dart';
+import 'features/specs/recalls_screen.dart';
+import 'features/specs/spec_actions.dart';
 import 'logic/reminder_engine.dart';
 import 'notifications/reminder_notifier.dart';
+import 'services/epa_service.dart';
+import 'services/lookups.dart';
+import 'services/nhtsa_service.dart';
+import 'services/recall_service.dart';
 import 'ui/theme/app_theme.dart';
 import 'ui/widgets/app_bottom_bar.dart';
 
@@ -21,6 +27,7 @@ class CarVitalsApp extends StatefulWidget {
     required this.db,
     this.receipts,
     this.notifier,
+    this.lookups,
     this.initialThemeMode = ThemeMode.system,
   });
 
@@ -31,6 +38,9 @@ class CarVitalsApp extends StatefulWidget {
 
   /// Null uses Android notifications. Tests pass a fake.
   final ReminderNotifier? notifier;
+
+  /// Null uses the real NHTSA and EPA services. Tests pass fakes.
+  final Lookups? lookups;
 
   /// The saved theme, read before the first frame.
   final ThemeMode initialThemeMode;
@@ -49,6 +59,17 @@ class _CarVitalsAppState extends State<CarVitalsApp>
   late final ReminderNotifier _notifier =
       widget.notifier ?? DeviceReminderNotifier();
   late final ReminderScheduler _scheduler = ReminderScheduler(_notifier);
+  late final Lookups _lookups = widget.lookups ??
+      Lookups(
+        nhtsa: NhtsaService(),
+        epa: EpaService(),
+        recalls: RecallService(widget.db, NhtsaService()),
+      );
+  bool _recallsRunning = false;
+
+  /// Cars already asked about since the app last came to the front, so a
+  /// failure (offline) does not retry on every change to the data.
+  final Set<int> _recallsTried = {};
   final ValueNotifier<String?> _taps = ValueNotifier<String?>(null);
   bool _notificationsReady = false;
 
@@ -90,10 +111,50 @@ class _CarVitalsAppState extends State<CarVitalsApp>
     if (_mode == ThemeMode.system && mounted) setState(() {});
   }
 
+  /// A check runs when the garage first loads and each time the app comes
+  /// back to the front, and skips cars checked in the last day.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _recallsTried.clear();
+      _checkRecalls();
+    }
+  }
+
+  Future<void> _checkRecalls() async {
+    final data = _garage.data;
+    if (_recallsRunning || data == null) return;
+    final targets = [
+      for (final v in data.vehicles)
+        if (!_recallsTried.contains(v.id)) ?recallTargetFor(v),
+    ];
+    if (targets.isEmpty) return;
+    _recallsRunning = true;
+    _recallsTried.addAll([for (final t in targets) t.vehicleId]);
+    try {
+      for (final check in await _lookups.recalls.checkDue(targets)) {
+        final note = recallNotification(check);
+        if (note == null) continue;
+        await _notifier.showRecallAlert(
+          id: 0x5ec00000 + check.target.vehicleId,
+          title: note.title,
+          body: note.body,
+          payload: 'recalls:${check.target.vehicleId}',
+        );
+      }
+    } catch (e) {
+      // A recall check must never break the app.
+      debugPrint('CarVitals: recall check failed: $e');
+    } finally {
+      _recallsRunning = false;
+    }
+  }
+
   void _onGarageChanged() {
     final mode = _garage.data?.themeMode;
     if (mode != null && mode != _mode) setState(() => _mode = mode);
     _reschedule();
+    _checkRecalls();
   }
 
   Brightness get _brightness => switch (_mode) {
@@ -130,6 +191,7 @@ class _CarVitalsAppState extends State<CarVitalsApp>
       garage: _garage,
       receipts: _receipts,
       notifier: _notifier,
+      lookups: _lookups,
       notificationTaps: _taps,
       child: MaterialApp(
         title: 'CarVitals',
@@ -231,6 +293,9 @@ class _AppShellState extends State<AppShell> {
     navigator
       ..popUntil((route) => route.isFirst)
       ..push(VehicleDetailScreen.route(id));
+    if (parts[0] == 'recalls') {
+      navigator.push(RecallsScreen.route(id));
+    }
     if (parts[0] == NotificationTarget.updateMileage.name) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final ctx = _garageNavigator.currentContext;

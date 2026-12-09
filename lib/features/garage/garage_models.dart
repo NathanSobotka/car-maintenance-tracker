@@ -21,6 +21,11 @@ class VehicleSummary {
     required this.shortName,
     required this.due,
     required this.intervals,
+    this.make,
+    this.model,
+    this.specs = const [],
+    this.recalls = const [],
+    this.recallsCheckedAt,
   });
 
   /// The saved car, for the edit form and the Details tab.
@@ -53,6 +58,26 @@ class VehicleSummary {
   /// The car's maintenance schedule, for the edit sheet.
   final List<MaintenanceInterval> intervals;
 
+  /// The make and model names as the catalog or the user wrote them, for
+  /// the recall and fuel economy lookups.
+  final String? make;
+  final String? model;
+
+  /// Specs saved for this car, each with where it came from.
+  final List<VehicleSpec> specs;
+
+  /// Every recall found for this car, whatever its status.
+  final List<Recall> recalls;
+
+  /// When the recall list was last fetched. Null: never checked.
+  final DateTime? recallsCheckedAt;
+
+  /// Recalls still open: not marked fixed or dismissed.
+  List<Recall> get openRecalls => [
+        for (final r in recalls)
+          if (r.status == 'new' || r.status == 'seen') r,
+      ];
+
   VehicleSummary withReminders(List<ReminderSummary> value) => VehicleSummary(
         row: row,
         name: name,
@@ -67,6 +92,11 @@ class VehicleSummary {
         shortName: shortName,
         due: due,
         intervals: intervals,
+        make: make,
+        model: model,
+        specs: specs,
+        recalls: recalls,
+        recallsCheckedAt: recallsCheckedAt,
       );
 }
 

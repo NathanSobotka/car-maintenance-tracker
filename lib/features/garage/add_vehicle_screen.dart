@@ -1,13 +1,17 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app_scope.dart';
 import '../../data/database.dart';
+import '../../services/nhtsa_service.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/app_buttons.dart';
 import '../../ui/widgets/form_fields.dart';
 import '../../ui/widgets/press_feedback.dart';
+import '../specs/spec_actions.dart';
 import 'garage_repository.dart';
 
 /// Add a car, or edit one when [vehicle] is given. Make, model and trim come
@@ -252,7 +256,8 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
     });
     if (!formOk || makeMissing || modelMissing) return;
 
-    final db = AppScope.of(context).db;
+    final scope = AppScope.of(context);
+    final db = scope.db;
     final navigator = Navigator.of(context);
     setState(() => _saving = true);
 
@@ -292,6 +297,19 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
     } else {
       final id = await db.addVehicle(fields);
       await db.recordMileage(id, mileage);
+      final vin = _blankToNull(_vin)?.toUpperCase();
+      if (vin != null && NhtsaService.looksLikeVin(vin)) {
+        // In the background: the specs appear on the Details tab, each marked
+        // "From VIN". A failure (offline) leaves the Fill from VIN button.
+        unawaited(fillVinSpecs(
+          scope,
+          vehicleId: id,
+          vin: vin,
+          year: year,
+          make: makeName,
+          model: modelName,
+        ));
+      }
     }
     if (mounted) navigator.pop();
   }

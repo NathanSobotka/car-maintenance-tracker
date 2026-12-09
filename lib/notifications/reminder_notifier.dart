@@ -24,6 +24,15 @@ abstract class ReminderNotifier {
   /// Replaces every scheduled notification with [plan].
   Future<void> apply(List<PlannedNotification> plan);
 
+  /// Shows a notification now, for a new recall. [id] is stable per car, so
+  /// a later one replaces the earlier one instead of stacking up.
+  Future<void> showRecallAlert({
+    required int id,
+    required String title,
+    required String body,
+    required String payload,
+  });
+
   /// Schedules a test notification [delay] from now, through the same path
   /// as real reminders, so it proves alarms fire with the screen off.
   Future<void> scheduleTest(Duration delay);
@@ -140,6 +149,32 @@ class DeviceReminderNotifier implements ReminderNotifier {
         payload: n.payload,
       );
     }
+  }
+
+  static const AndroidNotificationDetails _recallChannel =
+      AndroidNotificationDetails(
+    'recalls',
+    'Recalls',
+    channelDescription: 'A new safety recall for one of your cars.',
+    importance: Importance.high,
+    priority: Priority.high,
+  );
+
+  @override
+  Future<void> showRecallAlert({
+    required int id,
+    required String title,
+    required String body,
+    required String payload,
+  }) async {
+    if (!await areEnabled()) return;
+    await _plugin.show(
+      id: id,
+      title: title,
+      body: body,
+      notificationDetails: const NotificationDetails(android: _recallChannel),
+      payload: payload,
+    );
   }
 
   @override

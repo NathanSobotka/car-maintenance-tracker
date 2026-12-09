@@ -10,7 +10,8 @@ import 'package:car_vitals/ui/theme/app_theme.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show BottomSheet, Brightness, Color, EditableText, Icons, Scrollable, Switch, Text, ThemeMode;
+import 'fake_web.dart';
+import 'package:material_ui/material_ui.dart' show AppLifecycleState, BottomSheet, Brightness, Color, EditableText, Icons, Scrollable, Switch, Text, ThemeMode;
 
 /// Stands in for the camera, gallery and the app's photo folder.
 class FakeReceiptStorage implements ReceiptStorage {
@@ -42,6 +43,18 @@ class FakeNotifier implements ReminderNotifier {
     return null;
   }
 
+  final List<({int id, String title, String body, String payload})> recallAlerts = [];
+
+  @override
+  Future<void> showRecallAlert({
+    required int id,
+    required String title,
+    required String body,
+    required String payload,
+  }) async {
+    recallAlerts.add((id: id, title: title, body: body, payload: payload));
+  }
+
   @override
   Future<bool> areEnabled() async => enabled;
 
@@ -62,6 +75,7 @@ void main() {
   late AppDatabase db;
   late FakeReceiptStorage storage;
   late FakeNotifier notifier;
+  late FakeWeb web;
 
   // The Civic's last oil change, 30 days ago, so nothing depends on today's
   // date.
@@ -120,7 +134,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> pumpApp(WidgetTester tester, {bool withCars = true}) async {
+  Future<void> pumpApp(
+    WidgetTester tester, {
+    bool withCars = true,
+    void Function(FakeWeb web)? configureWeb,
+  }) async {
     // The mockup size: 390 by 844 logical pixels.
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -128,8 +146,15 @@ void main() {
     await openDatabase(tester, withCars: withCars);
     storage = FakeReceiptStorage();
     notifier = FakeNotifier();
+    web = FakeWeb();
+    configureWeb?.call(web);
     await tester.pumpWidget(
-      CarVitalsApp(db: db, receipts: storage, notifier: notifier),
+      CarVitalsApp(
+        db: db,
+        receipts: storage,
+        notifier: notifier,
+        lookups: web.lookupsFor(db),
+      ),
     );
     await tester.pumpAndSettle();
     // Let the notification resync's debounce run.
@@ -683,6 +708,225 @@ void main() {
     expect(find.text('2022 Honda Civic Sport'), findsWidgets);
     expect(find.text('Save mileage'), findsOneWidget);
   });
+  group('Specs and recalls', () {
+    const vin = '1HGCM82633A004352';
+
+    void oneRecall(FakeWeb w) =>
+        w.recalls = [recallRowFor('22V111000', '03/05/2022', component: 'FUEL SYSTEM')];
+
+    Future<void> openDetails(WidgetTester tester) async {
+      await tester.tap(find.text('2022 Honda Civic Sport'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Details'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> giveCivicAVin(WidgetTester tester) => tester.runAsync(
+          () => db.updateVehicle(1, const VehiclesCompanion(vin: Value(vin))),
+        );
+
+    Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+      await tester.ensureVisible(finder);
+      await tester.pumpAndSettle();
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('opening the app checks recalls, notifies and badges the cards',
+        (tester) async {
+      await pumpApp(tester, configureWeb: oneRecall);
+      expect(web.requests.where((u) => u.path == '/recalls/recallsByVehicle'),
+          hasLength(2));
+      expect(notifier.recallAlerts.map((a) => a.title),
+          unorderedEquals(['New recall for your Civic', 'New recall for your F-150']));
+      expect(notifier.recallAlerts.first.payload, startsWith('recalls:'));
+      expect(find.text('1 open recall'), findsNWidgets(2));
+    });
+
+    testWidgets('a second open within a day does not ask or notify again',
+        (tester) async {
+      await pumpApp(tester, configureWeb: oneRecall);
+      final asked = web.requests.length;
+      final alerts = notifier.recallAlerts.length;
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(web.requests.length, asked);
+      expect(notifier.recallAlerts.length, alerts);
+    });
+
+    testWidgets('tapping a recall notification opens that car\'s recalls',
+        (tester) async {
+      await pumpApp(tester, configureWeb: oneRecall);
+      notifier.onTap!('recalls:1');
+      await tester.pumpAndSettle();
+      expect(find.text('Back to Civic'), findsOneWidget);
+      expect(find.text('Fuel system'), findsOneWidget);
+    });
+
+    testWidgets('the recall list explains, and a recall can be marked fixed',
+        (tester) async {
+      await pumpApp(tester, configureWeb: oneRecall);
+      await openDetails(tester);
+      await tester.tap(find.text('1 open recall'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Fuel system'), findsOneWidget);
+      expect(find.text('Consequence of 22V111000'), findsOneWidget);
+      expect(find.text('Remedy for 22V111000'), findsOneWidget);
+      expect(find.textContaining('A repair may already be done'), findsOneWidget);
+      expect(find.textContaining('Last checked'), findsOneWidget);
+      // Looking at the list counts as seeing it.
+      final seen = await tester.runAsync(() => db.allRecalls());
+      expect(seen!.where((r) => r.vehicleId == 1).single.status, 'seen');
+
+      await tester.tap(find.text('Mark fixed'));
+      await tester.pumpAndSettle();
+      expect(find.text('No open recalls.'), findsOneWidget);
+      expect(find.text('Fixed or dismissed'), findsOneWidget);
+      expect(find.text('Reopen'), findsOneWidget);
+
+      // A fixed recall stays fixed after the next check.
+      await tester.tap(find.text('Check now'));
+      await tester.pumpAndSettle();
+      expect(find.text('No open recalls.'), findsOneWidget);
+    });
+
+    testWidgets('offline keeps the last list and says why', (tester) async {
+      await pumpApp(tester, configureWeb: (w) => w.status = 500);
+      expect(notifier.recallAlerts, isEmpty);
+      expect(find.text('1 open recall'), findsNothing);
+      await openDetails(tester);
+      expect(find.text('Not checked yet'), findsOneWidget);
+      await tester.tap(find.text('Not checked yet'));
+      await tester.pumpAndSettle();
+      expect(find.text('Not checked yet.'), findsOneWidget);
+      await tester.tap(find.text('Check now'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('500'), findsOneWidget);
+      expect(find.textContaining('Showing the last list'), findsOneWidget);
+    });
+
+    testWidgets('the VIN link opens the NHTSA page for that VIN', (tester) async {
+      await pumpApp(tester, configureWeb: oneRecall);
+      await giveCivicAVin(tester);
+      await openDetails(tester);
+      await tester.tap(find.text('1 open recall'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Check my VIN on NHTSA'));
+      await tester.pumpAndSettle();
+      expect(web.opened.single.toString(), 'https://www.nhtsa.gov/recalls?vin=$vin');
+    });
+
+    testWidgets('Fill from VIN fills specs and marks each From VIN',
+        (tester) async {
+      await pumpApp(tester, configureWeb: (w) {
+        w.vinRow = vinRowFor(make: 'HONDA', model: 'Civic', year: '2022');
+      });
+      await giveCivicAVin(tester);
+      await openDetails(tester);
+      expect(find.text('Not set, tap to add'), findsWidgets);
+
+      await tapVisible(tester, find.text('Fill from VIN'));
+      expect(find.text('Filled 7 from the VIN.'), findsOneWidget);
+      await tester.ensureVisible(find.text('2.5 L'));
+      expect(find.text('2.5 L'), findsOneWidget);
+      expect(find.text('From VIN'), findsNWidgets(7));
+    });
+
+    testWidgets('a VIN for another car fills nothing', (tester) async {
+      await pumpApp(tester, configureWeb: (w) {
+        w.vinRow = vinRowFor(make: 'MAZDA', model: 'Mazda3', year: '2014');
+      });
+      await giveCivicAVin(tester);
+      await openDetails(tester);
+      await tapVisible(tester, find.text('Fill from VIN'));
+      expect(find.textContaining('This VIN is for a 2014 MAZDA Mazda3'), findsOneWidget);
+      expect(find.textContaining('Nothing was filled in'), findsOneWidget);
+      expect(find.text('From VIN'), findsNothing);
+    });
+
+    testWidgets('Fill from VIN asks for a VIN when there is none',
+        (tester) async {
+      await pumpApp(tester);
+      await openDetails(tester);
+      await tapVisible(tester, find.text('Fill from VIN'));
+      expect(find.textContaining('Add the VIN first'), findsOneWidget);
+      expect(web.requests.where((u) => u.host == 'vpic.nhtsa.dot.gov'), isEmpty);
+    });
+
+    testWidgets('the EPA fills fuel economy after you choose which one',
+        (tester) async {
+      await pumpApp(tester, configureWeb: (w) {
+        w.epaOptions = {
+          'Civic': [('111', 'Auto (variable gear ratios), 4 cyl, 2.0 L')],
+        };
+        w.epaVehicles = {
+          '111': {'city08': '30', 'highway08': '38', 'comb08': '33', 'drive': 'Front-Wheel Drive'},
+        };
+      });
+      await openDetails(tester);
+      await tapVisible(tester, find.text('Fuel economy (EPA)'));
+      expect(find.text('Which one is yours?'), findsOneWidget);
+      await tester.tap(find.text('Civic, Auto (variable gear ratios), 4 cyl, 2.0 L'));
+      await tester.pumpAndSettle();
+      expect(find.text('Filled 3 fuel economy numbers from the EPA.'), findsOneWidget);
+      await tester.ensureVisible(find.text('33 mpg'));
+      expect(find.text('33 mpg'), findsOneWidget);
+      expect(find.text('From EPA'), findsNWidgets(3));
+    });
+
+    testWidgets('a car the EPA does not list says so', (tester) async {
+      await pumpApp(tester);
+      await openDetails(tester);
+      await tapVisible(tester, find.text('Fuel economy (EPA)'));
+      expect(find.textContaining('The EPA does not list a 2022 Honda Civic'), findsOneWidget);
+    });
+
+    testWidgets('you can type a spec, tick it checked, and remove it',
+        (tester) async {
+      await pumpApp(tester);
+      await openDetails(tester);
+      await tapVisible(tester, find.text('Oil type'));
+      await tester.enterText(find.byType(EditableText).first, '0W-20 synthetic');
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('0W-20 synthetic'));
+      expect(find.text('0W-20 synthetic'), findsOneWidget);
+      expect(find.text('You added it, checked'), findsOneWidget);
+
+      await tapVisible(tester, find.text('0W-20 synthetic'));
+      await tester.tap(find.text('Remove'));
+      await tester.pumpAndSettle();
+      expect(find.text('0W-20 synthetic'), findsNothing);
+    });
+
+    testWidgets('typing over a looked up value makes it yours', (tester) async {
+      await pumpApp(tester, configureWeb: (w) {
+        w.vinRow = vinRowFor(make: 'HONDA', model: 'Civic', year: '2022');
+      });
+      await giveCivicAVin(tester);
+      await openDetails(tester);
+      await tapVisible(tester, find.text('Fill from VIN'));
+      await tapVisible(tester, find.text('2.5 L'));
+      await tester.enterText(find.byType(EditableText).first, '2.0 L');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('2.0 L'));
+      expect(find.text('2.0 L'), findsOneWidget);
+      expect(find.text('From VIN'), findsNWidgets(6));
+
+      // A later lookup does not take it back.
+      await tapVisible(tester, find.text('Fill from VIN'));
+      expect(find.text('Filled 0 from the VIN. Kept 1 you typed.'), findsNothing);
+      await tester.ensureVisible(find.text('2.0 L'));
+      expect(find.text('2.0 L'), findsOneWidget);
+    });
+  });
+
   group('Theme', () {
     Color? titleColor(WidgetTester tester) =>
         tester.widget<Text>(find.text('Appearance')).style?.color;
@@ -750,6 +994,7 @@ void main() {
         db: db,
         receipts: FakeReceiptStorage(),
         notifier: FakeNotifier(),
+        lookups: FakeWeb().lookupsFor(db),
         initialThemeMode: ThemeMode.dark,
       ));
       // The very first frame is already dark, before any data has loaded.
