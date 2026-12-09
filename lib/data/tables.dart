@@ -139,3 +139,38 @@ class ReceiptPhotos extends Table {
   TextColumn get filePath => text()();
   DateTimeColumn get addedAt => dateTime().withDefault(currentDateAndTime)();
 }
+
+/// Each car's maintenance schedule: how often each service is due, in miles,
+/// months or both (whichever comes first). New cars start with generic
+/// starting values (see default_schedule.dart), labeled as such, which the
+/// user can change. Added in schema version 4.
+class MaintenanceIntervals extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get vehicleId =>
+      integer().references(Vehicles, #id, onDelete: KeyAction.cascade)();
+  TextColumn get serviceType => text()();
+  IntColumn get intervalMiles => integer().nullable()();
+  IntColumn get intervalMonths => integer().nullable()();
+  BoolColumn get enabled => boolean().withDefault(const Constant(true))();
+
+  /// Added by the user, not one of the starting services.
+  BoolColumn get isCustom => boolean().withDefault(const Constant(false))();
+
+  /// The starting values, for "Reset to default". Null for custom services.
+  IntColumn get defaultMiles => integer().nullable()();
+  IntColumn get defaultMonths => integer().nullable()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+        {vehicleId, serviceType},
+      ];
+}
+
+/// Small app wide settings, as text. Added in schema version 4.
+class AppSettings extends Table {
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+
+  @override
+  Set<Column> get primaryKey => {key};
+}

@@ -5,10 +5,10 @@ import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/app_buttons.dart';
 import '../../ui/widgets/press_feedback.dart';
 import '../../ui/widgets/info_card.dart';
-import '../../ui/widgets/reminder_row.dart';
 import '../../ui/widgets/segmented_tabs.dart';
 import '../../ui/widgets/service_record_card.dart';
 import '../../ui/widgets/stat_tile.dart';
+import '../reminders/reminders_screen.dart';
 import 'add_service_screen.dart';
 import 'add_vehicle_screen.dart';
 import 'formatters.dart';
@@ -148,25 +148,11 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
           ),
         ];
       case 1:
-        if (vehicle.reminders.isEmpty) {
-          return const [
-            SliverToBoxAdapter(child: _Note('No reminders for this car.')),
-          ];
-        }
         return [
           SliverToBoxAdapter(
-            child: ReminderListCard(
-              rows: [
-                for (var i = 0; i < vehicle.reminders.length; i++)
-                  ReminderRow(
-                    service: vehicle.reminders[i].service,
-                    vehicleName: vehicle.reminders[i].vehicleName,
-                    valueText: vehicle.reminders[i].valueText,
-                    isWarning: vehicle.reminders[i].isWarning,
-                    showDivider: i < vehicle.reminders.length - 1,
-                  ),
-              ],
-            ),
+            child: vehicle.isSold
+                ? const _Note('Reminders ended when this car was sold.')
+                : VehicleRemindersSection(vehicle: vehicle),
           ),
         ];
       default:

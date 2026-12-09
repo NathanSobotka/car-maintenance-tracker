@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'press_feedback.dart';
 
 /// A small colored dot, the service name with the vehicle under it, and the due
 /// value on the right. Rows sit inside a [ReminderListCard].
@@ -12,6 +13,7 @@ class ReminderRow extends StatelessWidget {
     required this.valueText,
     this.isWarning = false,
     this.showDivider = true,
+    this.onTap,
   });
 
   final String service;
@@ -22,9 +24,12 @@ class ReminderRow extends StatelessWidget {
   /// A 1px line under the row. The last row in a card has none.
   final bool showDivider;
 
+  /// Opens the reminder's sheet. Null on Home, where rows are not tappable.
+  final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final row = Container(
       decoration: BoxDecoration(
         border: showDivider
             ? const Border(
@@ -65,6 +70,7 @@ class ReminderRow extends StatelessWidget {
         ),
       ),
     );
+    return onTap == null ? row : PressFeedback(onTap: onTap, child: row);
   }
 }
 

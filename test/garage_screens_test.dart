@@ -3,10 +3,13 @@ import 'dart:ui' show Size;
 import 'package:car_vitals/app.dart';
 import 'package:car_vitals/data/database.dart';
 import 'package:car_vitals/data/receipt_storage.dart';
+import 'package:car_vitals/features/garage/formatters.dart';
+import 'package:car_vitals/logic/reminder_engine.dart';
+import 'package:car_vitals/notifications/reminder_notifier.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show BottomSheet, EditableText, Scrollable;
+import 'package:material_ui/material_ui.dart' show BottomSheet, EditableText, Scrollable, Switch;
 
 /// Stands in for the camera, gallery and the app's photo folder.
 class FakeReceiptStorage implements ReceiptStorage {
@@ -22,13 +25,51 @@ class FakeReceiptStorage implements ReceiptStorage {
       deleted.addAll(paths);
 }
 
+/// Stands in for Android notifications: records what would be scheduled.
+class FakeNotifier implements ReminderNotifier {
+  void Function(String payload)? onTap;
+  bool enabled = true;
+  int permissionRequests = 0;
+  final List<List<PlannedNotification>> plans = [];
+  final List<Duration> tests = [];
+
+  List<PlannedNotification> get lastPlan => plans.isEmpty ? const [] : plans.last;
+
+  @override
+  Future<String?> init({required void Function(String payload) onTap}) async {
+    this.onTap = onTap;
+    return null;
+  }
+
+  @override
+  Future<bool> areEnabled() async => enabled;
+
+  @override
+  Future<bool> requestPermission() async {
+    permissionRequests++;
+    return enabled;
+  }
+
+  @override
+  Future<void> apply(List<PlannedNotification> plan) async => plans.add(plan);
+
+  @override
+  Future<void> scheduleTest(Duration delay) async => tests.add(delay);
+}
+
 void main() {
   late AppDatabase db;
   late FakeReceiptStorage storage;
+  late FakeNotifier notifier;
 
-  /// Opens an in memory database (which seeds the catalog) and adds two cars:
-  /// a Civic with records and an oil change due in 750 miles, and an F-150
-  /// with nothing logged.
+  // The Civic's last oil change, 30 days ago, so nothing depends on today's
+  // date.
+  final today = DateTime.now();
+  final oilDate = DateTime(today.year, today.month, today.day - 30);
+
+  /// Opens an in memory database (which seeds the catalog) and adds two cars,
+  /// each with the starting schedule: a Civic with an oil change logged and a
+  /// tire rotation reminder due in 350 miles, and an F-150 with nothing logged.
   Future<void> openDatabase(WidgetTester tester, {bool withCars = true}) async {
     await tester.runAsync(() async {
       db = AppDatabase.forTesting(NativeDatabase.memory());
@@ -57,7 +98,7 @@ void main() {
             ServiceRecordsCompanion.insert(
               vehicleId: civic,
               type: 'Oil change',
-              serviceDate: DateTime(DateTime.now().year, 3, 12),
+              serviceDate: oilDate,
               mileage: 45800,
               cost: const Value(74),
             ),
@@ -65,8 +106,8 @@ void main() {
       await db.into(db.reminders).insert(
             RemindersCompanion.insert(
               vehicleId: civic,
-              serviceType: 'Oil change',
-              dueMileage: const Value(49000),
+              serviceType: 'Tire rotation',
+              dueMileage: const Value(48600),
             ),
           );
     });
@@ -79,7 +120,13 @@ void main() {
     addTearDown(tester.view.reset);
     await openDatabase(tester, withCars: withCars);
     storage = FakeReceiptStorage();
-    await tester.pumpWidget(CarVitalsApp(db: db, receipts: storage));
+    notifier = FakeNotifier();
+    await tester.pumpWidget(
+      CarVitalsApp(db: db, receipts: storage, notifier: notifier),
+    );
+    await tester.pumpAndSettle();
+    // Let the notification resync's debounce run.
+    await tester.pump(ReminderScheduler.debounce);
     await tester.pumpAndSettle();
   }
 
@@ -99,10 +146,10 @@ void main() {
       (tester) async {
     await pumpApp(tester);
 
-    expect(find.text('2 vehicles, 1 reminder'), findsOneWidget);
+    expect(find.text('2 vehicles, 2 reminders'), findsOneWidget);
     expect(find.text('2022 Honda Civic Sport'), findsOneWidget);
     expect(find.text('48,250 mi'), findsOneWidget);
-    expect(find.text('Oil change due in 750 mi'), findsOneWidget);
+    expect(find.text('Tire rotation due in 350 mi'), findsOneWidget);
     expect(find.text('2019 Ford F-150 XLT'), findsOneWidget);
     expect(find.text('All caught up'), findsOneWidget);
     expect(find.text('Coming up'), findsOneWidget);
@@ -118,7 +165,7 @@ void main() {
     expect(find.text('Back to garage'), findsOneWidget);
     expect(find.text('48,250'), findsOneWidget);
     expect(find.text('Oil change'), findsOneWidget);
-    expect(find.text('Mar 12, 45,800 mi'), findsOneWidget);
+    expect(find.text('${formatDate(oilDate)}, 45,800 mi'), findsOneWidget);
     expect(find.text('Add service'), findsOneWidget);
 
     await tester.tap(find.text('Back to garage'));
@@ -311,7 +358,7 @@ void main() {
   testWidgets('Bottom bar switches tabs', (tester) async {
     await pumpApp(tester);
 
-    await tester.tap(find.text('Settings'));
+    await tester.tap(find.text('History'));
     await tester.pumpAndSettle();
     expect(find.text('Not built yet.'), findsOneWidget);
 
@@ -463,5 +510,131 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(storage.deleted, containsAll(['/fake/old_1.jpg', '/fake/old_2.jpg']));
+  });
+  testWidgets('Home and the Reminders tab show the schedule', (tester) async {
+    await pumpApp(tester);
+
+    // The logged oil change is on the schedule: 50,800 is 2,550 miles away.
+    expect(find.text('2,550 mi'), findsOneWidget);
+
+    await tester.tap(find.text('Reminders'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tap a service to change how often it is due.'),
+        findsOneWidget);
+    expect(
+      find.text('Every 5,000 mi or 6 months. '
+          'Last done ${formatDate(oilDate)} at 45,800 mi'),
+      findsOneWidget,
+    );
+    // Services never logged say so, and get no due point.
+    expect(find.text('Not logged'), findsWidgets);
+  });
+
+  testWidgets('Editing an interval previews the change and saves it',
+      (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Reminders'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Oil change').first);
+    await tester.pumpAndSettle();
+    expect(find.text("Starting value, check your owner's manual."),
+        findsOneWidget);
+
+    await tester.enterText(find.byType(EditableText).at(0), '7000');
+    await tester.pump();
+    expect(find.text('Next Oil change moves from 50,800 mi to 52,800 mi.'),
+        findsOneWidget);
+    expect(find.text("Starting value, check your owner's manual."),
+        findsNothing);
+
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    final intervals =
+        await tester.runAsync(() => db.select(db.maintenanceIntervals).get());
+    final oil = intervals!
+        .firstWhere((i) => i.vehicleId == 1 && i.serviceType == 'Oil change');
+    expect(oil.intervalMiles, 7000);
+    expect(oil.intervalMonths, 6);
+    expect(find.text('4,550 mi'), findsOneWidget);
+  });
+
+  testWidgets('A reminder for tomorrow is scheduled for 9:00 tomorrow',
+      (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Reminders'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Add reminder').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pick a service'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Brake fluid').last); // the picker, not the row behind it
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pick a date'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK')); // the picker opens on tomorrow
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save reminder'));
+    await tester.pumpAndSettle();
+    await tester.pump(ReminderScheduler.debounce);
+    await tester.pumpAndSettle();
+
+    final now = DateTime.now();
+    final tomorrowAtNine = DateTime(now.year, now.month, now.day + 1, 9);
+    final planned = notifier.lastPlan.where((n) => n.title == 'Brake fluid due today');
+    expect(planned.map((n) => n.at), [tomorrowAtNine]);
+    expect(planned.single.payload, 'vehicle:1');
+  });
+
+  testWidgets('Mark done ends a one time reminder', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Reminders'));
+    await tester.pumpAndSettle();
+
+    // The Civic's own reminder is due soon, so it is the first row.
+    await tester.tap(find.text('Tire rotation').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mark done'));
+    await tester.pumpAndSettle();
+
+    final reminders = await tester.runAsync(() => db.select(db.reminders).get());
+    expect(reminders!.single.completed, isTrue);
+    await tester.tap(find.text('Garage'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 vehicles, 1 reminder'), findsOneWidget);
+  });
+
+  testWidgets('Settings turns the nudge off and sends a test notification',
+      (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('On. You get a heads up before a service is due.'),
+        findsOneWidget);
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(await tester.runAsync(() => db.setting('nudge_enabled')), 'false');
+
+    await tester.tap(find.text('Send a test notification'));
+    await tester.pumpAndSettle();
+    expect(notifier.tests, [const Duration(minutes: 1)]);
+  });
+
+  testWidgets('Tapping a mileage notification opens the Update mileage sheet',
+      (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+
+    notifier.onTap!('updateMileage:1');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Back to garage'), findsOneWidget);
+    expect(find.text('2022 Honda Civic Sport'), findsWidgets);
+    expect(find.text('Save mileage'), findsOneWidget);
   });
 }

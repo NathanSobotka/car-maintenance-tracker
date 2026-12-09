@@ -176,4 +176,81 @@ void main() {
     expect((await db.vehicleById(car))!.currentMileage, 52000);
     expect((await db.latestReadings())[car]!.mileage, 52000);
   });
+  test('a new car gets the starting schedule, and a car only has each '
+      'service once', () async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    final car = await db.addVehicle(
+      VehiclesCompanion.insert(nickname: 'Car', year: 2020),
+    );
+    final schedule = await db.allIntervals();
+    expect(schedule.map((i) => i.serviceType), contains('Oil change'));
+    expect(schedule, hasLength(9));
+    final oil = schedule.firstWhere((i) => i.serviceType == 'Oil change');
+    expect(oil.intervalMiles, 5000);
+    expect(oil.intervalMonths, 6);
+    expect(oil.defaultMiles, 5000);
+    expect(oil.isCustom, isFalse);
+    expect(oil.enabled, isTrue);
+
+    await db.addCustomInterval(car,
+        serviceType: 'Differential fluid', miles: 30000, months: null);
+    expect(await db.allIntervals(), hasLength(10));
+    expect(
+      () => db.addCustomInterval(car,
+          serviceType: 'Oil change', miles: 1, months: null),
+      throwsA(anything),
+    );
+
+    await db.updateInterval(oil.id, miles: null, months: 12, enabled: false);
+    final changed =
+        (await db.allIntervals()).firstWhere((i) => i.id == oil.id);
+    expect(changed.intervalMiles, isNull);
+    expect(changed.intervalMonths, 12);
+    expect(changed.enabled, isFalse);
+    expect(changed.defaultMiles, 5000); // kept for Reset to default
+  });
+
+  test('settings save and read back', () async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    expect(await db.setting('nudge_enabled'), isNull);
+    await db.setSetting('nudge_enabled', 'false');
+    await db.setSetting('nudge_enabled', 'true');
+    expect(await db.setting('nudge_enabled'), 'true');
+  });
+
+  test('upgrading from schema 3 gives every existing car the schedule',
+      () async {
+    final db = AppDatabase.forTesting(
+      NativeDatabase.memory(
+        setup: (raw) {
+          raw.execute('''
+            CREATE TABLE vehicles (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              nickname TEXT NOT NULL,
+              year INTEGER NOT NULL,
+              make_id INTEGER, model_id INTEGER, trim_id INTEGER,
+              custom_make TEXT, custom_model TEXT, custom_trim TEXT,
+              vin TEXT, drivetrain TEXT, paint_color TEXT,
+              current_mileage INTEGER NOT NULL DEFAULT 0,
+              created_at INTEGER NOT NULL DEFAULT 0,
+              tracking_mode TEXT NOT NULL DEFAULT 'manual',
+              sold_date INTEGER, sold_mileage INTEGER, sold_price REAL
+            )
+          ''');
+          raw.execute("INSERT INTO vehicles (nickname, year, current_mileage) VALUES ('Rogue', 2016, 105000)");
+          raw.execute("INSERT INTO vehicles (nickname, year, current_mileage) VALUES ('Old', 2001, 200000)");
+          raw.execute('PRAGMA user_version = 3');
+        },
+      ),
+    );
+    addTearDown(db.close);
+
+    final schedule = await db.allIntervals();
+    expect(schedule.where((i) => i.vehicleId == 1), hasLength(9));
+    expect(schedule.where((i) => i.vehicleId == 2), hasLength(9));
+    expect((await db.vehicleById(1))!.currentMileage, 105000);
+    expect(await db.setting('nudge_enabled'), isNull);
+  });
 }

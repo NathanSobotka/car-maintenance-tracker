@@ -390,7 +390,7 @@ These were not in the mockups. Keep the same cards, colors and buttons.
 
 ## Mileage tracking and reminders
 
-Status: planned, not built yet.
+Status: the fail safe (manual mileage and date estimates) is built in Phase 4. Bluetooth trip tracking is Phase 7.
 
 Bluetooth tracking is the main way the app keeps mileage current. Manual mileage entries and the date estimates are the fail safe, used when tracking misses a trip, the phone was left behind, or tracking is switched off.
 
@@ -406,6 +406,14 @@ A phone does not know how far the car has driven, so a reminder like "oil change
 4. **Schedule a normal date notification** a week or two before the estimated date. The wording says it is an estimate, for example "Oil change is probably due soon, around 51,000 miles".
 5. **Recalculate on every update.** A new mileage entry changes the daily average, moves the estimated date, and reschedules the notification.
 6. **Nudge for fresh mileage.** A monthly notification asks "Update your mileage?" and opens the Update mileage sheet. The user can turn it off in Settings.
+
+As built in Phase 4 (`lib/logic/reminder_engine.dart`, pure Dart with unit tests):
+- The average uses the oldest reading within 90 days. If that is too few, it falls back to readings within 365 days. A negative rate or more than 1,000 mi a day shows no estimate. An average more than 60 days old is marked "may be out of date".
+- The estimated date is worked out on every load, not stored, so there is no estimatedDueDate column.
+- Due soon is within 500 mi, 30 days, or an estimated date within 30 days. Overdue comes only from firm facts (the typed mileage or a set date), never from an estimate.
+- Notifications: a firm date gets one 7 days before and one on the day, at 9:00. An estimate gets one 10 days before the estimated date (or on the day if that has passed), at 9:00. Overdue and never logged services get none. The mileage nudge comes 30 and 60 days after the latest reading, at 10:00.
+- The plan is rebuilt after every change and replaces all pending notifications. Alarms are inexact, so Android may deliver a few minutes late, but they survive a reboot.
+- Services never logged show "Not logged" and get no due point until the first record. One time reminders (Add reminder) have no repeat.
 
 ### Main method: automatic trip tracking over Bluetooth
 
@@ -432,7 +440,9 @@ Decisions and limits:
 | MileageReadings (built in Phase 3) | vehicleId, mileage, readAt, source (manual, service, trip estimate), serviceRecordId (set for service readings, so deleting a record removes its reading) |
 | Trips (new) | vehicleId, startedAt, endedAt, distanceMiles |
 | Vehicles | trackingMode (written: bluetooth or manual, default manual), soldDate, soldMileage, soldPrice (written); bluetoothName, bluetoothAddress, gpsCalibration (starts at 1.0) still to add |
-| Reminders | estimatedDueDate (worked out from the daily average, replaced on every update) |
+| Reminders | estimatedDueDate: not stored, worked out on every load (Phase 4) |
+| MaintenanceIntervals (built in Phase 4) | vehicleId, serviceType, intervalMiles, intervalMonths, enabled, isCustom, defaultMiles, defaultMonths; one row per car and service |
+| AppSettings (built in Phase 4) | key, value (for example the mileage nudge switch) |
 
 ### Interface changes
 

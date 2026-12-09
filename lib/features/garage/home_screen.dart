@@ -18,6 +18,9 @@ import 'vehicle_detail_screen.dart';
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
+  /// Rows in Coming up.
+  static const int comingUpLimit = 5;
+
   void _open(BuildContext context, VehicleSummary vehicle) {
     Navigator.of(context).push(VehicleDetailScreen.route(vehicle.id));
   }
@@ -42,7 +45,8 @@ class HomeScreen extends StatelessWidget {
 
   Widget _body(BuildContext context, GarageData data) {
     final vehicles = data.vehicles;
-    final reminders = data.comingUp;
+    // Home shows the few most urgent. The Reminders tab has the rest.
+    final reminders = data.comingUp.take(comingUpLimit).toList();
     final hero = vehicles.isEmpty ? null : vehicles.first;
     final others = vehicles.skip(1).toList();
 
@@ -80,7 +84,7 @@ class HomeScreen extends StatelessWidget {
                       vehicles.isEmpty
                           ? 'No vehicles yet'
                           : '${vehicles.length} ${vehicles.length == 1 ? 'vehicle' : 'vehicles'}, '
-                              '${reminders.length} ${reminders.length == 1 ? 'reminder' : 'reminders'}',
+                              '${data.comingUp.length} ${data.comingUp.length == 1 ? 'reminder' : 'reminders'}',
                       style: AppText.body,
                     ),
                     const SizedBox(height: 18),

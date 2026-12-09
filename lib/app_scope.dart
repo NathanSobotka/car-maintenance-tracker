@@ -6,6 +6,7 @@ import 'data/database.dart';
 import 'data/receipt_storage.dart';
 import 'features/garage/garage_models.dart';
 import 'features/garage/garage_repository.dart';
+import 'notifications/reminder_notifier.dart';
 
 /// Holds the latest garage data so every screen reads one shared copy instead
 /// of each opening its own database query.
@@ -38,12 +39,19 @@ class AppScope extends InheritedWidget {
     required this.db,
     required this.garage,
     required this.receipts,
+    required this.notifier,
+    required this.notificationTaps,
     required super.child,
   });
 
   final AppDatabase db;
   final GarageStore garage;
   final ReceiptStorage receipts;
+  final ReminderNotifier notifier;
+
+  /// The payload of a tapped notification, for the shell to act on. Set back
+  /// to null once handled.
+  final ValueNotifier<String?> notificationTaps;
 
   static AppScope of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AppScope>();
@@ -55,5 +63,6 @@ class AppScope extends InheritedWidget {
   bool updateShouldNotify(AppScope oldWidget) =>
       db != oldWidget.db ||
       garage != oldWidget.garage ||
-      receipts != oldWidget.receipts;
+      receipts != oldWidget.receipts ||
+      notifier != oldWidget.notifier;
 }

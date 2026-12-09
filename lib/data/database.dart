@@ -3,6 +3,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
 import 'catalog_seeder.dart';
+import 'default_schedule.dart';
 import 'tables.dart';
 
 part 'database.g.dart'; // made by: dart run build_runner build
@@ -17,6 +18,8 @@ part 'database.g.dart'; // made by: dart run build_runner build
     Reminders,
     MileageReadings,
     ReceiptPhotos,
+    MaintenanceIntervals,
+    AppSettings,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -26,7 +29,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -60,6 +63,16 @@ class AppDatabase extends _$AppDatabase {
               "SELECT id, current_mileage, created_at, 'manual' FROM vehicles",
             );
           }
+          // Version 4: maintenance schedules (seeded for every existing car)
+          // and app settings.
+          if (from < 4) {
+            await m.createTable(maintenanceIntervals);
+            await m.createTable(appSettings);
+            final cars = await customSelect('SELECT id FROM vehicles').get();
+            for (final car in cars) {
+              await _seedScheduleSql(car.read<int>('id'));
+            }
+          }
         },
         beforeOpen: (details) async {
           // SQLite ignores foreign keys (and cascade deletes) unless this is on.
@@ -84,8 +97,26 @@ class AppDatabase extends _$AppDatabase {
 
   // User data basics.
 
-  Future<int> addVehicle(VehiclesCompanion vehicle) =>
-      into(vehicles).insert(vehicle);
+  /// Adds a car and gives it the starting maintenance schedule.
+  Future<int> addVehicle(VehiclesCompanion vehicle) => transaction(() async {
+        final id = await into(vehicles).insert(vehicle);
+        await _seedScheduleSql(id);
+        return id;
+      });
+
+  /// Plain SQL with named columns, so the version 4 migration keeps working
+  /// after later versions add columns to the table.
+  Future<void> _seedScheduleSql(int vehicleId) async {
+    for (final (service, miles, months) in defaultSchedule) {
+      await customStatement(
+        'INSERT OR IGNORE INTO maintenance_intervals '
+        '(vehicle_id, service_type, interval_miles, interval_months, '
+        'enabled, is_custom, default_miles, default_months) '
+        'VALUES (?, ?, ?, ?, 1, 0, ?, ?)',
+        [vehicleId, service, miles, months, miles, months],
+      );
+    }
+  }
 
   /// Writes the fields set in [changes]. Fields left as `Value.absent()` stay
   /// as they are, and `Value(null)` clears a nullable field.
@@ -103,6 +134,8 @@ class AppDatabase extends _$AppDatabase {
           reminders,
           mileageReadings,
           receiptPhotos,
+          maintenanceIntervals,
+          appSettings,
         ]),
       );
 
@@ -245,6 +278,82 @@ class AppDatabase extends _$AppDatabase {
 
   Future<void> deleteReceiptPhoto(int id) =>
       (delete(receiptPhotos)..where((t) => t.id.equals(id))).go();
+
+  // Maintenance schedule.
+
+  Future<List<MaintenanceInterval>> allIntervals() =>
+      select(maintenanceIntervals).get();
+
+  /// Changes how often a service is due. At least one of [miles] and
+  /// [months] must be set (the edit sheet checks).
+  Future<void> updateInterval(
+    int id, {
+    required int? miles,
+    required int? months,
+    required bool enabled,
+  }) =>
+      (update(maintenanceIntervals)..where((t) => t.id.equals(id))).write(
+        MaintenanceIntervalsCompanion(
+          intervalMiles: Value(miles),
+          intervalMonths: Value(months),
+          enabled: Value(enabled),
+        ),
+      );
+
+  /// Adds the user's own service to a car's schedule. Throws if the car
+  /// already has a service with that name.
+  Future<int> addCustomInterval(
+    int vehicleId, {
+    required String serviceType,
+    required int? miles,
+    required int? months,
+  }) =>
+      into(maintenanceIntervals).insert(
+        MaintenanceIntervalsCompanion.insert(
+          vehicleId: vehicleId,
+          serviceType: serviceType,
+          intervalMiles: Value(miles),
+          intervalMonths: Value(months),
+          isCustom: const Value(true),
+        ),
+      );
+
+  Future<void> deleteInterval(int id) =>
+      (delete(maintenanceIntervals)..where((t) => t.id.equals(id))).go();
+
+  // One off reminders.
+
+  Future<int> addReminder(
+    int vehicleId, {
+    required String serviceType,
+    DateTime? dueDate,
+    int? dueMileage,
+  }) =>
+      into(reminders).insert(
+        RemindersCompanion.insert(
+          vehicleId: vehicleId,
+          serviceType: serviceType,
+          dueDate: Value(dueDate),
+          dueMileage: Value(dueMileage),
+        ),
+      );
+
+  Future<void> completeReminder(int id) =>
+      (update(reminders)..where((t) => t.id.equals(id)))
+          .write(const RemindersCompanion(completed: Value(true)));
+
+  Future<void> deleteReminder(int id) =>
+      (delete(reminders)..where((t) => t.id.equals(id))).go();
+
+  // Settings.
+
+  Future<String?> setting(String key) async => (await (select(appSettings)
+            ..where((t) => t.key.equals(key)))
+          .getSingleOrNull())
+      ?.value;
+
+  Future<void> setSetting(String key, String value) => into(appSettings)
+      .insertOnConflictUpdate(AppSettingsCompanion.insert(key: key, value: value));
 
   Stream<List<ServiceRecord>> watchServiceRecords(int vehicleId) =>
       (select(serviceRecords)

@@ -1,4 +1,5 @@
 import '../../data/database.dart';
+import '../../logic/reminder_engine.dart';
 import '../../ui/theme/app_theme.dart';
 
 /// What the Home and Vehicle detail screens show for one car. Built from the
@@ -15,6 +16,9 @@ class VehicleSummary {
     required this.stats,
     required this.records,
     required this.reminders,
+    required this.shortName,
+    required this.due,
+    required this.intervals,
   });
 
   /// The saved car, for the edit form and the Details tab.
@@ -34,7 +38,34 @@ class VehicleSummary {
 
   final VehicleStats stats;
   final List<ServiceRecordSummary> records;
+  /// Every due item on this car, most urgent first, including services on
+  /// the schedule that were never logged.
   final List<ReminderSummary> reminders;
+
+  /// The model name ("Civic"), for reminder rows and notifications.
+  final String shortName;
+
+  /// The engine's view of this car: due items, daily average, newest reading.
+  final VehicleDue due;
+
+  /// The car's maintenance schedule, for the edit sheet.
+  final List<MaintenanceInterval> intervals;
+
+  VehicleSummary withReminders(List<ReminderSummary> value) => VehicleSummary(
+        row: row,
+        name: name,
+        mileageText: mileageText,
+        status: status,
+        statusText: statusText,
+        progress: progress,
+        progressCaption: progressCaption,
+        stats: stats,
+        records: records,
+        reminders: value,
+        shortName: shortName,
+        due: due,
+        intervals: intervals,
+      );
 }
 
 class VehicleStats {
@@ -92,6 +123,9 @@ class ReminderSummary {
     required this.vehicleName,
     required this.valueText,
     this.isWarning = false,
+    this.detailText = '',
+    this.item,
+    this.vehicleId,
   });
 
   final String service;
@@ -100,8 +134,15 @@ class ReminderSummary {
   /// Miles or a date, for example "750 mi" or "Jun 1".
   final String valueText;
 
-  /// Due soon: the dot uses the warning color.
+  /// Due soon or overdue: the dot uses the warning color.
   final bool isWarning;
+
+  /// The interval, last done and estimate notes, for the Reminders tabs.
+  final String detailText;
+
+  /// The engine's item, for the edit sheets.
+  final DueItem? item;
+  final int? vehicleId;
 }
 
 /// Everything the garage screens need, from one read of the database.
@@ -110,6 +151,8 @@ class GarageData {
     required this.vehicles,
     required this.sold,
     required this.comingUp,
+    this.nudgeEnabled = true,
+    this.notifyInputs = const [],
   });
 
   /// Cars still owned, most urgent first.
@@ -120,6 +163,12 @@ class GarageData {
 
   /// Active reminders across owned cars, most urgent first.
   final List<ReminderSummary> comingUp;
+
+  /// The monthly "Update your mileage?" nudge, from Settings.
+  final bool nudgeEnabled;
+
+  /// What the notification plan is built from.
+  final List<VehicleNotifyInput> notifyInputs;
 
   VehicleSummary? vehicleById(int id) {
     for (final v in vehicles) {

@@ -1,4 +1,5 @@
 import '../../data/database.dart';
+import '../../logic/reminder_engine.dart';
 import '../../ui/theme/app_theme.dart';
 import 'formatters.dart';
 import 'garage_models.dart';
@@ -18,7 +19,15 @@ String vehicleTitle({
   return parts.join(' ');
 }
 
-/// Reads the database and builds what the garage screens show.
+/// Settings keys.
+abstract final class SettingKeys {
+  /// "true" or "false". The monthly "Update your mileage?" nudge. On unless
+  /// turned off.
+  static const String nudgeEnabled = 'nudge_enabled';
+}
+
+/// Reads the database and builds what the garage screens show. Every status,
+/// due point and estimate comes from `reminder_engine.dart`.
 class GarageRepository {
   GarageRepository(this._db);
 
@@ -30,7 +39,7 @@ class GarageRepository {
   Map<int, String>? _trims;
 
   /// Emits the full garage now, and again after every change to a car, a
-  /// service record or a reminder.
+  /// service record, a reading, a reminder, the schedule or a setting.
   Stream<GarageData> watch() async* {
     yield await load();
     await for (final _ in _db.watchGarageChanges()) {
@@ -45,44 +54,70 @@ class GarageRepository {
     final allVehicles = await _db.select(_db.vehicles).get();
     final allRecords = await _db.select(_db.serviceRecords).get();
     final allPhotos = await _db.select(_db.receiptPhotos).get();
-    final readings = await _db.latestReadings();
+    final allReadings = await _db.select(_db.mileageReadings).get();
+    final allIntervals = await _db.allIntervals();
     final allReminders = await (_db.select(_db.reminders)
           ..where((t) => t.completed.equals(false)))
         .get();
+    final nudgeEnabled =
+        (await _db.setting(SettingKeys.nudgeEnabled)) != 'false';
 
-    final owned = <_Built>[];
-    final sold = <_Built>[];
+    final owned = <VehicleSummary>[];
+    final sold = <VehicleSummary>[];
     for (final v in allVehicles) {
-      final built = _build(
+      final summary = _build(
         v,
-        allRecords.where((r) => r.vehicleId == v.id).toList(),
-        allReminders.where((r) => r.vehicleId == v.id).toList(),
-        allPhotos,
-        readings[v.id],
-        today,
+        records: allRecords.where((r) => r.vehicleId == v.id).toList(),
+        photos: allPhotos,
+        readings: allReadings.where((r) => r.vehicleId == v.id).toList(),
+        intervals: allIntervals.where((i) => i.vehicleId == v.id).toList(),
+        reminders: allReminders.where((r) => r.vehicleId == v.id).toList(),
+        today: today,
       );
-      (v.soldDate == null ? owned : sold).add(built);
+      (v.soldDate == null ? owned : sold).add(summary);
     }
 
-    // Most urgent first, then by name so the order does not jump around.
+    // Hero card choice (DESIGN.md, Status rules): an overdue car first, then
+    // the nearest due soon, otherwise the one used most recently.
     owned.sort((a, b) {
-      final byStatus = b.urgency.index.compareTo(a.urgency.index);
-      return byStatus != 0 ? byStatus : a.summary.name.compareTo(b.summary.name);
+      final byUrgency = b.due.urgency.index.compareTo(a.due.urgency.index);
+      if (byUrgency != 0) return byUrgency;
+      if (a.due.urgency != Urgency.ok) {
+        final byKey =
+            a.due.mostUrgent!.sortKey.compareTo(b.due.mostUrgent!.sortKey);
+        if (byKey != 0) return byKey;
+      } else {
+        final aAt = a.due.latestReading?.at;
+        final bAt = b.due.latestReading?.at;
+        if (aAt != null && bAt != null && aAt != bAt) return bAt.compareTo(aAt);
+        if (aAt != bAt) return aAt == null ? 1 : -1;
+      }
+      return a.name.compareTo(b.name);
     });
-    sold.sort(
-      (a, b) => b.summary.row.soldDate!.compareTo(a.summary.row.soldDate!),
-    );
+    sold.sort((a, b) => b.row.soldDate!.compareTo(a.row.soldDate!));
 
-    final comingUp = <_Due>[for (final b in owned) ...b.due]
-      ..sort((a, b) {
-        final byStatus = b.urgency.index.compareTo(a.urgency.index);
-        return byStatus != 0 ? byStatus : a.sortKey.compareTo(b.sortKey);
-      });
+    // Coming up: every logged item on owned cars, most urgent first.
+    final all = <(DueItem, VehicleSummary)>[
+      for (final v in owned)
+        for (final item in v.due.items)
+          if (!item.notLogged) (item, v),
+    ]..sort((a, b) => compareDue(a.$1, b.$1));
 
     return GarageData(
-      vehicles: [for (final b in owned) b.summary],
-      sold: [for (final b in sold) b.summary],
-      comingUp: [for (final d in comingUp) d.summary],
+      vehicles: owned,
+      sold: sold,
+      comingUp: [
+        for (final (item, v) in all) reminderSummary(item, v, today: today),
+      ],
+      nudgeEnabled: nudgeEnabled,
+      notifyInputs: [
+        for (final v in owned)
+          VehicleNotifyInput(
+            name: v.shortName,
+            due: v.due,
+            manualMileage: v.row.trackingMode == 'manual',
+          ),
+      ],
     );
   }
 
@@ -113,14 +148,15 @@ class GarageRepository {
     return id == null ? v.customTrim : _trims?[id];
   }
 
-  _Built _build(
-    Vehicle v,
-    List<ServiceRecord> records,
-    List<Reminder> reminders,
-    List<ReceiptPhoto> allPhotos,
-    MileageReading? lastReading,
-    DateTime today,
-  ) {
+  VehicleSummary _build(
+    Vehicle v, {
+    required List<ServiceRecord> records,
+    required List<ReceiptPhoto> photos,
+    required List<MileageReading> readings,
+    required List<MaintenanceInterval> intervals,
+    required List<Reminder> reminders,
+    required DateTime today,
+  }) {
     final name = v.nickname.trim().isNotEmpty
         ? v.nickname.trim()
         : vehicleTitle(
@@ -130,18 +166,47 @@ class GarageRepository {
             trim: trimName(v),
           );
 
-    final due = [
-      for (final r in reminders) _dueFor(r, v, modelName(v) ?? name, today),
-    ]..sort((a, b) {
-        final byStatus = b.urgency.index.compareTo(a.urgency.index);
-        return byStatus != 0 ? byStatus : a.sortKey.compareTo(b.sortKey);
-      });
+    final due = computeVehicleDue(
+      VehicleInput(
+        id: v.id,
+        currentMileage: v.currentMileage,
+        readings: [for (final r in readings) ReadingPoint(r.mileage, r.readAt)],
+        intervals: [
+          for (final i in intervals)
+            IntervalInput(
+              id: i.id,
+              serviceType: i.serviceType,
+              intervalMiles: i.intervalMiles,
+              intervalMonths: i.intervalMonths,
+              enabled: i.enabled,
+            ),
+        ],
+        services: [
+          for (final r in records)
+            ServiceInput(
+              serviceType: r.type,
+              date: r.serviceDate,
+              mileage: r.mileage,
+            ),
+        ],
+        customReminders: [
+          for (final r in reminders)
+            CustomReminderInput(
+              id: r.id,
+              serviceType: r.serviceType,
+              dueMileage: r.dueMileage,
+              dueDate: r.dueDate,
+            ),
+        ],
+      ),
+      now: today,
+    );
 
-    final worst = due.isEmpty ? null : due.first;
-    final status = switch (worst?.urgency) {
-      _Urgency.overdue => VehicleStatus.overdue,
-      _Urgency.dueSoon => VehicleStatus.dueSoon,
-      _ => VehicleStatus.allCaughtUp,
+    final worst = due.mostUrgent;
+    final status = switch (due.urgency) {
+      Urgency.overdue => VehicleStatus.overdue,
+      Urgency.dueSoon => VehicleStatus.dueSoon,
+      Urgency.ok => VehicleStatus.allCaughtUp,
     };
 
     final sortedRecords = [...records]
@@ -149,21 +214,24 @@ class GarageRepository {
     final yearSpend = records
         .where((r) => r.serviceDate.year == today.year)
         .fold<double>(0, (sum, r) => sum + (r.cost ?? 0));
+    final lastReading = due.latestReading;
 
     final summary = VehicleSummary(
       row: v,
       name: name,
+      shortName: modelName(v) ?? name,
       // Manual mileage is the typed number and the day it was typed, not
       // an estimate (DESIGN.md, Manual mileage mode).
       mileageText: lastReading != null && v.trackingMode == 'manual'
-          ? '${formatMiles(v.currentMileage)}, updated ${formatDate(lastReading.readAt, now: today)}'
+          ? '${formatMiles(v.currentMileage)}, updated ${formatDate(lastReading.at, now: today)}'
           : formatMiles(v.currentMileage),
       status: status,
-      statusText: worst != null && worst.urgency != _Urgency.ok
-          ? worst.statusText
+      statusText: worst != null && worst.urgency != Urgency.ok
+          ? statusText(worst, today: today)
           : 'All caught up',
-      progress: worst?.progress,
-      progressCaption: worst?.progressCaption,
+      progress: worst?.urgency == Urgency.ok ? null : worst?.progress,
+      progressCaption:
+          worst?.urgency == Urgency.ok ? null : progressCaption(worst, today: today),
       stats: VehicleStats(
         milesText: formatNumber(v.currentMileage),
         spentThisYearText: formatMoney(yearSpend),
@@ -179,7 +247,7 @@ class GarageRepository {
             cost: r.cost,
             notes: r.notes,
             photos: [
-              for (final p in allPhotos)
+              for (final p in photos)
                 if (p.serviceRecordId == r.id)
                   ReceiptImage(id: p.id, path: p.filePath),
             ],
@@ -189,102 +257,104 @@ class GarageRepository {
             costText: r.cost == null ? '' : formatMoney(r.cost!),
           ),
       ],
-      reminders: [for (final d in due) d.summary],
+      reminders: const [],
+      due: due,
+      intervals: intervals,
     );
-    return _Built(summary, worst?.urgency ?? _Urgency.ok, due);
+    return summary.withReminders([
+      for (final item in due.items) reminderSummary(item, summary, today: today),
+    ]);
   }
+}
 
-  /// A first, simple reading of "how close is this reminder". Phase 4 replaces
-  /// the thresholds with the editable intervals and the estimated due dates.
-  _Due _dueFor(Reminder r, Vehicle v, String vehicleName, DateTime today) {
-    final milesLeft =
-        r.dueMileage == null ? null : r.dueMileage! - v.currentMileage;
-    final daysLeft = r.dueDate == null
-        ? null
-        : DateTime(r.dueDate!.year, r.dueDate!.month, r.dueDate!.day)
-            .difference(DateTime(today.year, today.month, today.day))
-            .inDays;
+// ---------------------------------------------------------------------------
+// Wording. Estimates always say so ("about", "probably", "estimate").
+// ---------------------------------------------------------------------------
 
-    final overdue = (milesLeft != null && milesLeft <= 0) ||
-        (daysLeft != null && daysLeft < 0);
-    final soon = (milesLeft != null && milesLeft <= _soonMiles) ||
-        (daysLeft != null && daysLeft <= _soonDays);
-    final urgency = overdue
-        ? _Urgency.overdue
-        : soon
-            ? _Urgency.dueSoon
-            : _Urgency.ok;
+String _intervalText(int? miles, int? months) {
+  final parts = [
+    if (miles != null) formatMiles(miles),
+    if (months != null) '$months ${months == 1 ? 'month' : 'months'}',
+  ];
+  return 'Every ${parts.join(' or ')}';
+}
 
-    // Show the measure that is closest to running out.
-    final useMiles = milesLeft != null &&
-        (daysLeft == null || milesLeft / _soonMiles <= daysLeft / _soonDays);
-    final String valueText;
-    final String statusText;
-    if (useMiles) {
-      valueText = formatMiles(milesLeft.abs());
-      statusText = milesLeft <= 0
-          ? '${r.serviceType} overdue by ${formatMiles(-milesLeft)}'
-          : '${r.serviceType} due in ${formatMiles(milesLeft)}';
-    } else {
-      valueText = formatDate(r.dueDate!, now: today);
-      statusText = daysLeft! < 0
-          ? '${r.serviceType} overdue since ${formatDate(r.dueDate!, now: today)}'
-          : '${r.serviceType} due ${formatDate(r.dueDate!, now: today)}';
-    }
+/// The value on the right of a reminder row: "750 mi, about Aug 19", "Jun 1".
+String valueText(DueItem item, {required DateTime today}) {
+  if (item.notLogged) return 'Not logged';
+  if (item.milesComeFirst) {
+    final left = item.milesLeft!;
+    if (left < 0) return '${formatMiles(-left)} over';
+    if (left == 0) return 'Due now';
+    final est = item.estimatedDate;
+    return est == null
+        ? formatMiles(left)
+        : '${formatMiles(left)}, about ${formatDate(est, now: today)}';
+  }
+  return formatDate(item.dueDate!, now: today);
+}
 
-    double? progress;
-    String? caption;
-    if (useMiles && r.repeatMiles != null && r.repeatMiles! > 0) {
-      progress = ((r.repeatMiles! - milesLeft) / r.repeatMiles!).clamp(0.0, 1.0);
-      caption = 'Due at ${formatMiles(r.dueMileage!)}';
-    }
+/// The chip text: "Oil change due in 750 mi".
+String statusText(DueItem item, {required DateTime today}) {
+  final s = item.serviceType;
+  if (item.milesComeFirst) {
+    final left = item.milesLeft!;
+    if (left < 0) return '$s overdue by ${formatMiles(-left)}';
+    if (left == 0) return '$s due now';
+    if ((item.estimatedDaysLeft ?? 1) < 0) return '$s probably due now';
+    return '$s due in ${formatMiles(left)}';
+  }
+  final date = formatDate(item.dueDate!, now: today);
+  return (item.daysLeft ?? 0) < 0 ? '$s overdue since $date' : '$s due $date';
+}
 
-    return _Due(
-      urgency: urgency,
-      statusText: statusText,
-      sortKey: useMiles ? milesLeft / _soonMiles : daysLeft! / _soonDays,
-      progress: progress,
-      progressCaption: caption,
-      summary: ReminderSummary(
-        service: r.serviceType,
-        vehicleName: vehicleName,
-        valueText: valueText,
-        isWarning: urgency != _Urgency.ok,
-      ),
+/// Under the progress bar: "Last done at 45,800 mi, due at 51,000 mi".
+String? progressCaption(DueItem? item, {required DateTime today}) {
+  final last = item?.lastDone;
+  if (item == null || last == null || item.progress == null) return null;
+  if (item.dueMileage != null) {
+    return 'Last done at ${formatMiles(last.mileage)}, '
+        'due at ${formatMiles(item.dueMileage!)}';
+  }
+  return 'Last done ${formatDate(last.date, now: today)}, '
+      'due ${formatDate(item.dueDate!, now: today)}';
+}
+
+/// The line under the service name on the Reminders tabs.
+String detailText(DueItem item, {required DateTime today}) {
+  final parts = <String>[];
+  final interval = item.interval;
+  if (interval != null) {
+    parts.add(_intervalText(interval.intervalMiles, interval.intervalMonths));
+  } else {
+    parts.add('Your reminder');
+  }
+  final last = item.lastDone;
+  if (item.notLogged) {
+    parts.add('Not logged yet. Log it to get a reminder.');
+  } else if (last != null) {
+    parts.add('Last done ${formatDate(last.date, now: today)} '
+        'at ${formatMiles(last.mileage)}');
+  }
+  if (item.estimatedDate != null) {
+    parts.add(item.estimateStale
+        ? 'Estimate may be out of date. Update your mileage.'
+        : 'Date estimated from how much you drive');
+  }
+  return parts.join('. ');
+}
+
+ReminderSummary reminderSummary(
+  DueItem item,
+  VehicleSummary vehicle, {
+  required DateTime today,
+}) =>
+    ReminderSummary(
+      service: item.serviceType,
+      vehicleName: vehicle.shortName,
+      valueText: valueText(item, today: today),
+      isWarning: item.urgency != Urgency.ok,
+      detailText: detailText(item, today: today),
+      item: item,
+      vehicleId: vehicle.id,
     );
-  }
-
-  static const int _soonMiles = 1000;
-  static const int _soonDays = 30;
-}
-
-/// Ordered so a bigger index is more urgent.
-enum _Urgency { ok, dueSoon, overdue }
-
-class _Due {
-  const _Due({
-    required this.urgency,
-    required this.statusText,
-    required this.sortKey,
-    required this.summary,
-    this.progress,
-    this.progressCaption,
-  });
-
-  final _Urgency urgency;
-  final String statusText;
-
-  /// Smaller is more urgent within the same urgency.
-  final double sortKey;
-  final double? progress;
-  final String? progressCaption;
-  final ReminderSummary summary;
-}
-
-class _Built {
-  const _Built(this.summary, this.urgency, this.due);
-
-  final VehicleSummary summary;
-  final _Urgency urgency;
-  final List<_Due> due;
-}
