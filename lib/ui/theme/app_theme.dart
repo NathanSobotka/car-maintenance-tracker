@@ -1,27 +1,127 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Color tokens from DESIGN.md. Widgets use these names, never raw hex values.
-abstract final class AppColors {
-  static const Color background = Color(0xFFF4F6FA);
-  static const Color surface = Color(0xFFFFFFFF);
-  static const Color border = Color(0xFFE2E8F0);
-  static const Color text = Color(0xFF0F172A);
-  static const Color textMuted = Color(0xFF475569);
-  static const Color primary = Color(0xFF2563EB);
-  static const Color primaryText = Color(0xFF1D4ED8);
-  static const Color primarySoft = Color(0xFFE0E7FF);
-  static const Color primarySoftText = Color(0xFF1E3A8A);
-  static const Color outline = Color(0xFFCBD5E1);
-  static const Color warningFill = Color(0xFFD97706);
-  static const Color warningBg = Color(0xFFFEF3C7);
-  static const Color warningText = Color(0xFF92400E);
-  static const Color successBg = Color(0xFFDCFCE7);
-  static const Color successText = Color(0xFF166534);
-  static const Color dangerBg = Color(0xFFFEE2E2);
-  static const Color dangerText = Color(0xFF991B1B);
-  static const Color onPrimary = Color(0xFFFFFFFF);
+/// One complete set of color tokens. DESIGN.md lists both: light is the
+/// original, dark was mocked up in docs/mockups/a_home_dark and
+/// a_vehicle_detail_dark. Every text on background pair is at least 4.5 to 1
+/// (test/palette_test.dart checks it).
+class AppPalette {
+  const AppPalette({
+    required this.background,
+    required this.surface,
+    required this.border,
+    required this.text,
+    required this.textMuted,
+    required this.primary,
+    required this.primaryText,
+    required this.primarySoft,
+    required this.primarySoftText,
+    required this.outline,
+    required this.warningFill,
+    required this.warningBg,
+    required this.warningText,
+    required this.successBg,
+    required this.successText,
+    required this.dangerBg,
+    required this.dangerText,
+    required this.onPrimary,
+  });
 
-  /// Behind a receipt photo shown full screen.
+  final Color background;
+  final Color surface;
+  final Color border;
+  final Color text;
+  final Color textMuted;
+  final Color primary;
+  final Color primaryText;
+  final Color primarySoft;
+  final Color primarySoftText;
+  final Color outline;
+  final Color warningFill;
+  final Color warningBg;
+  final Color warningText;
+  final Color successBg;
+  final Color successText;
+  final Color dangerBg;
+  final Color dangerText;
+  final Color onPrimary;
+
+  static const AppPalette light = AppPalette(
+    background: Color(0xFFF4F6FA),
+    surface: Color(0xFFFFFFFF),
+    border: Color(0xFFE2E8F0),
+    text: Color(0xFF0F172A),
+    textMuted: Color(0xFF475569),
+    primary: Color(0xFF2563EB),
+    primaryText: Color(0xFF1D4ED8),
+    primarySoft: Color(0xFFE0E7FF),
+    primarySoftText: Color(0xFF1E3A8A),
+    outline: Color(0xFFCBD5E1),
+    warningFill: Color(0xFFD97706),
+    warningBg: Color(0xFFFEF3C7),
+    warningText: Color(0xFF92400E),
+    successBg: Color(0xFFDCFCE7),
+    successText: Color(0xFF166534),
+    dangerBg: Color(0xFFFEE2E2),
+    dangerText: Color(0xFF991B1B),
+    onPrimary: Color(0xFFFFFFFF),
+  );
+
+  static const AppPalette dark = AppPalette(
+    background: Color(0xFF121214),
+    surface: Color(0xFF1C1C1F),
+    border: Color(0xFF2A2A2E),
+    text: Color(0xFFF4F4F5),
+    textMuted: Color(0xFFA1A1AA),
+    primary: Color(0xFF2563EB),
+    primaryText: Color(0xFF93C5FD),
+    primarySoft: Color(0xFF1E2A4A),
+    primarySoftText: Color(0xFFBFD3FF),
+    outline: Color(0xFF3F3F46),
+    warningFill: Color(0xFFF59E0B),
+    warningBg: Color(0xFF3A2A0A),
+    warningText: Color(0xFFFCD34D),
+    successBg: Color(0xFF0F2A1A),
+    successText: Color(0xFF86EFAC),
+    dangerBg: Color(0xFF3B1212),
+    dangerText: Color(0xFFFCA5A5),
+    onPrimary: Color(0xFFFFFFFF),
+  );
+}
+
+/// Color tokens from DESIGN.md. Widgets use these names, never raw hex values.
+///
+/// They read the active palette, which the app sets from the theme the user
+/// picked ([use]). Widgets read them inside `build`, and the app rebuilds the
+/// screen when the palette changes, so a switch needs no restart. Because they
+/// are not compile time constants, do not put them in a `const` expression.
+abstract final class AppColors {
+  static AppPalette _palette = AppPalette.light;
+
+  /// Makes [palette] the one every token reads.
+  static void use(AppPalette palette) => _palette = palette;
+
+  static AppPalette get palette => _palette;
+
+  static Color get background => _palette.background;
+  static Color get surface => _palette.surface;
+  static Color get border => _palette.border;
+  static Color get text => _palette.text;
+  static Color get textMuted => _palette.textMuted;
+  static Color get primary => _palette.primary;
+  static Color get primaryText => _palette.primaryText;
+  static Color get primarySoft => _palette.primarySoft;
+  static Color get primarySoftText => _palette.primarySoftText;
+  static Color get outline => _palette.outline;
+  static Color get warningFill => _palette.warningFill;
+  static Color get warningBg => _palette.warningBg;
+  static Color get warningText => _palette.warningText;
+  static Color get successBg => _palette.successBg;
+  static Color get successText => _palette.successText;
+  static Color get dangerBg => _palette.dangerBg;
+  static Color get dangerText => _palette.dangerText;
+  static Color get onPrimary => _palette.onPrimary;
+
+  /// Behind a receipt photo shown full screen. Black in both themes.
   static const Color viewerBackground = Color(0xFF000000);
 }
 
@@ -64,91 +164,86 @@ abstract final class AppText {
         height: lineHeightFor(size),
       );
 
-  static final TextStyle screenTitle = _inter(30, 700, AppColors.text);
-  static final TextStyle detailTitle = _inter(24, 700, AppColors.text);
-  static final TextStyle sectionTitle = _inter(18, 700, AppColors.text);
-  static final TextStyle cardTitle = _inter(20, 700, AppColors.text);
-  static final TextStyle cardTitleSmall = _inter(17, 700, AppColors.text);
+  static TextStyle get screenTitle => _inter(30, 700, AppColors.text);
+  static TextStyle get detailTitle => _inter(24, 700, AppColors.text);
+  static TextStyle get sectionTitle => _inter(18, 700, AppColors.text);
+  static TextStyle get cardTitle => _inter(20, 700, AppColors.text);
+  static TextStyle get cardTitleSmall => _inter(17, 700, AppColors.text);
 
   /// Reminder rows on Home.
-  static final TextStyle rowTitle = _inter(15, 600, AppColors.text);
+  static TextStyle get rowTitle => _inter(15, 600, AppColors.text);
 
   /// Service record cards.
-  static final TextStyle recordTitle = _inter(16, 600, AppColors.text);
-  static final TextStyle rowValue = _inter(14, 600, AppColors.text);
-  static final TextStyle recordCost = _inter(15, 600, AppColors.text);
+  static TextStyle get recordTitle => _inter(16, 600, AppColors.text);
+  static TextStyle get rowValue => _inter(14, 600, AppColors.text);
+  static TextStyle get recordCost => _inter(15, 600, AppColors.text);
 
   /// Hero card mileage.
-  static final TextStyle bodyLarge = _inter(15, 400, AppColors.textMuted);
+  static TextStyle get bodyLarge => _inter(15, 400, AppColors.textMuted);
 
   /// Subtitle, compact card mileage.
-  static final TextStyle body = _inter(14, 400, AppColors.textMuted);
+  static TextStyle get body => _inter(14, 400, AppColors.textMuted);
 
   /// Bar caption, row subtitle, record subtitle.
-  static final TextStyle caption = _inter(13, 400, AppColors.textMuted);
+  static TextStyle get caption => _inter(13, 400, AppColors.textMuted);
 
   /// Stat tile label.
-  static final TextStyle captionSmall = _inter(12, 400, AppColors.textMuted);
+  static TextStyle get captionSmall => _inter(12, 400, AppColors.textMuted);
 
-  static final TextStyle statValue = _inter(18, 700, AppColors.text);
+  static TextStyle get statValue => _inter(18, 700, AppColors.text);
 
   /// Chip text. The color is set by the status.
   static TextStyle chip(Color color) => _inter(13, 600, color);
 
-  static final TextStyle buttonSmall =
-      _inter(14, 600, AppColors.primarySoftText);
+  static TextStyle get buttonSmall => _inter(14, 600, AppColors.primarySoftText);
   static TextStyle button(Color color) => _inter(15, 600, color);
-  static final TextStyle buttonLarge = _inter(16, 700, AppColors.onPrimary);
-  static final TextStyle link = _inter(15, 600, AppColors.primaryText);
+  static TextStyle get buttonLarge => _inter(16, 700, AppColors.onPrimary);
+  static TextStyle get link => _inter(15, 600, AppColors.primaryText);
 
   /// Form fields: the label above a field, the typed value and the hint.
-  static final TextStyle fieldLabel = _inter(13, 600, AppColors.textMuted);
-  static final TextStyle fieldValue = _inter(16, 400, AppColors.text);
-  static final TextStyle fieldHint = _inter(16, 400, AppColors.textMuted);
-  static final TextStyle fieldError = _inter(13, 400, AppColors.dangerText);
+  static TextStyle get fieldLabel => _inter(13, 600, AppColors.textMuted);
+  static TextStyle get fieldValue => _inter(16, 400, AppColors.text);
+  static TextStyle get fieldHint => _inter(16, 400, AppColors.textMuted);
+  static TextStyle get fieldError => _inter(13, 400, AppColors.dangerText);
 
   /// A row in a picker sheet, and its "type it instead" action.
-  static final TextStyle pickerRow = _inter(16, 500, AppColors.text);
-  static final TextStyle pickerAction = _inter(16, 600, AppColors.primaryText);
+  static TextStyle get pickerRow => _inter(16, 500, AppColors.text);
+  static TextStyle get pickerAction => _inter(16, 600, AppColors.primaryText);
 
   /// Bottom bar labels.
-  static final TextStyle tabLabel = _inter(13, 500, AppColors.textMuted);
-  static final TextStyle tabLabelActive =
-      _inter(13, 700, AppColors.primaryText);
+  static TextStyle get tabLabel => _inter(13, 500, AppColors.textMuted);
+  static TextStyle get tabLabelActive => _inter(13, 700, AppColors.primaryText);
 
   /// Segmented tabs on the detail screen.
-  static final TextStyle segmentedTab = _inter(14, 500, AppColors.textMuted);
-  static final TextStyle segmentedTabActive =
-      _inter(14, 700, AppColors.primaryText);
+  static TextStyle get segmentedTab => _inter(14, 500, AppColors.textMuted);
+  static TextStyle get segmentedTabActive => _inter(14, 700, AppColors.primaryText);
 }
 
 /// Colors for a vehicle's status, shared by the chip and the progress bar.
 enum VehicleStatus {
-  dueSoon(
-    background: AppColors.warningBg,
-    foreground: AppColors.warningText,
-    fill: AppColors.warningFill,
-  ),
-  allCaughtUp(
-    background: AppColors.successBg,
-    foreground: AppColors.successText,
-    fill: AppColors.primary,
-  ),
-  // DESIGN.md has no danger fill token yet, so the bar uses the danger text color.
-  overdue(
-    background: AppColors.dangerBg,
-    foreground: AppColors.dangerText,
-    fill: AppColors.dangerText,
-  );
+  dueSoon,
+  allCaughtUp,
+  overdue;
 
-  const VehicleStatus({
-    required this.background,
-    required this.foreground,
-    required this.fill,
-  });
+  Color get background => switch (this) {
+        VehicleStatus.dueSoon => AppColors.warningBg,
+        VehicleStatus.allCaughtUp => AppColors.successBg,
+        VehicleStatus.overdue => AppColors.dangerBg,
+      };
 
-  final Color background;
-  final Color foreground;
+  Color get foreground => switch (this) {
+        VehicleStatus.dueSoon => AppColors.warningText,
+        VehicleStatus.allCaughtUp => AppColors.successText,
+        VehicleStatus.overdue => AppColors.dangerText,
+      };
+
+  /// The progress bar. DESIGN.md has no danger fill token, so overdue uses the
+  /// danger text color.
+  Color get fill => switch (this) {
+        VehicleStatus.dueSoon => AppColors.warningFill,
+        VehicleStatus.allCaughtUp => AppColors.primary,
+        VehicleStatus.overdue => AppColors.dangerText,
+      };
 
   /// The short words for the chip on a compact card.
   String get label => switch (this) {
@@ -156,30 +251,39 @@ enum VehicleStatus {
         VehicleStatus.allCaughtUp => 'All caught up',
         VehicleStatus.overdue => 'Overdue',
       };
-  final Color fill;
 }
 
-/// The one ThemeData for the app.
+/// The ThemeData for the app: one builder, two palettes.
 abstract final class AppTheme {
-  static ThemeData get light {
+  static ThemeData get light => _build(AppPalette.light, Brightness.light);
+  static ThemeData get dark => _build(AppPalette.dark, Brightness.dark);
+
+  static ThemeData _build(AppPalette c, Brightness brightness) {
     final base = ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
-      surface: AppColors.surface,
+      seedColor: c.primary,
+      brightness: brightness,
+      surface: c.surface,
     ).copyWith(
-      primary: AppColors.primary,
-      onPrimary: AppColors.onPrimary,
-      outline: AppColors.outline,
-      outlineVariant: AppColors.border,
-      onSurface: AppColors.text,
-      surface: AppColors.surface,
+      primary: c.primary,
+      onPrimary: c.onPrimary,
+      outline: c.outline,
+      outlineVariant: c.border,
+      onSurface: c.text,
+      surface: c.surface,
+      // Dialogs, pickers and sheets take these. Keep them on the palette.
+      surfaceContainerLowest: c.surface,
+      surfaceContainerLow: c.surface,
+      surfaceContainer: c.surface,
+      surfaceContainerHigh: c.surface,
+      surfaceContainerHighest: c.surface,
     );
     return ThemeData(
       useMaterial3: true,
       fontFamily: 'Inter',
       colorScheme: base,
-      scaffoldBackgroundColor: AppColors.background,
-      canvasColor: AppColors.background,
-      dividerColor: AppColors.border,
+      scaffoldBackgroundColor: c.background,
+      canvasColor: c.background,
+      dividerColor: c.border,
       // No ripples: the mockups show no ripple colors. Press feedback is a
       // small scale (see PressFeedback).
       splashFactory: NoSplash.splashFactory,

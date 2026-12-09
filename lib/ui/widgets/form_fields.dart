@@ -150,7 +150,7 @@ class PickerField extends StatelessWidget {
                           : AppText.fieldValue,
                     ),
                   ),
-                  const Icon(
+                  Icon(
                     Icons.expand_more,
                     size: 22,
                     color: AppColors.textMuted,
@@ -237,7 +237,7 @@ Future<T?> showPickerSheet<T>(
           ),
           // Pinned under the list so it is never buried below a long list.
           if (actionLabel != null) ...[
-            const Divider(height: 1, thickness: 1, color: AppColors.border),
+            Divider(height: 1, thickness: 1, color: AppColors.border),
             _SheetRow(
               label: actionLabel,
               style: AppText.pickerAction,
@@ -280,7 +280,7 @@ class _SheetRow extends StatelessWidget {
             children: [
               Expanded(child: Text(label, style: style)),
               if (selected)
-                const Icon(Icons.check, size: 20, color: AppColors.primary),
+                Icon(Icons.check, size: 20, color: AppColors.primary),
             ],
           ),
         ),

@@ -2,9 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
 import 'data/database.dart';
+import 'features/garage/garage_repository.dart';
 
-void main() {
+Future<void> main() async {
   // The database seeds the catalog from an asset the first time it opens.
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(CarVitalsApp(db: AppDatabase()));
+  final db = AppDatabase();
+  // The saved theme is read before the first frame, so a dark theme never
+  // flashes light while it loads.
+  final mode = themeModeFromSetting(await db.setting(SettingKeys.themeMode));
+  runApp(CarVitalsApp(db: db, initialThemeMode: mode));
 }

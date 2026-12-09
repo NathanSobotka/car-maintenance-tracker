@@ -38,7 +38,7 @@ class InfoCard extends StatelessWidget {
               decoration: BoxDecoration(
                 border: i == rows.length - 1
                     ? null
-                    : const Border(
+                    : Border(
                         bottom: BorderSide(
                           color: AppColors.border,
                           width: AppSpace.borderWidth,

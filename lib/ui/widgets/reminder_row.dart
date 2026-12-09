@@ -32,7 +32,7 @@ class ReminderRow extends StatelessWidget {
     final row = Container(
       decoration: BoxDecoration(
         border: showDivider
-            ? const Border(
+            ? Border(
                 bottom: BorderSide(
                   color: AppColors.border,
                   width: AppSpace.borderWidth,

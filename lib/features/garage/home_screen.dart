@@ -221,7 +221,7 @@ class _SoldCarsRow extends StatelessWidget {
             Expanded(child: Text('Sold cars', style: AppText.rowTitle)),
             Text('$count', style: AppText.body),
             const SizedBox(width: 8),
-            const Icon(
+            Icon(
               Icons.chevron_right,
               size: 22,
               color: AppColors.textMuted,

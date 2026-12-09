@@ -1,3 +1,5 @@
+import 'package:material_ui/material_ui.dart' show ThemeMode;
+
 import '../../data/database.dart';
 import '../../logic/reminder_engine.dart';
 import '../../ui/theme/app_theme.dart';
@@ -24,7 +26,17 @@ abstract final class SettingKeys {
   /// "true" or "false". The monthly "Update your mileage?" nudge. On unless
   /// turned off.
   static const String nudgeEnabled = 'nudge_enabled';
+
+  /// "light", "dark" or "system" (Follow phone, the default).
+  static const String themeMode = 'theme_mode';
 }
+
+/// The saved theme choice. Anything unknown means Follow phone.
+ThemeMode themeModeFromSetting(String? value) => switch (value) {
+      'light' => ThemeMode.light,
+      'dark' => ThemeMode.dark,
+      _ => ThemeMode.system,
+    };
 
 /// Reads the database and builds what the garage screens show. Every status,
 /// due point and estimate comes from `reminder_engine.dart`.
@@ -61,6 +73,8 @@ class GarageRepository {
         .get();
     final nudgeEnabled =
         (await _db.setting(SettingKeys.nudgeEnabled)) != 'false';
+    final themeMode =
+        themeModeFromSetting(await _db.setting(SettingKeys.themeMode));
 
     final owned = <VehicleSummary>[];
     final sold = <VehicleSummary>[];
@@ -110,6 +124,7 @@ class GarageRepository {
         for (final (item, v) in all) reminderSummary(item, v, today: today),
       ],
       nudgeEnabled: nudgeEnabled,
+      themeMode: themeMode,
       notifyInputs: [
         for (final v in owned)
           VehicleNotifyInput(

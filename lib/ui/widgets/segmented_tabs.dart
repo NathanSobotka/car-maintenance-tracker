@@ -20,7 +20,7 @@ class SegmentedTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(
           bottom: BorderSide(
             color: AppColors.outline,
@@ -41,7 +41,7 @@ class SegmentedTabs extends StatelessWidget {
                         const BoxConstraints(minHeight: AppSpace.minTap),
                     alignment: Alignment.center,
                     decoration: i == selectedIndex
-                        ? const BoxDecoration(
+                        ? BoxDecoration(
                             border: Border(
                               bottom: BorderSide(
                                 color: AppColors.primary,

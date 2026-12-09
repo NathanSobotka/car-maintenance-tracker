@@ -58,27 +58,29 @@ The drawn car used in the widgets is saved as `assets/images/car_top_view_grey.s
 
 ## Color
 
-| Token | Hex | Used for |
-| --- | --- | --- |
-| background | #F4F6FA | Screen background |
-| surface | #FFFFFF | Cards, tab bar, list containers |
-| border | #E2E8F0 | Card borders, dividers, empty progress track |
-| text | #0F172A | Main text |
-| textMuted | #475569 | Secondary text, labels, captions |
-| primary | #2563EB | Main buttons, info dots, normal progress fill |
-| primaryText | #1D4ED8 | Active tab label, text links |
-| primarySoft | #E0E7FF | Soft button background (for example Add car) |
-| primarySoftText | #1E3A8A | Text on the soft button |
-| outline | #CBD5E1 | Border of secondary buttons and tab underline |
-| warningFill | #D97706 | Progress bar and dot for something due soon |
-| warningBg | #FEF3C7 | Due soon chip background |
-| warningText | #92400E | Due soon chip text |
-| successBg | #DCFCE7 | All caught up chip background |
-| successText | #166534 | All caught up chip text |
-| dangerBg | #FEE2E2 | Overdue chip background (planned) |
-| dangerText | #991B1B | Overdue chip text (planned) |
+| Token | Hex (light) | Hex (dark) | Used for |
+| --- | --- | --- | --- |
+| background | #F4F6FA | #121214 | Screen background |
+| surface | #FFFFFF | #1C1C1F | Cards, tab bar, list containers |
+| border | #E2E8F0 | #2A2A2E | Card borders, dividers, empty progress track |
+| text | #0F172A | #F4F4F5 | Main text |
+| textMuted | #475569 | #A1A1AA | Secondary text, labels, captions |
+| primary | #2563EB | #2563EB | Main buttons, info dots, normal progress fill |
+| primaryText | #1D4ED8 | #93C5FD | Active tab label, text links |
+| primarySoft | #E0E7FF | #1E2A4A | Soft button background (for example Add car) |
+| primarySoftText | #1E3A8A | #BFD3FF | Text on the soft button |
+| outline | #CBD5E1 | #3F3F46 | Border of secondary buttons and tab underline |
+| warningFill | #D97706 | #F59E0B | Progress bar and dot for something due soon |
+| warningBg | #FEF3C7 | #3A2A0A | Due soon chip background |
+| warningText | #92400E | #FCD34D | Due soon chip text |
+| successBg | #DCFCE7 | #0F2A1A | All caught up chip background |
+| successText | #166534 | #86EFAC | All caught up chip text |
+| dangerBg | #FEE2E2 | #3B1212 | Overdue chip background (planned) |
+| dangerText | #991B1B | #FCA5A5 | Overdue chip text (planned) |
 
-All text and background pairs above meet the 4.5 to 1 contrast target. Do not put warningFill text on white, it is too light. Use warningText instead.
+All text and background pairs above meet the 4.5 to 1 contrast target in both themes (test/palette_test.dart checks it). Do not put warningFill text on white, it is too light. Use warningText instead.
+
+Dark theme (Phase 5b): the dark column was mocked up in docs/mockups/a_home_dark and a_vehicle_detail_dark first. primary and onPrimary stay the same in both themes (white on #2563EB is 5.17 to 1). The colors live in `AppPalette.light` and `AppPalette.dark`. `AppColors` reads whichever is active, so never put one in a `const` expression. Settings has Light, Dark or Follow phone (the default), saved as `theme_mode`, and the open screens switch at once without a restart. The status bar and navigation bar icons follow the theme. The receipt viewer stays black in both.
 
 ## Typography
 

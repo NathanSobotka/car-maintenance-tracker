@@ -9,7 +9,8 @@ import '../../ui/widgets/section_title.dart';
 import '../garage/garage_repository.dart';
 import 'battery_help_screen.dart';
 
-/// Settings: notifications, the monthly mileage nudge and the battery setup.
+/// Settings: appearance, notifications, the monthly mileage nudge and the
+/// battery setup.
 /// Units, export and Bluetooth tracking come in later phases.
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -81,6 +82,7 @@ class _SettingsScreenState extends State<SettingsScreen>
       listenable: scope.garage,
       builder: (context, _) {
         final nudge = scope.garage.data?.nudgeEnabled ?? true;
+        final theme = scope.garage.data?.themeMode ?? ThemeMode.system;
         return ListView(
           padding: const EdgeInsets.fromLTRB(
             AppSpace.screenSide,
@@ -92,6 +94,22 @@ class _SettingsScreenState extends State<SettingsScreen>
             Semantics(
               header: true,
               child: Text('Settings', style: AppText.screenTitle),
+            ),
+            const SectionTitle('Appearance'),
+            _Card(
+              children: [
+                for (final (i, option) in _themeOptions.indexed)
+                  _ChoiceRow(
+                    label: option.$2,
+                    detail: option.$3,
+                    selected: theme == option.$1,
+                    showDivider: i > 0,
+                    onTap: () => scope.db.setSetting(
+                      SettingKeys.themeMode,
+                      option.$1.name,
+                    ),
+                  ),
+              ],
             ),
             const SectionTitle('Notifications'),
             _Card(
@@ -147,7 +165,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                 PressFeedback(
                   onTap: () => Navigator.of(context, rootNavigator: true)
                       .push(BatteryHelpScreen.route()),
-                  child: const _Row(
+                  child: _Row(
                     title: 'Samsung battery setup',
                     subtitle: 'Stop the phone from holding back reminders.',
                     trailing: Icon(
@@ -161,6 +179,70 @@ class _SettingsScreenState extends State<SettingsScreen>
           ],
         );
       },
+    );
+  }
+}
+
+/// The three theme choices. Follow phone is the default.
+const List<(ThemeMode, String, String)> _themeOptions = [
+  (ThemeMode.system, 'Follow phone', 'Light or dark, as the phone is set.'),
+  (ThemeMode.light, 'Light', 'Always light.'),
+  (ThemeMode.dark, 'Dark', 'Always dark.'),
+];
+
+class _ChoiceRow extends StatelessWidget {
+  const _ChoiceRow({
+    required this.label,
+    required this.detail,
+    required this.selected,
+    required this.showDivider,
+    required this.onTap,
+  });
+
+  final String label;
+  final String detail;
+  final bool selected;
+  final bool showDivider;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: PressFeedback(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: AppSpace.minTap),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(
+            border: showDivider
+                ? Border(
+                    top: BorderSide(
+                      color: AppColors.border,
+                      width: AppSpace.borderWidth,
+                    ),
+                  )
+                : null,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label, style: AppText.rowTitle),
+                    const SizedBox(height: 2),
+                    Text(detail, style: AppText.caption),
+                  ],
+                ),
+              ),
+              if (selected)
+                Icon(Icons.check, size: 22, color: AppColors.primaryText),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

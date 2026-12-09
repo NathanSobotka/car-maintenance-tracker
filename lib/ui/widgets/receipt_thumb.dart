@@ -45,7 +45,7 @@ class ReceiptThumb extends StatelessWidget {
           cacheWidth: pixels,
           gaplessPlayback: true,
           semanticLabel: 'Receipt photo',
-          errorBuilder: (_, _, _) => const Icon(
+          errorBuilder: (_, _, _) => Icon(
             Icons.image_not_supported_outlined,
             color: AppColors.textMuted,
           ),
@@ -80,11 +80,11 @@ class ReceiptThumb extends StatelessWidget {
                     child: Container(
                       width: 24,
                       height: 24,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: AppColors.text,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.close,
                         size: 16,
                         color: AppColors.onPrimary,

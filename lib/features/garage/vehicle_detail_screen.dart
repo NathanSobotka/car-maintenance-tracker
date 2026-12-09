@@ -51,7 +51,7 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
         final vehicle = store.data?.vehicleById(widget.vehicleId);
         // Null while loading, and right after the car is deleted.
         if (vehicle == null) {
-          return const ColoredBox(
+          return ColoredBox(
             color: AppColors.background,
             child: LoadingSkeleton(),
           );
@@ -257,7 +257,7 @@ class _Header extends StatelessWidget {
               child: Semantics(
                 button: true,
                 label: 'More options',
-                child: const SizedBox(
+                child: SizedBox(
                   width: AppSpace.minTap,
                   height: AppSpace.minTap,
                   child: Icon(Icons.more_vert, color: AppColors.text),

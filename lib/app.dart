@@ -21,6 +21,7 @@ class CarVitalsApp extends StatefulWidget {
     required this.db,
     this.receipts,
     this.notifier,
+    this.initialThemeMode = ThemeMode.system,
   });
 
   final AppDatabase db;
@@ -31,11 +32,16 @@ class CarVitalsApp extends StatefulWidget {
   /// Null uses Android notifications. Tests pass a fake.
   final ReminderNotifier? notifier;
 
+  /// The saved theme, read before the first frame.
+  final ThemeMode initialThemeMode;
+
   @override
   State<CarVitalsApp> createState() => _CarVitalsAppState();
 }
 
-class _CarVitalsAppState extends State<CarVitalsApp> {
+class _CarVitalsAppState extends State<CarVitalsApp>
+    with WidgetsBindingObserver {
+  late ThemeMode _mode = widget.initialThemeMode;
   late final GarageStore _garage =
       GarageStore(GarageRepository(widget.db));
   late final ReceiptStorage _receipts =
@@ -52,7 +58,8 @@ class _CarVitalsAppState extends State<CarVitalsApp> {
   @override
   void initState() {
     super.initState();
-    _garage.addListener(_reschedule);
+    WidgetsBinding.instance.addObserver(this);
+    _garage.addListener(_onGarageChanged);
     _startNotifications();
   }
 
@@ -77,6 +84,25 @@ class _CarVitalsAppState extends State<CarVitalsApp> {
     if (!await _notifier.areEnabled()) await _notifier.requestPermission();
   }
 
+  // Follow phone: the phone's light or dark switch applies at once.
+  @override
+  void didChangePlatformBrightness() {
+    if (_mode == ThemeMode.system && mounted) setState(() {});
+  }
+
+  void _onGarageChanged() {
+    final mode = _garage.data?.themeMode;
+    if (mode != null && mode != _mode) setState(() => _mode = mode);
+    _reschedule();
+  }
+
+  Brightness get _brightness => switch (_mode) {
+        ThemeMode.light => Brightness.light,
+        ThemeMode.dark => Brightness.dark,
+        ThemeMode.system =>
+          WidgetsBinding.instance.platformDispatcher.platformBrightness,
+      };
+
   void _reschedule() {
     final data = _garage.data;
     if (!_notificationsReady || data == null) return;
@@ -86,7 +112,8 @@ class _CarVitalsAppState extends State<CarVitalsApp> {
 
   @override
   void dispose() {
-    _garage.removeListener(_reschedule);
+    WidgetsBinding.instance.removeObserver(this);
+    _garage.removeListener(_onGarageChanged);
     _scheduler.dispose();
     _garage.dispose();
     _taps.dispose();
@@ -95,6 +122,9 @@ class _CarVitalsAppState extends State<CarVitalsApp> {
 
   @override
   Widget build(BuildContext context) {
+    final dark = _brightness == Brightness.dark;
+    // Set before the screens build, so every token below reads this palette.
+    AppColors.use(dark ? AppPalette.dark : AppPalette.light);
     return AppScope(
       db: widget.db,
       garage: _garage,
@@ -105,10 +135,46 @@ class _CarVitalsAppState extends State<CarVitalsApp> {
         title: 'CarVitals',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: dark ? ThemeMode.dark : ThemeMode.light,
+        // Our colors switch at once, so the Material parts must too.
+        themeAnimationDuration: Duration.zero,
+        builder: (context, child) =>
+            PaletteRefresh(dark: dark, child: child ?? const SizedBox()),
         home: const AppShell(),
       ),
     );
   }
+}
+
+/// Rebuilds every widget below it when the theme flips. Widgets read their
+/// colors from [AppColors] inside `build`, which Flutter does not track, so
+/// without this an open screen would keep its old colors until it next rebuilt.
+class PaletteRefresh extends StatefulWidget {
+  const PaletteRefresh({super.key, required this.dark, required this.child});
+
+  final bool dark;
+  final Widget child;
+
+  @override
+  State<PaletteRefresh> createState() => _PaletteRefreshState();
+}
+
+class _PaletteRefreshState extends State<PaletteRefresh> {
+  @override
+  void didUpdateWidget(PaletteRefresh old) {
+    super.didUpdateWidget(old);
+    if (old.dark == widget.dark) return;
+    void dirty(Element element) {
+      element.markNeedsBuild();
+      element.visitChildren(dirty);
+    }
+
+    (context as Element).visitChildren(dirty);
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// The bottom bar plus one body per tab. The Garage tab has its own Navigator
@@ -175,12 +241,16 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
+    // Light icons on a dark theme, dark icons on a light one.
+    final icons = Theme.of(context).brightness == Brightness.dark
+        ? Brightness.light
+        : Brightness.dark;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: const SystemUiOverlayStyle(
+      value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.dark,
+        statusBarIconBrightness: icons,
         systemNavigationBarColor: Colors.transparent,
-        systemNavigationBarIconBrightness: Brightness.dark,
+        systemNavigationBarIconBrightness: icons,
       ),
       child: Scaffold(
         body: SafeArea(

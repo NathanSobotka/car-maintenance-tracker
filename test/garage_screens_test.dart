@@ -6,10 +6,11 @@ import 'package:car_vitals/data/receipt_storage.dart';
 import 'package:car_vitals/features/garage/formatters.dart';
 import 'package:car_vitals/logic/reminder_engine.dart';
 import 'package:car_vitals/notifications/reminder_notifier.dart';
+import 'package:car_vitals/ui/theme/app_theme.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show BottomSheet, EditableText, Icons, Scrollable, Switch;
+import 'package:material_ui/material_ui.dart' show BottomSheet, Brightness, Color, EditableText, Icons, Scrollable, Switch, Text, ThemeMode;
 
 /// Stands in for the camera, gallery and the app's photo folder.
 class FakeReceiptStorage implements ReceiptStorage {
@@ -137,6 +138,8 @@ void main() {
   }
 
   tearDown(() async {
+    // The palette is global, so a dark test must not leak into the next.
+    AppColors.use(AppPalette.light);
     await db.close();
   });
 
@@ -679,5 +682,80 @@ void main() {
     expect(find.text('Back to garage'), findsOneWidget);
     expect(find.text('2022 Honda Civic Sport'), findsWidgets);
     expect(find.text('Save mileage'), findsOneWidget);
+  });
+  group('Theme', () {
+    Color? titleColor(WidgetTester tester) =>
+        tester.widget<Text>(find.text('Appearance')).style?.color;
+
+    testWidgets('Follow phone is the default and tracks the phone',
+        (tester) async {
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      await pumpApp(tester);
+
+      expect(AppColors.background, AppPalette.dark.background);
+
+      // The phone flips to light while the app is open.
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+      await tester.pumpAndSettle();
+      expect(AppColors.background, AppPalette.light.background);
+    });
+
+    testWidgets('Choosing Dark switches an open screen at once and is saved',
+        (tester) async {
+      await pumpApp(tester); // the phone is light
+      await tester.tap(find.text('Settings'));
+      await tester.pumpAndSettle();
+      expect(titleColor(tester), AppPalette.light.text);
+      expect(find.text('Follow phone'), findsOneWidget);
+
+      await tester.tap(find.text('Dark'));
+      await tester.pumpAndSettle();
+
+      // No restart: the screen that is open took the dark colors.
+      expect(AppColors.background, AppPalette.dark.background);
+      expect(titleColor(tester), AppPalette.dark.text);
+      expect(await tester.runAsync(() => db.setting('theme_mode')), 'dark');
+
+      // Going back to the Garage tab shows dark cards too.
+      await tester.tap(find.text('Garage'));
+      await tester.pumpAndSettle();
+      final card = tester.widget<Text>(find.text('2022 Honda Civic Sport'));
+      expect(card.style?.color, AppPalette.dark.text);
+    });
+
+    testWidgets('Light stays light when the phone is dark', (tester) async {
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      await pumpApp(tester);
+      await tester.tap(find.text('Settings'));
+      await tester.pumpAndSettle();
+      expect(AppColors.background, AppPalette.dark.background);
+
+      await tester.tap(find.text('Light'));
+      await tester.pumpAndSettle();
+      expect(AppColors.background, AppPalette.light.background);
+      expect(await tester.runAsync(() => db.setting('theme_mode')), 'light');
+    });
+
+    testWidgets('A saved Dark choice is used when the app starts',
+        (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await openDatabase(tester);
+      // main.dart reads this same saved value to pick the first theme.
+      await tester.runAsync(() => db.setSetting('theme_mode', 'dark'));
+      await tester.pumpWidget(CarVitalsApp(
+        db: db,
+        receipts: FakeReceiptStorage(),
+        notifier: FakeNotifier(),
+        initialThemeMode: ThemeMode.dark,
+      ));
+      // The very first frame is already dark, before any data has loaded.
+      expect(AppColors.background, AppPalette.dark.background);
+      await tester.pumpAndSettle();
+      expect(AppColors.background, AppPalette.dark.background);
+    });
   });
 }

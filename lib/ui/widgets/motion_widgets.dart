@@ -219,7 +219,7 @@ class _LoadingSkeletonState extends State<LoadingSkeleton>
               shaderCallback: (rect) => LinearGradient(
                 begin: Alignment(x - 1, 0),
                 end: Alignment(x + 1, 0),
-                colors: const [
+                colors: [
                   AppColors.border,
                   AppColors.background,
                   AppColors.border,
@@ -338,11 +338,11 @@ class _SlideToConfirmState extends State<SlideToConfirm>
                     child: Container(
                       width: thumb,
                       height: thumb,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: AppColors.dangerText,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.arrow_forward,
                         color: AppColors.onPrimary,
                       ),

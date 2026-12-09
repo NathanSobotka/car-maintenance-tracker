@@ -6,7 +6,7 @@ Read these first: README.md (setup), DESIGN.md (how it looks and what it does), 
 
 ## Status
 
-Phases 0, 1, 2 and 3 are done. Phase 0: the project is scaffolded as CarVitals (package `car_vitals`, app id `com.nathansobotka.car_vitals`), the Drift code generates and the debug build installed on the Samsung (SM S948U, Android 17). The launcher icon comes from `flutter_launcher_icons.yaml`. Phase 4 is built and waiting for the phone check (a reminder set for Dec 10 at 9:00). Phase 5 is done. Next is Phase 5b, the dark theme.
+Phases 0, 1, 2 and 3 are done. Phase 0: the project is scaffolded as CarVitals (package `car_vitals`, app id `com.nathansobotka.car_vitals`), the Drift code generates and the debug build installed on the Samsung (SM S948U, Android 17). The launcher icon comes from `flutter_launcher_icons.yaml`. Phase 4 is built and waiting for the phone check (a reminder set for Dec 10 at 9:00). Phases 5 and 5b are done. Next is Phase 6, specs and recalls.
 
 ## Which model for which job
 
@@ -109,6 +109,8 @@ Goal: the whole app has a dark look, chosen in Settings. Placed after Phase 5 so
 - Status chips and progress bars need dark versions of the success, warning and danger colors.
 - Done when: every built screen is checked on your phone in both themes, and switching themes does not need a restart.
 - Model: Sonnet.
+
+Status: done. Checked on the phone in both themes: Home, Vehicle detail, Reminders, a car's reminders, Settings, the Update mileage sheet and the Add service form in dark, and a live switch to Light with no restart. `flutter analyze` is clean and 83 tests pass, including the contrast of every text pair in both palettes. Built: dark mockups first (`docs/mockups/a_home_dark`, `a_vehicle_detail_dark`; the Home one still shows the old big card), `AppPalette` with the dark tokens next to the light ones, `AppTheme.dark`, an Appearance choice in Settings (Follow phone, Light, Dark), the saved theme read before the first frame so a dark theme never flashes light, the phone's own light/dark switch followed live, and status bar icons that follow the theme. Not checked on the phone: the date picker and the photo viewer in dark.
 
 ### Phase 6: Specs and recalls
 

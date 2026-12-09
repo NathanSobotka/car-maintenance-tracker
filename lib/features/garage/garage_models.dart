@@ -1,3 +1,5 @@
+import 'package:material_ui/material_ui.dart' show ThemeMode;
+
 import '../../data/database.dart';
 import '../../logic/reminder_engine.dart';
 import '../../ui/theme/app_theme.dart';
@@ -160,6 +162,7 @@ class GarageData {
     required this.sold,
     required this.comingUp,
     this.nudgeEnabled = true,
+    this.themeMode = ThemeMode.system,
     this.notifyInputs = const [],
   });
 
@@ -174,6 +177,9 @@ class GarageData {
 
   /// The monthly "Update your mileage?" nudge, from Settings.
   final bool nudgeEnabled;
+
+  /// Light, Dark or Follow phone, from Settings.
+  final ThemeMode themeMode;
 
   /// What the notification plan is built from.
   final List<VehicleNotifyInput> notifyInputs;
