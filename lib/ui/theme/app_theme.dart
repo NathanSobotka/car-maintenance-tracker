@@ -184,6 +184,17 @@ abstract final class AppTheme {
       // small scale (see PressFeedback).
       splashFactory: NoSplash.splashFactory,
       highlightColor: Colors.transparent,
+      // Messages and Undo float above the bottom bar instead of covering it,
+      // so the tabs stay tappable while one shows.
+      snackBarTheme: const SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        insetPadding: EdgeInsets.fromLTRB(
+          AppSpace.screenSide,
+          0,
+          AppSpace.screenSide,
+          AppSpace.bottomBarHeight + 12,
+        ),
+      ),
     );
   }
 }

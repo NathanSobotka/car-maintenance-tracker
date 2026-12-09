@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app_scope.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/app_buttons.dart';
+import '../../ui/widgets/motion_widgets.dart';
 import '../../ui/widgets/press_feedback.dart';
 import '../../ui/widgets/info_card.dart';
 import '../../ui/widgets/segmented_tabs.dart';
@@ -35,6 +36,9 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
   static const List<String> _tabs = ['History', 'Reminders', 'Details'];
   int _tab = 0;
 
+  // The history cards fade in on the first load only.
+  final StaggerClock _stagger = StaggerClock();
+
   /// Room under the list for the floating button: 16 gap + 52 button + 16 gap.
   static const double _bottomRoom = 84;
 
@@ -49,7 +53,7 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
         if (vehicle == null) {
           return const ColoredBox(
             color: AppColors.background,
-            child: SizedBox.expand(),
+            child: LoadingSkeleton(),
           );
         }
         return _content(context, vehicle);
@@ -136,12 +140,16 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
             separatorBuilder: (_, _) => const SizedBox(height: 10),
             itemBuilder: (context, i) {
               final record = vehicle.records[i];
-              return ServiceRecordCard(
-                title: record.title,
-                subtitle: record.subtitle,
-                costText: record.costText,
-                onTap: () => Navigator.of(context).push(
-                  ServiceRecordScreen.route(vehicle.id, record.id),
+              return StaggeredEnter(
+                clock: _stagger,
+                index: i,
+                child: ServiceRecordCard(
+                  title: record.title,
+                  subtitle: record.subtitle,
+                  costText: record.costText,
+                  onTap: () => Navigator.of(context).push(
+                    ServiceRecordScreen.route(vehicle.id, record.id),
+                  ),
                 ),
               );
             },
@@ -282,6 +290,8 @@ class _Header extends StatelessWidget {
                   child: StatTile(
                     value: vehicle.stats.milesText,
                     label: 'Miles',
+                    countTo: vehicle.stats.miles,
+                    format: (n) => formatNumber(n.round()),
                   ),
                 ),
               ),
@@ -290,6 +300,8 @@ class _Header extends StatelessWidget {
                 child: StatTile(
                   value: vehicle.stats.spentThisYearText,
                   label: 'Spent this year',
+                  countTo: vehicle.stats.spent,
+                  format: (n) => formatMoney(n.toDouble()),
                 ),
               ),
               const SizedBox(width: 10),
@@ -297,6 +309,8 @@ class _Header extends StatelessWidget {
                 child: StatTile(
                   value: vehicle.stats.servicesText,
                   label: 'Services',
+                  countTo: vehicle.stats.services,
+                  format: (n) => '${n.round()}',
                 ),
               ),
             ],

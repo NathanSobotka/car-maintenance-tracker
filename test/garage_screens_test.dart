@@ -9,7 +9,7 @@ import 'package:car_vitals/notifications/reminder_notifier.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show BottomSheet, EditableText, Scrollable, Switch;
+import 'package:material_ui/material_ui.dart' show BottomSheet, EditableText, Icons, Scrollable, Switch;
 
 /// Stands in for the camera, gallery and the app's photo folder.
 class FakeReceiptStorage implements ReceiptStorage {
@@ -111,6 +111,12 @@ void main() {
             ),
           );
     });
+  }
+
+  /// Drags the slide to confirm thumb all the way across.
+  Future<void> slideToDelete(WidgetTester tester) async {
+    await tester.drag(find.byIcon(Icons.arrow_forward), const Offset(600, 0));
+    await tester.pumpAndSettle();
   }
 
   Future<void> pumpApp(WidgetTester tester, {bool withCars = true}) async {
@@ -337,6 +343,15 @@ void main() {
     expect(find.text('Delete 2022 Honda Civic Sport?'), findsOneWidget);
     expect(find.textContaining('1 service record'), findsOneWidget);
 
+    // Released early, the thumb springs back and nothing is deleted.
+    await tester.drag(find.byIcon(Icons.arrow_forward), const Offset(60, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete 2022 Honda Civic Sport?'), findsOneWidget);
+    expect(
+      await tester.runAsync(() => db.vehicleById(1)),
+      isNotNull,
+    );
+
     // Cancel keeps the car.
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
@@ -346,7 +361,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete permanently'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Delete car and records'));
+    await slideToDelete(tester);
     await tester.pumpAndSettle();
 
     expect(find.text('2022 Honda Civic Sport'), findsNothing);
@@ -512,7 +527,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete permanently'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Delete car and records'));
+    await slideToDelete(tester);
     await tester.pumpAndSettle();
 
     expect(storage.deleted, containsAll(['/fake/old_1.jpg', '/fake/old_2.jpg']));
@@ -620,9 +635,19 @@ void main() {
 
     final reminders = await tester.runAsync(() => db.select(db.reminders).get());
     expect(reminders!.single.completed, isTrue);
+
+    // The Undo snackbar floats above the bottom bar, so the tabs still work.
+    expect(find.text('Tire rotation marked done.'), findsOneWidget);
     await tester.tap(find.text('Garage'));
     await tester.pumpAndSettle();
     expect(find.text('2 vehicles, 1 reminder'), findsOneWidget);
+
+    // Undo brings the reminder back.
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    final again = await tester.runAsync(() => db.select(db.reminders).get());
+    expect(again!.single.completed, isFalse);
+    expect(find.text('2 vehicles, 2 reminders'), findsOneWidget);
   });
 
   testWidgets('Settings turns the nudge off and sends a test notification',

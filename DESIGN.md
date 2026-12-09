@@ -750,7 +750,7 @@ Notes:
 
 ## Animation and performance
 
-Status: planned. The reference video the user liked could not be opened in the session that wrote this, so these are sensible defaults, not a copy of that video. When the user describes or shares frames of the animations they liked, update the timings and effects here first, then build them.
+Status: built in Phase 5 except the ring, the hero transition and the map pin (nothing to attach them to yet); the frame check on the phone is still to do. The reference video the user liked could not be opened in the session that wrote this, so these are sensible defaults, not a copy of that video. When the user describes or shares frames of the animations they liked, update the timings and effects here first, then build them.
 
 ### Goals
 

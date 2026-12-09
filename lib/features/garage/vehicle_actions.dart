@@ -164,6 +164,8 @@ Future<bool> confirmDeleteVehicle(
             'with their receipt photos, for good. It cannot be undone. '
             'If you only sold it, choose Sold or no longer own instead.',
     confirmLabel: 'Delete car and records',
+    // The one step that wipes a whole car: slide, not tap.
+    slide: true,
   );
   if (!confirmed) return false;
   // The database cascades the rows. The photo files are deleted here.

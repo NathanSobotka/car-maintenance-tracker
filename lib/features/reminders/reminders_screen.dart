@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app_scope.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/app_buttons.dart';
+import '../../ui/widgets/motion_widgets.dart';
 import '../../ui/widgets/press_feedback.dart';
 import '../../ui/widgets/reminder_row.dart';
 import '../../ui/widgets/vehicle_cards.dart';
@@ -11,8 +12,15 @@ import 'reminder_sheets.dart';
 
 /// The Reminders tab: one card per car, like Home. Tapping a card opens that
 /// car's reminders.
-class RemindersScreen extends StatelessWidget {
+class RemindersScreen extends StatefulWidget {
   const RemindersScreen({super.key});
+
+  @override
+  State<RemindersScreen> createState() => _RemindersScreenState();
+}
+
+class _RemindersScreenState extends State<RemindersScreen> {
+  final StaggerClock _stagger = StaggerClock();
 
   /// "3 reminders, 6 not logged yet".
   static String summary(VehicleSummary vehicle) {
@@ -33,7 +41,7 @@ class RemindersScreen extends StatelessWidget {
       listenable: store,
       builder: (context, _) {
         final data = store.data;
-        if (data == null) return const SizedBox.expand();
+        if (data == null) return const LoadingSkeleton();
         final cars = data.vehicles;
         return CustomScrollView(
           slivers: [
@@ -69,13 +77,17 @@ class RemindersScreen extends StatelessWidget {
                     itemCount: cars.length,
                     itemBuilder: (context, i) => Padding(
                       padding: const EdgeInsets.only(top: 12),
-                      child: VehicleCompactCard(
-                        name: cars[i].name,
-                        mileageText: summary(cars[i]),
-                        status: cars[i].status,
-                        statusText: cars[i].statusText,
-                        onOpen: () => Navigator.of(context)
-                            .push(VehicleRemindersScreen.route(cars[i].id)),
+                      child: StaggeredEnter(
+                        clock: _stagger,
+                        index: i,
+                        child: VehicleCompactCard(
+                          name: cars[i].name,
+                          mileageText: summary(cars[i]),
+                          status: cars[i].status,
+                          statusText: cars[i].statusText,
+                          onOpen: () => Navigator.of(context)
+                              .push(VehicleRemindersScreen.route(cars[i].id)),
+                        ),
                       ),
                     ),
                   ),

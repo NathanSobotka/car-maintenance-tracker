@@ -236,6 +236,9 @@ class GarageRepository {
         milesText: formatNumber(v.currentMileage),
         spentThisYearText: formatMoney(yearSpend),
         servicesText: '${records.length}',
+        miles: v.currentMileage,
+        spent: yearSpend,
+        services: records.length,
       ),
       records: [
         for (final r in sortedRecords)

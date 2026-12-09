@@ -617,6 +617,7 @@ class _AddReminderSheetState extends State<_AddReminderSheet> {
 
 Future<void> _customReminderMenu(BuildContext context, DueItem item) async {
   final db = AppScope.of(context).db;
+  final messenger = ScaffoldMessenger.of(context);
   final choice = await _sheet<String>(
     context,
     SafeArea(
@@ -655,6 +656,18 @@ Future<void> _customReminderMenu(BuildContext context, DueItem item) async {
   switch (choice) {
     case 'done':
       await db.completeReminder(item.sourceId);
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text('${item.serviceType} marked done.'),
+            duration: const Duration(seconds: 5),
+            action: SnackBarAction(
+              label: 'Undo',
+              onPressed: () => db.reopenReminder(item.sourceId),
+            ),
+          ),
+        );
     case 'delete':
       await db.deleteReminder(item.sourceId);
   }

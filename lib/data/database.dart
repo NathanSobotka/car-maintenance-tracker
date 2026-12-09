@@ -342,6 +342,10 @@ class AppDatabase extends _$AppDatabase {
       (update(reminders)..where((t) => t.id.equals(id)))
           .write(const RemindersCompanion(completed: Value(true)));
 
+  Future<void> reopenReminder(int id) =>
+      (update(reminders)..where((t) => t.id.equals(id)))
+          .write(const RemindersCompanion(completed: Value(false)));
+
   Future<void> deleteReminder(int id) =>
       (delete(reminders)..where((t) => t.id.equals(id))).go();
 

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../motion.dart';
 import '../theme/app_theme.dart';
 
 /// Rounded label for a vehicle's status. The text says the status in words, so
@@ -12,14 +13,20 @@ class StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: status.background,
-        borderRadius: BorderRadius.circular(AppSpace.chipRadius),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 10),
-        child: Text(text, style: AppText.chip(status.foreground)),
+    // A change (Due soon to All caught up) cross fades instead of snapping.
+    return AnimatedSwitcher(
+      duration: Motion.resolve(context, Motion.fast),
+      switchInCurve: Motion.standard,
+      child: DecoratedBox(
+        key: ValueKey('${status.name}|$text'),
+        decoration: BoxDecoration(
+          color: status.background,
+          borderRadius: BorderRadius.circular(AppSpace.chipRadius),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 10),
+          child: Text(text, style: AppText.chip(status.foreground)),
+        ),
       ),
     );
   }

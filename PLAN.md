@@ -6,7 +6,7 @@ Read these first: README.md (setup), DESIGN.md (how it looks and what it does), 
 
 ## Status
 
-Phases 0, 1, 2 and 3 are done. Phase 0: the project is scaffolded as CarVitals (package `car_vitals`, app id `com.nathansobotka.car_vitals`), the Drift code generates and the debug build installed on the Samsung (SM S948U, Android 17). The launcher icon comes from `flutter_launcher_icons.yaml`. Phase 4 is built and waiting for the phone check.
+Phases 0, 1, 2 and 3 are done. Phase 0: the project is scaffolded as CarVitals (package `car_vitals`, app id `com.nathansobotka.car_vitals`), the Drift code generates and the debug build installed on the Samsung (SM S948U, Android 17). The launcher icon comes from `flutter_launcher_icons.yaml`. Phase 4 is built and waiting for the phone check (a reminder set for Dec 10 at 9:00). Phase 5 is built and waiting for the frame check.
 
 ## Which model for which job
 
@@ -96,6 +96,8 @@ Goal: smooth and fast, as in the Animation and performance section of DESIGN.md.
 - Reduced motion support.
 - Done when: DevTools shows no red frames on those screens on your phone.
 - Model: Sonnet. Opus only if a stubborn frame drop remains.
+
+Status: built, waiting for the frame check on the phone. `flutter analyze` is clean and 73 tests pass. Built: staggered card enter on Home, the Reminders tab and the history list (first load only, 40 ms apart, 8 at most); number count up on the Vehicle detail stat tiles; a loading skeleton that shows only if the database takes over 150 ms; status chip cross fade; slide to confirm for permanently deleting a car (thumb past 85 percent, spring back, light haptic, screen readers confirm with a double tap); a 5 second Undo for Mark done; and every animation reads its duration and curve from `lib/ui/motion.dart` and respects "Remove animations". Messages and Undo now float above the bottom bar instead of covering it. Not built because nothing on screen uses them yet: the ring and the hero transition (Home no longer has the big card or a car drawing). To measure: `flutter run --profile -t tool/perf_main.dart` runs the app on a throwaway database with a 500 record history, and the frame check reads `adb shell dumpsys gfxinfo`.
 
 ### Phase 5b: Dark theme
 

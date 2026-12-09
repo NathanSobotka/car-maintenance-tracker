@@ -73,11 +73,19 @@ class VehicleStats {
     required this.milesText,
     required this.spentThisYearText,
     required this.servicesText,
+    required this.miles,
+    required this.spent,
+    required this.services,
   });
 
   final String milesText;
   final String spentThisYearText;
   final String servicesText;
+
+  /// The same numbers, for the count up animation.
+  final int miles;
+  final double spent;
+  final int services;
 }
 
 class ServiceRecordSummary {

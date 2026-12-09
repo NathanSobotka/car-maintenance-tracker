@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app_scope.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/app_buttons.dart';
+import '../../ui/widgets/motion_widgets.dart';
 import '../../ui/widgets/press_feedback.dart';
 import '../../ui/widgets/reminder_row.dart';
 import '../../ui/widgets/section_title.dart';
@@ -13,11 +14,19 @@ import 'sold_cars_screen.dart';
 import 'vehicle_detail_screen.dart';
 
 /// Home (Garage). Built to docs/mockups/a_home.html.
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
   /// Rows in Coming up.
   static const int comingUpLimit = 5;
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  // Cards fade in on the first load only.
+  final StaggerClock _stagger = StaggerClock();
 
   void _open(BuildContext context, VehicleSummary vehicle) {
     Navigator.of(context).push(VehicleDetailScreen.route(vehicle.id));
@@ -34,8 +43,8 @@ class HomeScreen extends StatelessWidget {
       listenable: store,
       builder: (context, _) {
         final data = store.data;
-        // Blank for the first moment while the database is read.
-        if (data == null) return const SizedBox.expand();
+        // Grey blocks if the database takes over 150 ms, blank before that.
+        if (data == null) return const LoadingSkeleton();
         return _body(context, data);
       },
     );
@@ -44,7 +53,7 @@ class HomeScreen extends StatelessWidget {
   Widget _body(BuildContext context, GarageData data) {
     final vehicles = data.vehicles;
     // Home shows the few most urgent. The Reminders tab has the rest.
-    final reminders = data.comingUp.take(comingUpLimit).toList();
+    final reminders = data.comingUp.take(HomeScreen.comingUpLimit).toList();
 
     return CustomScrollView(
       slivers: [
@@ -96,12 +105,16 @@ class HomeScreen extends StatelessWidget {
                 itemCount: vehicles.length,
                 itemBuilder: (context, i) => Padding(
                   padding: const EdgeInsets.only(top: 12),
-                  child: VehicleCompactCard(
-                    name: vehicles[i].name,
-                    mileageText: vehicles[i].mileageText,
-                    status: vehicles[i].status,
-                    statusText: vehicles[i].statusText,
-                    onOpen: () => _open(context, vehicles[i]),
+                  child: StaggeredEnter(
+                    clock: _stagger,
+                    index: i,
+                    child: VehicleCompactCard(
+                      name: vehicles[i].name,
+                      mileageText: vehicles[i].mileageText,
+                      status: vehicles[i].status,
+                      statusText: vehicles[i].statusText,
+                      onOpen: () => _open(context, vehicles[i]),
+                    ),
                   ),
                 ),
               ),
