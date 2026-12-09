@@ -1,0 +1,11 @@
+# Settings for the flutter_launcher_icons package. Run these on your computer after `flutter create`:
+#   flutter pub add --dev flutter_launcher_icons
+#   dart run flutter_launcher_icons
+# Check the package's current readme if a key below is rejected: option names have changed between versions.
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icon/icon.png"
+  adaptive_icon_background: "#000000"
+  adaptive_icon_foreground: "assets/icon/icon_foreground.png"
+  adaptive_icon_monochrome: "assets/icon/icon_monochrome.png"

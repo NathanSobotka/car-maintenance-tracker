@@ -141,7 +141,7 @@ Run these inside the repo folder.
    ```
    flutter create . --org com.yourname --platforms android --project-name car_vitals
    ```
-   Then set the name shown under the icon on your phone. Open `android/app/src/main/AndroidManifest.xml` and change the `android:label` value on the `<application` tag to `CarVitals`.
+   Then set the app icon: `flutter pub add --dev flutter_launcher_icons`, then `dart run flutter_launcher_icons` (settings are in `flutter_launcher_icons.yaml`). Then set the name shown under the icon on your phone. Open `android/app/src/main/AndroidManifest.xml` and change the `android:label` value on the `<application` tag to `CarVitals`.
 2. Add the packages:
    ```
    flutter pub add flutter_riverpod drift drift_flutter path_provider
