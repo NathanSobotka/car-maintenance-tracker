@@ -12,6 +12,7 @@ import '../../ui/widgets/stat_tile.dart';
 import '../reminders/reminders_screen.dart';
 import '../specs/recalls_screen.dart';
 import '../specs/specs_section.dart';
+import '../photo/car_photo_screen.dart';
 import '../tracking/parking_screen.dart';
 import '../tracking/tracking_setup_screen.dart';
 import '../tracking/trips_screen.dart';
@@ -180,6 +181,10 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
                 const SizedBox(height: 16),
                 _ManualRow(vehicle: vehicle),
                 const SizedBox(height: 16),
+                if (!vehicle.isSold) ...[
+                  _PhotoRow(vehicle: vehicle),
+                  const SizedBox(height: 16),
+                ],
                 if (!vehicle.isSold) ...[
                   _TrackingCard(vehicle: vehicle),
                   const SizedBox(height: 16),
@@ -483,6 +488,35 @@ class _TrackingCard extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// Add, replace or remove the car's own photo.
+class _PhotoRow extends StatelessWidget {
+  const _PhotoRow({required this.vehicle});
+
+  final VehicleSummary vehicle;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = vehicle.row;
+    final value = r.photoWidgetPath == null
+        ? 'None yet, tap to add'
+        : r.photoCutoutPath != null
+            ? 'Background removed'
+            : 'Whole photo';
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        border: Border.all(color: AppColors.border, width: AppSpace.borderWidth),
+        borderRadius: BorderRadius.circular(AppSpace.listCardRadius),
+      ),
+      child: _LinkRow(
+        label: 'Car photo',
+        value: value,
+        onTap: () => Navigator.of(context).push(CarPhotoScreen.route(vehicle.id)),
+      ),
     );
   }
 }

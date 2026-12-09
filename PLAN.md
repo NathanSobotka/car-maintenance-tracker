@@ -154,6 +154,10 @@ Goal: the eight home screen widgets from DESIGN.md.
 - Done when: all eight widgets can be added to your home screen and update when data changes.
 - Model: Opus for the native bridge. Sonnet for the Flutter side and the photo flow.
 
+Status (2026-12-09):
+- Done: widget style mockup (`docs/mockups/widgets_styles.png`). Car photo flow built and installed (pick, crop, on device cutout with ML Kit, preview, save original, cutout and 600 px widget copy; schema 7). Waiting on a real photo test on the phone.
+- Not done: the Share menu import, the brush to fix cutout edges, the license plate blur, the eight widgets, the style picker and the Android widget bridge.
+
 ### Phase 9: Backup, export and release
 
 Goal: your data is safe and the app is easy to update.

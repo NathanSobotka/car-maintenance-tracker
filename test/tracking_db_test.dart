@@ -133,6 +133,7 @@ void main() {
     expect(v.currentMileage, 105000);
     expect(v.gpsCalibration, 1.0);
     expect(v.bluetoothAddress, isNull);
+    expect(v.photoWidgetPath, isNull); // schema 7
     await old.importTracking(newTrips: [
       TripsCompanion.insert(vehicleId: 1, eventId: 'x', startedAt: t0, endedAt: t0, rawMiles: 3),
     ], newParking: const []);

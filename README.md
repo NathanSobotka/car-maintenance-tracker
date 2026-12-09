@@ -33,7 +33,9 @@ The tables are written in Drift in `lib/data/tables.dart`.
 | Trips | vehicleId, eventId (unique), startedAt, endedAt, rawMiles (GPS, before calibration), isTest |
 | ParkedLocations | vehicleId, eventId (unique), latitude, longitude, accuracyMeters, parkedAt (newest 10 per car) |
 
-Vehicles also has bluetoothName, bluetoothAddress, gpsCalibration and gpsCalibrationLearnedAt (schema 6).
+Vehicles also has bluetoothName, bluetoothAddress, gpsCalibration and gpsCalibrationLearnedAt (schema 6), and photoOriginalPath, photoCutoutPath and photoWidgetPath (schema 7).
+
+The car cutout uses Google ML Kit subject segmentation on the phone. It needs no API key. The model downloads once through Google Play services, so the first cutout needs internet.
 
 **Google Maps key (parking map):** add `MAPS_API_KEY=your-key` to `android/local.properties`. That file is not committed. Without a key the parking screen shows an Open in Maps button instead of the map.
 

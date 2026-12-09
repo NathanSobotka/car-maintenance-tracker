@@ -177,6 +177,11 @@ Future<bool> confirmDeleteVehicle(
   // notifications here before the delete.
   await scope.db.deleteVehicle(vehicle.id);
   await scope.receipts.deleteFiles(photoPaths);
+  await scope.carPhotos.deleteFiles([
+    ?vehicle.row.photoOriginalPath,
+    ?vehicle.row.photoCutoutPath,
+    ?vehicle.row.photoWidgetPath,
+  ]);
   return true;
 }
 

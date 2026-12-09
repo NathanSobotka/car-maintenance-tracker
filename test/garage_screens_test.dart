@@ -11,6 +11,7 @@ import 'package:car_vitals/ui/theme/app_theme.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'fake_car_photos.dart';
 import 'fake_tracking.dart';
 import 'fake_web.dart';
 import 'package:material_ui/material_ui.dart' show AppLifecycleState, BottomSheet, Brightness, Color, EditableText, Icons, Scrollable, Switch, Text, ThemeMode;
@@ -79,6 +80,7 @@ void main() {
   late FakeNotifier notifier;
   late FakeWeb web;
   late FakeTracking tracking;
+  late FakeCarPhotos carPhotos;
   late FakePermissions permissions;
 
   // The Civic's last oil change, 30 days ago, so nothing depends on today's
@@ -143,6 +145,7 @@ void main() {
     bool withCars = true,
     void Function(FakeWeb web)? configureWeb,
     void Function(FakeTracking tracking)? configureTracking,
+    void Function(FakeCarPhotos photos)? configurePhotos,
   }) async {
     // The mockup size: 390 by 844 logical pixels.
     tester.view.physicalSize = const Size(390, 844);
@@ -156,10 +159,13 @@ void main() {
     tracking = FakeTracking();
     configureTracking?.call(tracking);
     permissions = FakePermissions();
+    carPhotos = FakeCarPhotos();
+    configurePhotos?.call(carPhotos);
     await tester.pumpWidget(
       CarVitalsApp(
         db: db,
         receipts: storage,
+        carPhotos: carPhotos,
         notifier: notifier,
         lookups: web.lookupsFor(db),
         tracking: tracking,
@@ -1082,6 +1088,97 @@ void main() {
       await tester.tap(find.text('Open in Maps'));
       await tester.pumpAndSettle();
       expect(web.opened.last.host, 'www.google.com');
+    });
+  });
+
+  group('Car photo', () {
+    Future<void> openPhoto(WidgetTester tester) async {
+      await tester.tap(find.text('2022 Honda Civic Sport'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Details'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('None yet, tap to add'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('None yet, tap to add'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('picks, crops, cuts out, and saves three copies', (tester) async {
+      await pumpApp(tester);
+      await openPhoto(tester);
+      await tester.tap(find.text('Choose from gallery'));
+      await tester.pumpAndSettle();
+      expect(find.text('Background removed. Check the edges, then save.'), findsOneWidget);
+      await tester.tap(find.text('Save photo'));
+      await tester.pumpAndSettle();
+
+      expect(carPhotos.events, ['pick gallery', 'crop', 'cutout', 'shrink 600']);
+      final v = (await tester.runAsync(() => db.vehicleById(1)))!;
+      expect(v.photoOriginalPath, endsWith('_original.jpg'));
+      expect(v.photoCutoutPath, endsWith('_cutout.png'));
+      expect(v.photoWidgetPath, endsWith('_widget.png'));
+    });
+
+    testWidgets('a failed cutout offers the whole photo instead', (tester) async {
+      await pumpApp(tester, configurePhotos: (p) => p.cutoutError = 'No car found in that photo.');
+      await openPhoto(tester);
+      await tester.tap(find.text('Take a photo'));
+      await tester.pumpAndSettle();
+      expect(find.text('No car found in that photo.'), findsOneWidget);
+      expect(find.text('Use without cutout'), findsNothing);
+      await tester.tap(find.text('Save photo'));
+      await tester.pumpAndSettle();
+      final v = (await tester.runAsync(() => db.vehicleById(1)))!;
+      expect(v.photoCutoutPath, isNull);
+      expect(v.photoWidgetPath, isNotNull);
+    });
+
+    testWidgets('use without cutout keeps only the photo', (tester) async {
+      await pumpApp(tester);
+      await openPhoto(tester);
+      await tester.tap(find.text('Choose from gallery'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Use without cutout'));
+      await tester.pumpAndSettle();
+      expect(find.text('The whole photo will be used, in a rounded rectangle.'), findsOneWidget);
+      await tester.tap(find.text('Save photo'));
+      await tester.pumpAndSettle();
+      expect((await tester.runAsync(() => db.vehicleById(1)))!.photoCutoutPath, isNull);
+    });
+
+    testWidgets('a see through PNG skips the cutout', (tester) async {
+      await pumpApp(tester, configurePhotos: (p) => p.alreadyCut = true);
+      await openPhoto(tester);
+      await tester.tap(find.text('Choose from gallery'));
+      await tester.pumpAndSettle();
+      expect(carPhotos.events, isNot(contains('cutout')));
+      expect(find.text('Background removed. Check the edges, then save.'), findsOneWidget);
+    });
+
+    testWidgets('backing out of the picker changes nothing', (tester) async {
+      await pumpApp(tester, configurePhotos: (p) => p.picked = null);
+      await openPhoto(tester);
+      await tester.tap(find.text('Choose from gallery'));
+      await tester.pumpAndSettle();
+      expect(find.text('Choose from gallery'), findsOneWidget);
+      expect((await tester.runAsync(() => db.vehicleById(1)))!.photoWidgetPath, isNull);
+    });
+
+    testWidgets('replacing and removing delete the old files', (tester) async {
+      await pumpApp(tester);
+      await tester.runAsync(() => db.setCarPhoto(1, original: '/old/o.jpg', cutout: '/old/c.png', widget: '/old/w.png'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('2022 Honda Civic Sport'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Details'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Background removed'));
+      await tester.tap(find.text('Background removed'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Remove photo'));
+      await tester.pumpAndSettle();
+      expect(carPhotos.deleted, ['/old/o.jpg', '/old/c.png', '/old/w.png']);
+      expect((await tester.runAsync(() => db.vehicleById(1)))!.photoOriginalPath, isNull);
     });
   });
 
