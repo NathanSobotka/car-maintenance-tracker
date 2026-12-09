@@ -1,0 +1,141 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Widget ideas</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; font-family: Inter, system-ui, sans-serif; }
+  .page {
+    width: 390px; height: 1330px; position: relative; overflow: hidden; box-sizing: border-box; padding: 20px 20px 0;
+    background:
+      radial-gradient(circle at 15% 6%, #6D28D9 0, transparent 40%),
+      radial-gradient(circle at 90% 22%, #0EA5E9 0, transparent 38%),
+      radial-gradient(circle at 10% 50%, #F43F5E 0, transparent 36%),
+      radial-gradient(circle at 92% 72%, #F59E0B 0, transparent 34%),
+      radial-gradient(circle at 20% 95%, #10B981 0, transparent 40%),
+      #14121F;
+    color: #fff;
+  }
+  .tag { font-size: 12px; font-weight: 700; letter-spacing: .6px; margin: 0 0 6px 4px; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+  .tag span { font-weight: 500; opacity: .85; }
+  .row { display: flex; gap: 10px; margin-bottom: 14px; }
+  .w {
+    position: relative; box-sizing: border-box; overflow: hidden; border-radius: 28px;
+    background: rgba(16,14,24,.52); border: 1px solid rgba(255,255,255,.18);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.18);
+  }
+  .w4x1 { width: 350px; height: 80px; } .w4x2 { width: 350px; height: 170px; }
+  .w2x2 { width: 170px; height: 170px; } .w2x1 { width: 170px; height: 80px; }
+  .w2x3 { width: 170px; height: 284px; }
+  .m { color: rgba(255,255,255,.66); } .acc { color: #FBBF24; } .grn { color: #86EFAC; } .red { color: #FCA5A5; }
+  .abs { position: absolute; }
+  .ring { position: relative; width: 64px; height: 64px; }
+  .ring svg { transform: rotate(-90deg); } .ring b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; }
+  .tile { width: 30px; height: 42px; border-radius: 9px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.16); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .circle { width: 44px; height: 44px; border-radius: 22px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 99px; background: rgba(134,239,172,.18); border: 1px solid rgba(134,239,172,.4); font-size: 12px; font-weight: 600; }
+  .note { position: absolute; left: 24px; right: 24px; bottom: 14px; font-size: 11px; line-height: 1.4; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="car" viewBox="0 0 160 300">
+    <rect x="14" y="62" width="12" height="44" rx="5" fill="#0A0A0B"/><rect x="14" y="196" width="12" height="44" rx="5" fill="#0A0A0B"/>
+    <rect x="134" y="62" width="12" height="44" rx="5" fill="#0A0A0B"/><rect x="134" y="196" width="12" height="44" rx="5" fill="#0A0A0B"/>
+    <path d="M34 60 C34 26 56 12 80 12 C104 12 126 26 126 60 L132 232 C132 270 108 288 80 288 C52 288 28 270 28 232 Z" fill="#7FB0E6"/>
+    <path d="M46 62 C46 40 62 28 80 28 C98 28 114 40 114 62 Z" fill="#fff" opacity=".35"/>
+    <path d="M46 96 L114 96 L120 128 L40 128 Z" fill="#0A0A0B"/>
+    <rect x="42" y="128" width="76" height="62" rx="10" fill="#5E8FC4"/>
+    <path d="M40 190 L120 190 L112 214 L48 214 Z" fill="#0A0A0B"/>
+    <rect x="22" y="104" width="14" height="10" rx="4" fill="#7FB0E6"/><rect x="124" y="104" width="14" height="10" rx="4" fill="#7FB0E6"/>
+    <rect x="44" y="20" width="20" height="5" rx="2" fill="#FDE68A"/><rect x="96" y="20" width="20" height="5" rx="2" fill="#FDE68A"/>
+    <rect x="40" y="268" width="24" height="5" rx="2" fill="#EF4444"/><rect x="96" y="268" width="24" height="5" rx="2" fill="#EF4444"/>
+  </symbol>
+</svg>
+<div class="page">
+
+<p class="tag">1 Â· SERVICE HEALTH <span>4 by 2, four rings at a glance</span></p>
+<div class="row"><div class="w w4x2">
+  <div class="abs" style="left:18px;top:14px;font-size:13px"><b>Rogue</b> <span class="m">Â· Service health</span></div>
+  <div class="abs" style="left:0;right:0;top:48px;display:flex;justify-content:space-around;padding:0 14px">
+    <div style="text-align:center"><div class="ring"><svg width="64" height="64"><circle cx="32" cy="32" r="27" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="6"/><circle cx="32" cy="32" r="27" fill="none" stroke="#FBBF24" stroke-width="6" stroke-linecap="round" stroke-dasharray="170" stroke-dashoffset="26"/></svg><b>85</b></div><div style="font-size:12px;margin-top:6px" class="m">Oil</div></div>
+    <div style="text-align:center"><div class="ring"><svg width="64" height="64"><circle cx="32" cy="32" r="27" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="6"/><circle cx="32" cy="32" r="27" fill="none" stroke="#86EFAC" stroke-width="6" stroke-linecap="round" stroke-dasharray="170" stroke-dashoffset="68"/></svg><b>60</b></div><div style="font-size:12px;margin-top:6px" class="m">Tires</div></div>
+    <div style="text-align:center"><div class="ring"><svg width="64" height="64"><circle cx="32" cy="32" r="27" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="6"/><circle cx="32" cy="32" r="27" fill="none" stroke="#86EFAC" stroke-width="6" stroke-linecap="round" stroke-dasharray="170" stroke-dashoffset="14"/></svg><b>92</b></div><div style="font-size:12px;margin-top:6px" class="m">Brakes</div></div>
+    <div style="text-align:center"><div class="ring"><svg width="64" height="64"><circle cx="32" cy="32" r="27" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="6"/><circle cx="32" cy="32" r="27" fill="none" stroke="#FCA5A5" stroke-width="6" stroke-linecap="round" stroke-dasharray="170" stroke-dashoffset="150"/></svg><b>12</b></div><div style="font-size:12px;margin-top:6px" class="m">Battery</div></div>
+  </div>
+</div></div>
+
+<p class="tag">2 Â· ODOMETER <span>4 by 1, flip clock digits</span></p>
+<div class="row"><div class="w w4x1">
+  <div class="abs" style="left:18px;top:12px;font-size:11px;letter-spacing:1px;font-weight:700" class="m">ROGUE</div>
+  <div class="abs" style="left:18px;top:30px;display:flex;gap:4px;align-items:center">
+    <div class="tile">0</div><div class="tile">4</div><div class="tile">8</div><span style="font-weight:700;opacity:.5;margin:0 1px">,</span><div class="tile">2</div><div class="tile">5</div><div class="tile">0</div>
+  </div>
+  <div class="abs" style="right:18px;top:26px;text-align:right"><div style="font-size:15px;font-weight:700">mi</div><div style="font-size:11px" class="acc">estimated</div></div>
+</div></div>
+
+<p class="tag">3 Â· QUICK ACTIONS <span>4 by 1, round buttons</span></p>
+<div class="row"><div class="w w4x1" style="display:flex;align-items:center;justify-content:space-around;padding:0 14px">
+  <div style="text-align:center"><div class="circle" style="width:40px;height:40px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div><div style="font-size:10px;margin-top:2px" class="m">Log</div></div>
+  <div style="text-align:center"><div class="circle" style="width:40px;height:40px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/></svg></div><div style="font-size:10px;margin-top:2px" class="m">Miles</div></div>
+  <div style="text-align:center"><div class="circle" style="width:40px;height:40px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg></div><div style="font-size:10px;margin-top:2px" class="m">Parked</div></div>
+  <div style="text-align:center"><div class="circle" style="width:40px;height:40px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg></div><div style="font-size:10px;margin-top:2px" class="m">Recalls</div></div>
+</div></div>
+
+<p class="tag">4 Â· PORTRAIT AND COUNTDOWN <span>2 by 3 and 2 by 2</span></p>
+<div class="row">
+  <div class="w w2x3" style="background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(16,14,24,.8) 70%)">
+    <div class="abs" style="left:50%;top:18px;margin-left:-52px;width:104px;height:196px"><svg width="104" height="196"><use href="#car"/></svg></div>
+    <div class="abs" style="left:16px;bottom:44px;font-size:24px;font-weight:800;letter-spacing:-.5px">Rogue</div>
+    <div class="abs" style="left:16px;bottom:16px"><span class="pill grn"><span style="width:7px;height:7px;border-radius:4px;background:#86EFAC"></span>All good</span></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <div class="w w2x2" style="height:137px">
+      <div class="abs" style="left:16px;top:14px;font-size:12px" class="m">Inspection in</div>
+      <div class="abs" style="left:16px;top:34px;font-size:56px;font-weight:800;letter-spacing:-2px;line-height:1">42</div>
+      <div class="abs" style="left:16px;bottom:14px;font-size:13px;font-weight:600">days <span class="m" style="font-weight:400">Â· Jan 20</span></div>
+      <svg class="abs" style="right:12px;top:14px;transform:rotate(-90deg)" width="44" height="44"><circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="4"/><circle cx="22" cy="22" r="18" fill="none" stroke="#FBBF24" stroke-width="4" stroke-linecap="round" stroke-dasharray="113" stroke-dashoffset="70"/></svg>
+    </div>
+    <div class="w w2x1" style="height:137px;background:rgba(127,29,29,.45);border-color:rgba(252,165,165,.5)">
+      <svg class="abs" style="left:16px;top:16px" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FCA5A5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M12 9v4M12 16h.01"/></svg>
+      <div class="abs" style="left:16px;top:56px;font-size:20px;font-weight:700">1 open</div>
+      <div class="abs" style="left:16px;top:82px;font-size:20px;font-weight:700">recall</div>
+      <div class="abs" style="left:16px;bottom:12px;font-size:11px" class="red">Tap to review</div>
+    </div>
+  </div>
+</div>
+
+<p class="tag">5 Â· SPENDING <span>4 by 2, this year at a glance</span></p>
+<div class="row"><div class="w w4x2">
+  <div class="abs" style="left:18px;top:16px;font-size:13px" class="m">Spent on the Rogue this year</div>
+  <div class="abs" style="left:18px;top:38px;font-size:42px;font-weight:800;letter-spacing:-1.5px">$1,284</div>
+  <div class="abs" style="left:18px;bottom:14px;font-size:12px"><span class="grn">â†“ 12%</span> <span class="m">vs last year</span></div>
+  <div class="abs" style="right:18px;bottom:14px;display:flex;gap:7px;align-items:flex-end;height:96px">
+    <div style="text-align:center"><div style="width:16px;height:30px;border-radius:6px;background:rgba(255,255,255,.2)"></div><div style="font-size:10px;margin-top:4px" class="m">J</div></div>
+    <div style="text-align:center"><div style="width:16px;height:14px;border-radius:6px;background:rgba(255,255,255,.2)"></div><div style="font-size:10px;margin-top:4px" class="m">F</div></div>
+    <div style="text-align:center"><div style="width:16px;height:62px;border-radius:6px;background:rgba(255,255,255,.2)"></div><div style="font-size:10px;margin-top:4px" class="m">M</div></div>
+    <div style="text-align:center"><div style="width:16px;height:22px;border-radius:6px;background:rgba(255,255,255,.2)"></div><div style="font-size:10px;margin-top:4px" class="m">A</div></div>
+    <div style="text-align:center"><div style="width:16px;height:44px;border-radius:6px;background:rgba(255,255,255,.2)"></div><div style="font-size:10px;margin-top:4px" class="m">M</div></div>
+    <div style="text-align:center"><div style="width:16px;height:76px;border-radius:6px;background:#FBBF24"></div><div style="font-size:10px;margin-top:4px" class="acc">J</div></div>
+  </div>
+</div></div>
+
+<p class="tag">6 Â· TODAY'S DRIVES <span>4 by 2, trip timeline</span></p>
+<div class="row"><div class="w w4x2">
+  <div class="abs" style="left:18px;top:16px;font-size:13px" class="m">Today</div>
+  <div class="abs" style="left:18px;top:36px;font-size:42px;font-weight:800;letter-spacing:-1.5px">12.4 <span style="font-size:18px;font-weight:600" class="m">mi</span></div>
+  <div class="abs" style="left:18px;top:96px;font-size:12px" class="m">3 trips Â· tracked by Bluetooth</div>
+  <div class="abs" style="left:18px;right:18px;bottom:30px;height:8px;border-radius:4px;background:rgba(255,255,255,.14)">
+    <div class="abs" style="left:6%;width:14%;top:0;height:8px;border-radius:4px;background:#60A5FA"></div>
+    <div class="abs" style="left:46%;width:30%;top:0;height:8px;border-radius:4px;background:#60A5FA"></div>
+    <div class="abs" style="left:86%;width:9%;top:0;height:8px;border-radius:4px;background:#FBBF24"></div>
+  </div>
+  <div class="abs" style="left:18px;right:18px;bottom:10px;display:flex;justify-content:space-between;font-size:10px" class="m"><span class="m">6 AM</span><span class="m">12 PM</span><span class="m">6 PM</span><span class="m">Now</span></div>
+</div></div>
+
+<div class="note">Six new ideas in a dark glass look over a busy wallpaper. Every one can use the five card styles. Numbers are sample values. The ring percentages, the odometer digits and the spending bars all come from data the app already has.</div>
+</div>
+</body>
+</html>
+
