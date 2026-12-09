@@ -139,7 +139,8 @@ These were not in the mockups. Keep the same cards, colors and buttons.
 4. **Add reminder.** Service type, due by date, miles, or both, plus an optional repeat.
 5. **Reminders tab.** All reminders grouped by vehicle or by urgency.
 6. **History tab.** All service records across vehicles with a filter.
-7. **Settings.** Units (miles or kilometers), notification preferences, export.
+7. **Settings.** Units (miles or kilometers), notification preferences, export, and the Mileage tracking section described below.
+8. **Trips list.** Recent trips with distance and date (version 2 of mileage tracking).
 
 ## Flutter notes
 
@@ -148,6 +149,63 @@ These were not in the mockups. Keep the same cards, colors and buttons.
 - Use NavigationBar for the bottom bar, Card with a 1px border and zero elevation for cards, and FilledButton, OutlinedButton and FilledButton.tonal for the three button styles.
 - Keep the home screen scrollable with the bottom bar fixed. The mockups showed it all fitting on one screen, but real data will not.
 - Add semantic labels on every icon only button, and do not rely on color alone for status. The chip text says the status in words.
+
+## Mileage tracking and reminders
+
+Status: planned, not built yet.
+
+### The problem
+
+A phone does not know how far the car has driven, so a reminder like "oil change at 51,000 miles" cannot fire on its own. The app has to know the mileage, or estimate it. This is the plan for both.
+
+### Version 1: manual mileage and date estimates
+
+1. **Save every mileage entry with its date.** Entries come from the Update mileage sheet and from every logged service.
+2. **Learn how much the car is driven.** Example: 47,500 mi on Apr 1 and 48,250 mi on May 1 is 750 miles in 30 days, about 25 miles a day. Use the entries from roughly the last 90 days, and need at least two entries that are at least 7 days apart. Until then, show no estimate.
+3. **Turn a mileage reminder into an estimated date.** Example: due at 51,000 mi, current 48,250 mi, so 2,750 miles left. 2,750 divided by 25 is 110 days, which gives about Aug 19.
+4. **Schedule a normal date notification** a week or two before the estimated date. The wording says it is an estimate, for example "Oil change is probably due soon, around 51,000 miles".
+5. **Recalculate on every update.** A new mileage entry changes the daily average, moves the estimated date, and reschedules the notification.
+6. **Nudge for fresh mileage.** A monthly notification asks "Update your mileage?" and opens the Update mileage sheet. The user can turn it off in Settings.
+
+### Version 2: automatic trip tracking over Bluetooth (optional)
+
+The app measures distance only while the phone is connected to the car's Bluetooth, then adds it to the estimated mileage.
+
+1. **One time setup:** in Settings, pick the car's Bluetooth name from the paired devices and link it to a vehicle. A second car gets its own Bluetooth name, so the app knows which car is being driven without asking.
+2. **When the phone connects:** a background service starts and measures distance with GPS.
+3. **When the phone disconnects:** the trip ends, its distance is saved as a trip, and the vehicle's estimated mileage goes up.
+4. **Feeds version 1:** trip miles keep the estimated mileage current, so the date estimates stay accurate without manual entries.
+
+Decisions and limits:
+- **This app is for personal use on one phone,** so it does not need to go through Google Play's review of background location. If that changes, the review needs planning first.
+- **GPS is not the odometer.** It can read 1 to 3 percent off. On a 30 mile day that is 0.3 to 0.9 miles, and over 5,000 miles it can add up to about 150 miles of error.
+- **Self correction.** Whenever the user types in the real odometer reading, the app compares it with its own count and learns a correction factor, for example "I count about 0.3 percent low". The factor applies to future trips and is limited to a small range so one bad entry cannot wreck it.
+- **Labeling.** Any mileage that comes from trips is shown as "estimated" in the interface, and the hero card and Vehicle detail stat tile use an "est." tag until the user confirms a real reading.
+- **The Android native part.** Car stereos connect over regular Bluetooth, not Bluetooth Low Energy, so catching connect and disconnect events needs a small piece of Android code (Kotlin) connected to the Flutter app, instead of one of the common Flutter Bluetooth packages. Check the current options before building.
+- **Samsung battery settings.** The app must be set to Unrestricted battery use or Samsung may stop tracking mid trip. Show a one time tip in the app that explains this.
+- **Wrong phone problems.** A passenger's phone, or a phone left at home, gives wrong or missing trips. Trips can be edited or deleted in the app.
+
+### Data model additions
+
+| Table | New columns or purpose |
+| --- | --- |
+| MileageReadings (new) | vehicleId, mileage, readAt, source (manual, service, trip estimate) |
+| Trips (new) | vehicleId, startedAt, endedAt, distanceMiles |
+| Vehicles | bluetoothName, bluetoothAddress, trackingEnabled, gpsCalibration (starts at 1.0) |
+| Reminders | estimatedDueDate (worked out from the daily average, replaced on every update) |
+
+### Interface changes
+
+- **Update mileage sheet:** one number field. Saving it adds a MileageReadings row and recalculates reminders.
+- **Reminder rows and chips:** a mileage reminder also shows its estimated date, for example "750 mi, about Aug 19". Use the same Due soon rules as before, applied to the estimate.
+- **Vehicle detail, Details tab:** shows the linked Bluetooth device, tracking on or off, and the current correction factor in plain words.
+- **Settings:** a "Mileage tracking" section with the monthly nudge switch, the Bluetooth device picker, the tracking switch and the battery tip.
+- **Trips list:** a simple list of recent trips with distance and date, each swipeable to delete.
+
+### Open questions
+
+- Is a monthly mileage nudge acceptable, or would it get ignored? If it would be ignored, photo of the odometer is the next idea to try.
+- Should the app ask to confirm the estimated mileage after a few weeks of trips, for example "Is your odometer around 48,900?"
 
 ## Mockup reference
 
