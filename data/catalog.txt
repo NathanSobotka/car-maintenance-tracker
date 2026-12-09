@@ -1,0 +1,264 @@
+# Vehicle catalog source. One model per line:
+# Make|Model|YearStart|YearEnd (blank means still sold)|Trim;Trim;Trim
+# Trims are typical US trims and change by year, so treat them as a starting list.
+# Edit this file, then run: python3 tools/build_catalog.py
+
+Toyota|Camry|1983||LE;SE;XLE;XSE;TRD;Nightshade
+Toyota|Corolla|1968||L;LE;SE;XLE;XSE;Nightshade;Hybrid LE;GR Corolla Core;GR Corolla Premium
+Toyota|Corolla Cross|2022||L;LE;XLE;Hybrid S;Hybrid SE;Hybrid XSE
+Toyota|RAV4|1996||LE;XLE;XLE Premium;Adventure;Limited;TRD Off-Road;Hybrid LE;Hybrid XLE;Prime SE;Prime XSE
+Toyota|Highlander|2001||L;LE;XLE;Limited;Platinum;Bronze Edition;Hybrid XLE
+Toyota|Grand Highlander|2024||XLE;Limited;Platinum;Hybrid Max
+Toyota|Tacoma|1995||SR;SR5;TRD Sport;TRD Off-Road;Limited;TRD Pro;Trailhunter
+Toyota|Tundra|2000||SR;SR5;Limited;Platinum;1794 Edition;TRD Pro;Capstone
+Toyota|4Runner|1984||SR5;TRD Off-Road;TRD Sport;Limited;TRD Pro;Venture
+Toyota|Sequoia|2001||SR5;Limited;Platinum;TRD Pro;Capstone
+Toyota|Land Cruiser|1958||1958;Land Cruiser;First Edition
+Toyota|Prius|2001||L Eco;LE;XLE;Limited;Prime SE;Prime XSE
+Toyota|Sienna|1998||LE;XLE;XSE;Limited;Platinum;Woodland Edition
+Toyota|Avalon|1995|2022|XLE;XSE;Limited;Touring;Hybrid XLE
+Toyota|C-HR|2018|2022|LE;XLE;Limited
+Toyota|Supra|2020||2.0;3.0;3.0 Premium;A91 Edition
+Toyota|GR86|2022||Base;Premium
+Toyota|Venza|2021|2024|LE;XLE;Limited
+Toyota|bZ4X|2023||XLE;Limited
+
+Nissan|Altima|1993||S;SR;SV;SL;Platinum;Edition ONE
+Nissan|Sentra|1982||S;SV;SR;Midnight Edition
+Nissan|Versa|2007|2025|S;SV;SR
+Nissan|Maxima|1981|2023|S;SV;SL;SR;Platinum
+Nissan|Rogue|2008||S;SV;SL;Platinum;Rock Creek;Midnight Edition
+Nissan|Kicks|2018||S;SV;SR;Play
+Nissan|Murano|2003||S;SV;SL;Platinum
+Nissan|Pathfinder|1986||S;SV;SL;Platinum;Rock Creek
+Nissan|Armada|2004||SV;SL;Platinum;Pro-4X
+Nissan|Frontier|1998||S;SV;PRO-X;PRO-4X;Desert Runner
+Nissan|Titan|2004|2024|S;SV;PRO-4X;SL;Platinum Reserve
+Nissan|Leaf|2011||S;SV;SV Plus;SL Plus
+Nissan|Z|2003||Sport;Performance;NISMO
+Nissan|GT-R|2009|2024|Premium;Track Edition;NISMO;T-spec
+Nissan|Ariya|2023||Engage;Evolve+;Platinum+
+
+Mazda|Mazda3|2004||2.0;2.5 S;2.5 S Select;2.5 S Preferred;2.5 S Carbon Edition;2.5 S Premium;2.5 Turbo;2.5 Turbo Premium Plus
+Mazda|Mazda6|2003|2021|Sport;Touring;Grand Touring;Grand Touring Reserve;Signature;Carbon Edition
+Mazda|CX-3|2016|2021|Sport;Touring;Grand Touring
+Mazda|CX-30|2020||2.5 S;Select;Preferred;Premium;Turbo
+Mazda|CX-5|2013||2.5 S;Select;Preferred;Carbon Edition;Premium;Premium Plus;Turbo;Signature
+Mazda|CX-50|2023||2.5 S;Select;Preferred;Premium;Turbo;Meridian Edition
+Mazda|CX-9|2007|2023|Sport;Touring;Carbon Edition;Grand Touring;Signature
+Mazda|CX-90|2024||3.3 Turbo;Preferred;Premium;Premium Plus;PHEV
+Mazda|MX-5 Miata|1990||Sport;Club;Grand Touring;RF
+
+Honda|Civic|1973||LX;Sport;EX;EX-L;Touring;Sport Touring;Si;Type R;Hybrid
+Honda|Accord|1976||LX;Sport;EX;EX-L;Touring;Hybrid Sport;Hybrid Sport-L;Hybrid Touring
+Honda|Insight|2000|2022|LX;EX;Touring
+Honda|Fit|2007|2020|LX;Sport;EX;EX-L
+Honda|HR-V|2016||LX;Sport;EX-L;Sport-L
+Honda|CR-V|1997||LX;EX;EX-L;Sport;Sport Touring;Touring;Hybrid Sport
+Honda|Passport|2019||EX-L;Sport;TrailSport;Touring;Elite;Black Edition
+Honda|Pilot|2003||LX;Sport;EX-L;Touring;TrailSport;Elite;Black Edition
+Honda|Odyssey|1995||LX;EX;EX-L;Touring;Elite
+Honda|Ridgeline|2006||Sport;RTL;RTL-E;TrailSport;Black Edition
+Honda|Prologue|2024||EX;Touring;Elite
+
+Ford|F-150|1975||XL;STX;XLT;Lariat;King Ranch;Platinum;Limited;Tremor;Raptor;Lightning
+Ford|F-250 Super Duty|1999||XL;XLT;Lariat;King Ranch;Platinum;Limited;Tremor
+Ford|Ranger|1983||XL;XLT;Lariat;Tremor;Raptor
+Ford|Maverick|2022||XL;XLT;Lariat;Tremor
+Ford|Bronco|2021||Base;Big Bend;Black Diamond;Outer Banks;Badlands;Wildtrak;Raptor;Heritage
+Ford|Bronco Sport|2021||Base;Big Bend;Outer Banks;Badlands;Heritage
+Ford|Escape|2001|2025|S;SE;SEL;Titanium;ST-Line;Plug-In Hybrid
+Ford|Edge|2007|2024|SE;SEL;Titanium;ST-Line;ST
+Ford|Explorer|1991||Base;XLT;Limited;ST;ST-Line;Platinum;Timberline;King Ranch
+Ford|Expedition|1997||XL;XLT;Limited;King Ranch;Platinum;Timberline
+Ford|Mustang|1965||EcoBoost;EcoBoost Premium;GT;GT Premium;Dark Horse;Mach 1;Shelby GT350;Shelby GT500
+Ford|Mustang Mach-E|2021||Select;Premium;GT;California Route 1;Rally
+Ford|Fusion|2006|2020|S;SE;SEL;Titanium;Sport;Hybrid
+Ford|Focus|2000|2018|S;SE;SEL;Titanium;ST;RS
+Ford|Fiesta|2011|2019|S;SE;Titanium;ST
+Ford|Transit|2015||Cargo Van;Passenger Van;Cab Chassis
+
+Chevrolet|Silverado 1500|1999||WT;Custom;LT;RST;LT Trail Boss;LTZ;High Country;ZR2
+Chevrolet|Silverado 2500HD|2001||WT;Custom;LT;LTZ;High Country
+Chevrolet|Colorado|2004||WT;LT;Z71;Trail Boss;ZR2
+Chevrolet|Equinox|2005||L;LS;LT;RS;Premier;ACTIV
+Chevrolet|Trax|2015||LS;LT;LTZ;1RS;2RS;ACTIV
+Chevrolet|Trailblazer|2021||LS;LT;RS;ACTIV
+Chevrolet|Blazer|2019||2LT;3LT;RS;Premier
+Chevrolet|Traverse|2009||L;LS;LT;RS;Premier;Z71;High Country
+Chevrolet|Tahoe|1995||LS;LT;RST;Z71;Premier;High Country
+Chevrolet|Suburban|1935||LS;LT;RST;Z71;Premier;High Country
+Chevrolet|Malibu|1964|2024|LS;RS;LT;Premier
+Chevrolet|Impala|1958|2020|LS;LT;Premier
+Chevrolet|Cruze|2011|2019|L;LS;LT;Premier
+Chevrolet|Camaro|1967|2024|1LS;1LT;2LT;3LT;LT1;1SS;2SS;ZL1
+Chevrolet|Corvette|1953||Stingray;Grand Sport;Z06;ZR1;E-Ray
+Chevrolet|Bolt EV|2017|2023|1LT;2LT;Premier
+Chevrolet|Bolt EUV|2022|2023|LT;Premier
+
+Kia|Rio|2001|2023|LX;S;EX
+Kia|Forte|2010||LX;LXS;GT-Line;EX;GT;GT Turbo
+Kia|K5|2021||LX;LXS;GT-Line;EX;GT
+Kia|Optima|2001|2020|LX;S;EX;SX;SX Limited
+Kia|Stinger|2018|2023|GT-Line;GT1;GT2;GT
+Kia|Soul|2010|2024|LX;S;GT-Line;EX
+Kia|Seltos|2021||LX;S;EX;SX;SX Turbo;X-Line
+Kia|Niro|2017||LX;LXS;EX;Wind;Wave;Touring
+Kia|Sportage|1995||LX;EX;X-Line;SX;SX Prestige;X-Pro;Hybrid;Plug-In Hybrid
+Kia|Sorento|2003||LX;S;EX;SX;SX Prestige;X-Line;Hybrid;Plug-In Hybrid
+Kia|Telluride|2020||LX;S;EX;SX;SX Prestige;X-Line;X-Pro
+Kia|Carnival|2022||LX;LX Seat Package;EX;SX;SX Prestige
+Kia|Sedona|2002|2021|L;LX;EX;SX;SX Limited
+Kia|EV6|2022||Light;Wind;GT-Line;GT
+Kia|EV9|2024||Light;Wind;Land;GT-Line
+
+Hyundai|Accent|1995|2022|SE;SEL;Limited
+Hyundai|Elantra|1991||SE;SEL;N Line;Limited;Hybrid Blue;N
+Hyundai|Sonata|1989||SE;SEL;SEL Plus;N Line;Limited;Hybrid
+Hyundai|Veloster|2012|2021|Base;Turbo;R-Spec;N
+Hyundai|Venue|2020||SE;SEL;Limited
+Hyundai|Kona|2018||SE;SEL;N Line;Limited;N;Electric
+Hyundai|Tucson|2005||SE;SEL;XRT;N Line;Limited;Hybrid Blue;Plug-In Hybrid
+Hyundai|Santa Fe|2001||SE;SEL;XRT;Calligraphy;Limited;Hybrid
+Hyundai|Santa Cruz|2022||SE;SEL;SEL Premium;Night;Limited
+Hyundai|Palisade|2020||SE;SEL;XRT;Limited;Calligraphy
+Hyundai|Ioniq 5|2022||SE Standard Range;SE;SEL;Limited;N
+Hyundai|Ioniq 6|2023||SE Standard Range;SE;SEL;Limited
+
+Dodge|Charger|1966||SXT;GT;R/T;Scat Pack;Scat Pack Widebody;Hellcat;Super Stock
+Dodge|Challenger|1970|2023|SXT;GT;R/T;R/T Scat Pack;Scat Pack Widebody;Hellcat;Demon
+Dodge|Durango|1998||SXT;GT;GT Plus;R/T;Citadel;SRT 392;SRT Hellcat
+Dodge|Journey|2009|2020|SE;SXT;GT;Crossroad
+Dodge|Grand Caravan|1984|2020|SE;SXT;GT
+Dodge|Dart|2013|2016|SE;SXT;Limited;GT;Rallye
+Dodge|Avenger|1995|2014|SE;SXT;R/T
+Dodge|Hornet|2023||GT;GT Plus;R/T;R/T Plus
+Dodge|Viper|1992|2017|Base;GTS;SRT;ACR
+
+Jeep|Wrangler|1987||Sport;Sport S;Sahara;Rubicon;Willys;High Altitude;Rubicon 392;4xe
+Jeep|Gladiator|2020||Sport;Willys;Overland;Rubicon;Mojave
+Jeep|Grand Cherokee|1993||Laredo;Altitude;Limited;Overland;Summit;Summit Reserve;Trailhawk;4xe
+Jeep|Cherokee|1984|2023|Latitude;Latitude Lux;Limited;Altitude;Trailhawk
+Jeep|Compass|2007||Sport;Latitude;Altitude;Limited;Trailhawk
+Jeep|Renegade|2015|2023|Sport;Latitude;Limited;Trailhawk
+Jeep|Wagoneer|2022||Series I;Series II;Series III
+Jeep|Grand Wagoneer|2022||Series I;Series II;Series III;Obsidian
+
+Ram|1500|2011||Tradesman;Big Horn;Lone Star;Laramie;Rebel;Limited;TRX;Tungsten
+Ram|2500|2011||Tradesman;Big Horn;Laramie;Power Wagon;Limited
+Ram|3500|2011||Tradesman;Big Horn;Laramie;Limited
+Ram|ProMaster|2014||Cargo Van;Window Van
+
+Chrysler|300|2005|2023|Touring;Limited;300S;300C
+Chrysler|Pacifica|2017||Touring;Touring L;Limited;Pinnacle;Hybrid
+
+GMC|Sierra 1500|1999||Pro;SLE;Elevation;SLT;AT4;AT4X;Denali;Denali Ultimate
+GMC|Sierra 2500HD|2001||Pro;SLE;SLT;AT4;Denali
+GMC|Canyon|2004||Elevation;AT4;AT4X;Denali
+GMC|Terrain|2010||SLE;SLT;AT4;Denali
+GMC|Acadia|2007||Elevation;AT4;Denali
+GMC|Yukon|1992||SLE;SLT;AT4;Denali;Denali Ultimate
+GMC|Hummer EV|2022||EV2;EV2X;EV3X
+
+Subaru|Impreza|1993||Base;Premium;Sport;RS
+Subaru|Legacy|1990|2025|Base;Premium;Sport;Limited;Touring XT
+Subaru|WRX|2002||Base;Premium;Limited;GT;TR
+Subaru|BRZ|2013||Premium;Limited;tS
+Subaru|Crosstrek|2013||Base;Premium;Sport;Limited;Wilderness
+Subaru|Forester|1998||Base;Premium;Sport;Limited;Touring;Wilderness
+Subaru|Outback|1995||Base;Premium;Limited;Touring;Onyx Edition XT;Wilderness
+Subaru|Ascent|2019||Base;Premium;Limited;Touring;Onyx Edition
+Subaru|Solterra|2023||Premium;Limited;Touring
+
+Volkswagen|Jetta|1980||S;Sport;SE;SEL;GLI
+Volkswagen|Golf|1974||S;SE;GTI;Golf R
+Volkswagen|Passat|1990|2022|S;R-Line;SE;SEL;Limited Edition
+Volkswagen|Arteon|2019|2024|SE;SEL;SEL R-Line;SEL Premium R-Line
+Volkswagen|Taos|2022||S;SE;SEL
+Volkswagen|Tiguan|2009||S;SE;SE R-Line Black;SEL R-Line
+Volkswagen|Atlas|2018||S;SE;SE with Technology;SEL;SEL Premium R-Line;Peak Edition
+Volkswagen|ID.4|2021||Standard;Pro;Pro S;Pro S Plus
+
+BMW|2 Series|2014||228i;230i;M235i;M240i;M2
+BMW|3 Series|1975||320i;328i;330i;M340i;M3
+BMW|4 Series|2014||430i;440i;M440i;M4
+BMW|5 Series|1972||530i;540i;M550i;M5
+BMW|X1|2013||sDrive28i;xDrive28i
+BMW|X3|2004||sDrive30i;xDrive30i;M40i;X3 M
+BMW|X5|2000||sDrive40i;xDrive40i;xDrive50e;M60i;X5 M
+BMW|X7|2019||xDrive40i;M60i;Alpina XB7
+
+Mercedes-Benz|A-Class|2019|2022|A 220;AMG A 35
+Mercedes-Benz|C-Class|1994||C 300;C 43 AMG;C 63 AMG
+Mercedes-Benz|E-Class|1993||E 350;E 450;E 53 AMG;E 63 AMG
+Mercedes-Benz|S-Class|1972||S 500;S 580;Maybach S 680
+Mercedes-Benz|CLA|2014||CLA 250;AMG CLA 35;AMG CLA 45
+Mercedes-Benz|GLA|2015||GLA 250;AMG GLA 35
+Mercedes-Benz|GLC|2016||GLC 300;AMG GLC 43;AMG GLC 63
+Mercedes-Benz|GLE|2016||GLE 350;GLE 450;AMG GLE 53;AMG GLE 63
+
+Audi|A3|1996||Premium;Premium Plus;Prestige;S3;RS 3
+Audi|A4|1995||Premium;Premium Plus;Prestige;S4
+Audi|A5|2008||Premium;Premium Plus;Prestige;S5;RS 5
+Audi|A6|1995||Premium;Premium Plus;Prestige;S6;RS 6 Avant
+Audi|Q3|2015||Premium;Premium Plus;Prestige
+Audi|Q5|2009||Premium;Premium Plus;Prestige;SQ5
+Audi|Q7|2007||Premium;Premium Plus;Prestige;SQ7
+Audi|e-tron|2019||Premium;Premium Plus;Prestige;S
+
+Lexus|IS|1999||IS 300;IS 350;IS 350 F Sport;IS 500 F Sport Performance
+Lexus|ES|1989||ES 250;ES 300h;ES 350;F Sport
+Lexus|UX|2019||UX 200;UX 250h;F Sport
+Lexus|NX|2015||NX 250;NX 350;NX 350h;NX 450h+;F Sport
+Lexus|RX|1998||RX 350;RX 350h;RX 450h+;RX 500h;F Sport
+Lexus|GX|2003||GX 460;GX 550;Overtrail;Luxury
+Lexus|TX|2024||TX 350;TX 500h;TX 550h+
+Lexus|LX|1996||LX 600;Ultra Luxury;F Sport
+
+Tesla|Model 3|2017||Standard Range;Long Range;Performance
+Tesla|Model Y|2020||Standard Range;Long Range;Performance
+Tesla|Model S|2012||Long Range;Plaid
+Tesla|Model X|2016||Long Range;Plaid
+Tesla|Cybertruck|2023||All Wheel Drive;Cyberbeast
+
+Acura|ILX|2013|2022|Base;Premium;A-Spec
+Acura|Integra|2023||Base;A-Spec;A-Spec Tech;Type S
+Acura|TLX|2015||Base;Technology;A-Spec;Advance;Type S
+Acura|RDX|2007||Base;Technology;A-Spec;Advance
+Acura|MDX|2001||Base;Technology;A-Spec;Advance;Type S
+
+Infiniti|Q50|2014|2024|Pure;Luxe;Sport;Red Sport 400
+Infiniti|QX50|2014||Pure;Luxe;Sensory;Essential
+Infiniti|QX60|2013||Pure;Luxe;Sensory;Autograph
+Infiniti|QX80|2004||Luxe;Premium Select;Sensory
+
+Genesis|G70|2019||2.0T;3.3T;Sport Prestige
+Genesis|G80|2017||2.5T;3.5T;Sport
+Genesis|GV70|2022||2.5T;3.5T;Sport Prestige
+Genesis|GV80|2021||2.5T;3.5T;Prestige
+
+Buick|Encore|2013|2022|Preferred;Essence;Sport Touring
+Buick|Encore GX|2020||Preferred;Select;Essence;Sport Touring
+Buick|Envision|2016||Preferred;Essence;Avenir
+Buick|Enclave|2008||Essence;Premium;Avenir
+
+Cadillac|CT4|2020||Luxury;Premium Luxury;Sport;V-Series
+Cadillac|CT5|2020||Luxury;Premium Luxury;Sport;V-Series;V-Series Blackwing
+Cadillac|XT4|2019|2025|Luxury;Premium Luxury;Sport
+Cadillac|XT5|2017||Luxury;Premium Luxury;Sport
+Cadillac|XT6|2020|2025|Luxury;Premium Luxury;Sport
+Cadillac|Escalade|1999||Luxury;Premium Luxury;Sport;V-Series
+Cadillac|Lyriq|2023||Luxury;Sport
+
+Mitsubishi|Mirage|2014|2024|ES;LE;SE
+Mitsubishi|Lancer|2002|2017|ES;SE;GT;Ralliart;Evolution
+Mitsubishi|Eclipse Cross|2018|2024|ES;LE;SE;SEL
+Mitsubishi|Outlander Sport|2011|2023|ES;SE;SEL;GT
+Mitsubishi|Outlander|2003||ES;SE;SEL;LE;Black Edition;PHEV
+
+Volvo|S60|2001||Core;Plus;Ultimate;Recharge
+Volvo|S90|2017||Core;Plus;Ultimate;Recharge
+Volvo|V60|2015||Core;Plus;Ultimate;Cross Country
+Volvo|XC40|2019||Core;Plus;Ultimate;Recharge
+Volvo|XC60|2010||Core;Plus;Ultimate;Recharge
+Volvo|XC90|2003||Core;Plus;Ultimate;Recharge

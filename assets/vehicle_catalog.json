@@ -1,0 +1,2856 @@
+{
+ "makes": [
+  {
+   "name": "Acura",
+   "models": [
+    {
+     "name": "ILX",
+     "yearStart": 2013,
+     "yearEnd": 2022,
+     "trims": [
+      "Base",
+      "Premium",
+      "A-Spec"
+     ]
+    },
+    {
+     "name": "Integra",
+     "yearStart": 2023,
+     "yearEnd": null,
+     "trims": [
+      "Base",
+      "A-Spec",
+      "A-Spec Tech",
+      "Type S"
+     ]
+    },
+    {
+     "name": "TLX",
+     "yearStart": 2015,
+     "yearEnd": null,
+     "trims": [
+      "Base",
+      "Technology",
+      "A-Spec",
+      "Advance",
+      "Type S"
+     ]
+    },
+    {
+     "name": "RDX",
+     "yearStart": 2007,
+     "yearEnd": null,
+     "trims": [
+      "Base",
+      "Technology",
+      "A-Spec",
+      "Advance"
+     ]
+    },
+    {
+     "name": "MDX",
+     "yearStart": 2001,
+     "yearEnd": null,
+     "trims": [
+      "Base",
+      "Technology",
+      "A-Spec",
+      "Advance",
+      "Type S"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Audi",
+   "models": [
+    {
+     "name": "A3",
+     "yearStart": 1996,
+     "yearEnd": null,
+     "trims": [
+      "Premium",
+      "Premium Plus",
+      "Prestige",
+      "S3",
+      "RS 3"
+     ]
+    },
+    {
+     "name": "A4",
+     "yearStart": 1995,
+     "yearEnd": null,
+     "trims": [
+      "Premium",
+      "Premium Plus",
+      "Prestige",
+      "S4"
+     ]
+    },
+    {
+     "name": "A5",
+     "yearStart": 2008,
+     "yearEnd": null,
+     "trims": [
+      "Premium",
+      "Premium Plus",
+      "Prestige",
+      "S5",
+      "RS 5"
+     ]
+    },
+    {
+     "name": "A6",
+     "yearStart": 1995,
+     "yearEnd": null,
+     "trims": [
+      "Premium",
+      "Premium Plus",
+      "Prestige",
+      "S6",
+      "RS 6 Avant"
+     ]
+    },
+    {
+     "name": "Q3",
+     "yearStart": 2015,
+     "yearEnd": null,
+     "trims": [
+      "Premium",
+      "Premium Plus",
+      "Prestige"
+     ]
+    },
+    {
+     "name": "Q5",
+     "yearStart": 2009,
+     "yearEnd": null,
+     "trims": [
+      "Premium",
+      "Premium Plus",
+      "Prestige",
+      "SQ5"
+     ]
+    },
+    {
+     "name": "Q7",
+     "yearStart": 2007,
+     "yearEnd": null,
+     "trims": [
+      "Premium",
+      "Premium Plus",
+      "Prestige",
+      "SQ7"
+     ]
+    },
+    {
+     "name": "e-tron",
+     "yearStart": 2019,
+     "yearEnd": null,
+     "trims": [
+      "Premium",
+      "Premium Plus",
+      "Prestige",
+      "S"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "BMW",
+   "models": [
+    {
+     "name": "2 Series",
+     "yearStart": 2014,
+     "yearEnd": null,
+     "trims": [
+      "228i",
+      "230i",
+      "M235i",
+      "M240i",
+      "M2"
+     ]
+    },
+    {
+     "name": "3 Series",
+     "yearStart": 1975,
+     "yearEnd": null,
+     "trims": [
+      "320i",
+      "328i",
+      "330i",
+      "M340i",
+      "M3"
+     ]
+    },
+    {
+     "name": "4 Series",
+     "yearStart": 2014,
+     "yearEnd": null,
+     "trims": [
+      "430i",
+      "440i",
+      "M440i",
+      "M4"
+     ]
+    },
+    {
+     "name": "5 Series",
+     "yearStart": 1972,
+     "yearEnd": null,
+     "trims": [
+      "530i",
+      "540i",
+      "M550i",
+      "M5"
+     ]
+    },
+    {
+     "name": "X1",
+     "yearStart": 2013,
+     "yearEnd": null,
+     "trims": [
+      "sDrive28i",
+      "xDrive28i"
+     ]
+    },
+    {
+     "name": "X3",
+     "yearStart": 2004,
+     "yearEnd": null,
+     "trims": [
+      "sDrive30i",
+      "xDrive30i",
+      "M40i",
+      "X3 M"
+     ]
+    },
+    {
+     "name": "X5",
+     "yearStart": 2000,
+     "yearEnd": null,
+     "trims": [
+      "sDrive40i",
+      "xDrive40i",
+      "xDrive50e",
+      "M60i",
+      "X5 M"
+     ]
+    },
+    {
+     "name": "X7",
+     "yearStart": 2019,
+     "yearEnd": null,
+     "trims": [
+      "xDrive40i",
+      "M60i",
+      "Alpina XB7"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Buick",
+   "models": [
+    {
+     "name": "Encore",
+     "yearStart": 2013,
+     "yearEnd": 2022,
+     "trims": [
+      "Preferred",
+      "Essence",
+      "Sport Touring"
+     ]
+    },
+    {
+     "name": "Encore GX",
+     "yearStart": 2020,
+     "yearEnd": null,
+     "trims": [
+      "Preferred",
+      "Select",
+      "Essence",
+      "Sport Touring"
+     ]
+    },
+    {
+     "name": "Envision",
+     "yearStart": 2016,
+     "yearEnd": null,
+     "trims": [
+      "Preferred",
+      "Essence",
+      "Avenir"
+     ]
+    },
+    {
+     "name": "Enclave",
+     "yearStart": 2008,
+     "yearEnd": null,
+     "trims": [
+      "Essence",
+      "Premium",
+      "Avenir"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Cadillac",
+   "models": [
+    {
+     "name": "CT4",
+     "yearStart": 2020,
+     "yearEnd": null,
+     "trims": [
+      "Luxury",
+      "Premium Luxury",
+      "Sport",
+      "V-Series"
+     ]
+    },
+    {
+     "name": "CT5",
+     "yearStart": 2020,
+     "yearEnd": null,
+     "trims": [
+      "Luxury",
+      "Premium Luxury",
+      "Sport",
+      "V-Series",
+      "V-Series Blackwing"
+     ]
+    },
+    {
+     "name": "XT4",
+     "yearStart": 2019,
+     "yearEnd": 2025,
+     "trims": [
+      "Luxury",
+      "Premium Luxury",
+      "Sport"
+     ]
+    },
+    {
+     "name": "XT5",
+     "yearStart": 2017,
+     "yearEnd": null,
+     "trims": [
+      "Luxury",
+      "Premium Luxury",
+      "Sport"
+     ]
+    },
+    {
+     "name": "XT6",
+     "yearStart": 2020,
+     "yearEnd": 2025,
+     "trims": [
+      "Luxury",
+      "Premium Luxury",
+      "Sport"
+     ]
+    },
+    {
+     "name": "Escalade",
+     "yearStart": 1999,
+     "yearEnd": null,
+     "trims": [
+      "Luxury",
+      "Premium Luxury",
+      "Sport",
+      "V-Series"
+     ]
+    },
+    {
+     "name": "Lyriq",
+     "yearStart": 2023,
+     "yearEnd": null,
+     "trims": [
+      "Luxury",
+      "Sport"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Chevrolet",
+   "models": [
+    {
+     "name": "Silverado 1500",
+     "yearStart": 1999,
+     "yearEnd": null,
+     "trims": [
+      "WT",
+      "Custom",
+      "LT",
+      "RST",
+      "LT Trail Boss",
+      "LTZ",
+      "High Country",
+      "ZR2"
+     ]
+    },
+    {
+     "name": "Silverado 2500HD",
+     "yearStart": 2001,
+     "yearEnd": null,
+     "trims": [
+      "WT",
+      "Custom",
+      "LT",
+      "LTZ",
+      "High Country"
+     ]
+    },
+    {
+     "name": "Colorado",
+     "yearStart": 2004,
+     "yearEnd": null,
+     "trims": [
+      "WT",
+      "LT",
+      "Z71",
+      "Trail Boss",
+      "ZR2"
+     ]
+    },
+    {
+     "name": "Equinox",
+     "yearStart": 2005,
+     "yearEnd": null,
+     "trims": [
+      "L",
+      "LS",
+      "LT",
+      "RS",
+      "Premier",
+      "ACTIV"
+     ]
+    },
+    {
+     "name": "Trax",
+     "yearStart": 2015,
+     "yearEnd": null,
+     "trims": [
+      "LS",
+      "LT",
+      "LTZ",
+      "1RS",
+      "2RS",
+      "ACTIV"
+     ]
+    },
+    {
+     "name": "Trailblazer",
+     "yearStart": 2021,
+     "yearEnd": null,
+     "trims": [
+      "LS",
+      "LT",
+      "RS",
+      "ACTIV"
+     ]
+    },
+    {
+     "name": "Blazer",
+     "yearStart": 2019,
+     "yearEnd": null,
+     "trims": [
+      "2LT",
+      "3LT",
+      "RS",
+      "Premier"
+     ]
+    },
+    {
+     "name": "Traverse",
+     "yearStart": 2009,
+     "yearEnd": null,
+     "trims": [
+      "L",
+      "LS",
+      "LT",
+      "RS",
+      "Premier",
+      "Z71",
+      "High Country"
+     ]
+    },
+    {
+     "name": "Tahoe",
+     "yearStart": 1995,
+     "yearEnd": null,
+     "trims": [
+      "LS",
+      "LT",
+      "RST",
+      "Z71",
+      "Premier",
+      "High Country"
+     ]
+    },
+    {
+     "name": "Suburban",
+     "yearStart": 1935,
+     "yearEnd": null,
+     "trims": [
+      "LS",
+      "LT",
+      "RST",
+      "Z71",
+      "Premier",
+      "High Country"
+     ]
+    },
+    {
+     "name": "Malibu",
+     "yearStart": 1964,
+     "yearEnd": 2024,
+     "trims": [
+      "LS",
+      "RS",
+      "LT",
+      "Premier"
+     ]
+    },
+    {
+     "name": "Impala",
+     "yearStart": 1958,
+     "yearEnd": 2020,
+     "trims": [
+      "LS",
+      "LT",
+      "Premier"
+     ]
+    },
+    {
+     "name": "Cruze",
+     "yearStart": 2011,
+     "yearEnd": 2019,
+     "trims": [
+      "L",
+      "LS",
+      "LT",
+      "Premier"
+     ]
+    },
+    {
+     "name": "Camaro",
+     "yearStart": 1967,
+     "yearEnd": 2024,
+     "trims": [
+      "1LS",
+      "1LT",
+      "2LT",
+      "3LT",
+      "LT1",
+      "1SS",
+      "2SS",
+      "ZL1"
+     ]
+    },
+    {
+     "name": "Corvette",
+     "yearStart": 1953,
+     "yearEnd": null,
+     "trims": [
+      "Stingray",
+      "Grand Sport",
+      "Z06",
+      "ZR1",
+      "E-Ray"
+     ]
+    },
+    {
+     "name": "Bolt EV",
+     "yearStart": 2017,
+     "yearEnd": 2023,
+     "trims": [
+      "1LT",
+      "2LT",
+      "Premier"
+     ]
+    },
+    {
+     "name": "Bolt EUV",
+     "yearStart": 2022,
+     "yearEnd": 2023,
+     "trims": [
+      "LT",
+      "Premier"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Chrysler",
+   "models": [
+    {
+     "name": "300",
+     "yearStart": 2005,
+     "yearEnd": 2023,
+     "trims": [
+      "Touring",
+      "Limited",
+      "300S",
+      "300C"
+     ]
+    },
+    {
+     "name": "Pacifica",
+     "yearStart": 2017,
+     "yearEnd": null,
+     "trims": [
+      "Touring",
+      "Touring L",
+      "Limited",
+      "Pinnacle",
+      "Hybrid"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Dodge",
+   "models": [
+    {
+     "name": "Charger",
+     "yearStart": 1966,
+     "yearEnd": null,
+     "trims": [
+      "SXT",
+      "GT",
+      "R/T",
+      "Scat Pack",
+      "Scat Pack Widebody",
+      "Hellcat",
+      "Super Stock"
+     ]
+    },
+    {
+     "name": "Challenger",
+     "yearStart": 1970,
+     "yearEnd": 2023,
+     "trims": [
+      "SXT",
+      "GT",
+      "R/T",
+      "R/T Scat Pack",
+      "Scat Pack Widebody",
+      "Hellcat",
+      "Demon"
+     ]
+    },
+    {
+     "name": "Durango",
+     "yearStart": 1998,
+     "yearEnd": null,
+     "trims": [
+      "SXT",
+      "GT",
+      "GT Plus",
+      "R/T",
+      "Citadel",
+      "SRT 392",
+      "SRT Hellcat"
+     ]
+    },
+    {
+     "name": "Journey",
+     "yearStart": 2009,
+     "yearEnd": 2020,
+     "trims": [
+      "SE",
+      "SXT",
+      "GT",
+      "Crossroad"
+     ]
+    },
+    {
+     "name": "Grand Caravan",
+     "yearStart": 1984,
+     "yearEnd": 2020,
+     "trims": [
+      "SE",
+      "SXT",
+      "GT"
+     ]
+    },
+    {
+     "name": "Dart",
+     "yearStart": 2013,
+     "yearEnd": 2016,
+     "trims": [
+      "SE",
+      "SXT",
+      "Limited",
+      "GT",
+      "Rallye"
+     ]
+    },
+    {
+     "name": "Avenger",
+     "yearStart": 1995,
+     "yearEnd": 2014,
+     "trims": [
+      "SE",
+      "SXT",
+      "R/T"
+     ]
+    },
+    {
+     "name": "Hornet",
+     "yearStart": 2023,
+     "yearEnd": null,
+     "trims": [
+      "GT",
+      "GT Plus",
+      "R/T",
+      "R/T Plus"
+     ]
+    },
+    {
+     "name": "Viper",
+     "yearStart": 1992,
+     "yearEnd": 2017,
+     "trims": [
+      "Base",
+      "GTS",
+      "SRT",
+      "ACR"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Ford",
+   "models": [
+    {
+     "name": "F-150",
+     "yearStart": 1975,
+     "yearEnd": null,
+     "trims": [
+      "XL",
+      "STX",
+      "XLT",
+      "Lariat",
+      "King Ranch",
+      "Platinum",
+      "Limited",
+      "Tremor",
+      "Raptor",
+      "Lightning"
+     ]
+    },
+    {
+     "name": "F-250 Super Duty",
+     "yearStart": 1999,
+     "yearEnd": null,
+     "trims": [
+      "XL",
+      "XLT",
+      "Lariat",
+      "King Ranch",
+      "Platinum",
+      "Limited",
+      "Tremor"
+     ]
+    },
+    {
+     "name": "Ranger",
+     "yearStart": 1983,
+     "yearEnd": null,
+     "trims": [
+      "XL",
+      "XLT",
+      "Lariat",
+      "Tremor",
+      "Raptor"
+     ]
+    },
+    {
+     "name": "Maverick",
+     "yearStart": 2022,
+     "yearEnd": null,
+     "trims": [
+      "XL",
+      "XLT",
+      "Lariat",
+      "Tremor"
+     ]
+    },
+    {
+     "name": "Bronco",
+     "yearStart": 2021,
+     "yearEnd": null,
+     "trims": [
+      "Base",
+      "Big Bend",
+      "Black Diamond",
+      "Outer Banks",
+      "Badlands",
+      "Wildtrak",
+      "Raptor",
+      "Heritage"
+     ]
+    },
+    {
+     "name": "Bronco Sport",
+     "yearStart": 2021,
+     "yearEnd": null,
+     "trims": [
+      "Base",
+      "Big Bend",
+      "Outer Banks",
+      "Badlands",
+      "Heritage"
+     ]
+    },
+    {
+     "name": "Escape",
+     "yearStart": 2001,
+     "yearEnd": 2025,
+     "trims": [
+      "S",
+      "SE",
+      "SEL",
+      "Titanium",
+      "ST-Line",
+      "Plug-In Hybrid"
+     ]
+    },
+    {
+     "name": "Edge",
+     "yearStart": 2007,
+     "yearEnd": 2024,
+     "trims": [
+      "SE",
+      "SEL",
+      "Titanium",
+      "ST-Line",
+      "ST"
+     ]
+    },
+    {
+     "name": "Explorer",
+     "yearStart": 1991,
+     "yearEnd": null,
+     "trims": [
+      "Base",
+      "XLT",
+      "Limited",
+      "ST",
+      "ST-Line",
+      "Platinum",
+      "Timberline",
+      "King Ranch"
+     ]
+    },
+    {
+     "name": "Expedition",
+     "yearStart": 1997,
+     "yearEnd": null,
+     "trims": [
+      "XL",
+      "XLT",
+      "Limited",
+      "King Ranch",
+      "Platinum",
+      "Timberline"
+     ]
+    },
+    {
+     "name": "Mustang",
+     "yearStart": 1965,
+     "yearEnd": null,
+     "trims": [
+      "EcoBoost",
+      "EcoBoost Premium",
+      "GT",
+      "GT Premium",
+      "Dark Horse",
+      "Mach 1",
+      "Shelby GT350",
+      "Shelby GT500"
+     ]
+    },
+    {
+     "name": "Mustang Mach-E",
+     "yearStart": 2021,
+     "yearEnd": null,
+     "trims": [
+      "Select",
+      "Premium",
+      "GT",
+      "California Route 1",
+      "Rally"
+     ]
+    },
+    {
+     "name": "Fusion",
+     "yearStart": 2006,
+     "yearEnd": 2020,
+     "trims": [
+      "S",
+      "SE",
+      "SEL",
+      "Titanium",
+      "Sport",
+      "Hybrid"
+     ]
+    },
+    {
+     "name": "Focus",
+     "yearStart": 2000,
+     "yearEnd": 2018,
+     "trims": [
+      "S",
+      "SE",
+      "SEL",
+      "Titanium",
+      "ST",
+      "RS"
+     ]
+    },
+    {
+     "name": "Fiesta",
+     "yearStart": 2011,
+     "yearEnd": 2019,
+     "trims": [
+      "S",
+      "SE",
+      "Titanium",
+      "ST"
+     ]
+    },
+    {
+     "name": "Transit",
+     "yearStart": 2015,
+     "yearEnd": null,
+     "trims": [
+      "Cargo Van",
+      "Passenger Van",
+      "Cab Chassis"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GMC",
+   "models": [
+    {
+     "name": "Sierra 1500",
+     "yearStart": 1999,
+     "yearEnd": null,
+     "trims": [
+      "Pro",
+      "SLE",
+      "Elevation",
+      "SLT",
+      "AT4",
+      "AT4X",
+      "Denali",
+      "Denali Ultimate"
+     ]
+    },
+    {
+     "name": "Sierra 2500HD",
+     "yearStart": 2001,
+     "yearEnd": null,
+     "trims": [
+      "Pro",
+      "SLE",
+      "SLT",
+      "AT4",
+      "Denali"
+     ]
+    },
+    {
+     "name": "Canyon",
+     "yearStart": 2004,
+     "yearEnd": null,
+     "trims": [
+      "Elevation",
+      "AT4",
+      "AT4X",
+      "Denali"
+     ]
+    },
+    {
+     "name": "Terrain",
+     "yearStart": 2010,
+     "yearEnd": null,
+     "trims": [
+      "SLE",
+      "SLT",
+      "AT4",
+      "Denali"
+     ]
+    },
+    {
+     "name": "Acadia",
+     "yearStart": 2007,
+     "yearEnd": null,
+     "trims": [
+      "Elevation",
+      "AT4",
+      "Denali"
+     ]
+    },
+    {
+     "name": "Yukon",
+     "yearStart": 1992,
+     "yearEnd": null,
+     "trims": [
+      "SLE",
+      "SLT",
+      "AT4",
+      "Denali",
+      "Denali Ultimate"
+     ]
+    },
+    {
+     "name": "Hummer EV",
+     "yearStart": 2022,
+     "yearEnd": null,
+     "trims": [
+      "EV2",
+      "EV2X",
+      "EV3X"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Genesis",
+   "models": [
+    {
+     "name": "G70",
+     "yearStart": 2019,
+     "yearEnd": null,
+     "trims": [
+      "2.0T",
+      "3.3T",
+      "Sport Prestige"
+     ]
+    },
+    {
+     "name": "G80",
+     "yearStart": 2017,
+     "yearEnd": null,
+     "trims": [
+      "2.5T",
+      "3.5T",
+      "Sport"
+     ]
+    },
+    {
+     "name": "GV70",
+     "yearStart": 2022,
+     "yearEnd": null,
+     "trims": [
+      "2.5T",
+      "3.5T",
+      "Sport Prestige"
+     ]
+    },
+    {
+     "name": "GV80",
+     "yearStart": 2021,
+     "yearEnd": null,
+     "trims": [
+      "2.5T",
+      "3.5T",
+      "Prestige"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Honda",
+   "models": [
+    {
+     "name": "Civic",
+     "yearStart": 1973,
+     "yearEnd": null,
+     "trims": [
+      "LX",
+      "Sport",
+      "EX",
+      "EX-L",
+      "Touring",
+      "Sport Touring",
+      "Si",
+      "Type R",
+      "Hybrid"
+     ]
+    },
+    {
+     "name": "Accord",
+     "yearStart": 1976,
+     "yearEnd": null,
+     "trims": [
+      "LX",
+      "Sport",
+      "EX",
+      "EX-L",
+      "Touring",
+      "Hybrid Sport",
+      "Hybrid Sport-L",
+      "Hybrid Touring"
+     ]
+    },
+    {
+     "name": "Insight",
+     "yearStart": 2000,
+     "yearEnd": 2022,
+     "trims": [
+      "LX",
+      "EX",
+      "Touring"
+     ]
+    },
+    {
+     "name": "Fit",
+     "yearStart": 2007,
+     "yearEnd": 2020,
+     "trims": [
+      "LX",
+      "Sport",
+      "EX",
+      "EX-L"
+     ]
+    },
+    {
+     "name": "HR-V",
+     "yearStart": 2016,
+     "yearEnd": null,
+     "trims": [
+      "LX",
+      "Sport",
+      "EX-L",
+      "Sport-L"
+     ]
+    },
+    {
+     "name": "CR-V",
+     "yearStart": 1997,
+     "yearEnd": null,
+     "trims": [
+      "LX",
+      "EX",
+      "EX-L",
+      "Sport",
+      "Sport Touring",
+      "Touring",
+      "Hybrid Sport"
+     ]
+    },
+    {
+     "name": "Passport",
+     "yearStart": 2019,
+     "yearEnd": null,
+     "trims": [
+      "EX-L",
+      "Sport",
+      "TrailSport",
+      "Touring",
+      "Elite",
+      "Black Edition"
+     ]
+    },
+    {
+     "name": "Pilot",
+     "yearStart": 2003,
+     "yearEnd": null,
+     "trims": [
+      "LX",
+      "Sport",
+      "EX-L",
+      "Touring",
+      "TrailSport",
+      "Elite",
+      "Black Edition"
+     ]
+    },
+    {
+     "name": "Odyssey",
+     "yearStart": 1995,
+     "yearEnd": null,
+     "trims": [
+      "LX",
+      "EX",
+      "EX-L",
+      "Touring",
+      "Elite"
+     ]
+    },
+    {
+     "name": "Ridgeline",
+     "yearStart": 2006,
+     "yearEnd": null,
+     "trims": [
+      "Sport",
+      "RTL",
+      "RTL-E",
+      "TrailSport",
+      "Black Edition"
+     ]
+    },
+    {
+     "name": "Prologue",
+     "yearStart": 2024,
+     "yearEnd": null,
+     "trims": [
+      "EX",
+      "Touring",
+      "Elite"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Hyundai",
+   "models": [
+    {
+     "name": "Accent",
+     "yearStart": 1995,
+     "yearEnd": 2022,
+     "trims": [
+      "SE",
+      "SEL",
+      "Limited"
+     ]
+    },
+    {
+     "name": "Elantra",
+     "yearStart": 1991,
+     "yearEnd": null,
+     "trims": [
+      "SE",
+      "SEL",
+      "N Line",
+      "Limited",
+      "Hybrid Blue",
+      "N"
+     ]
+    },
+    {
+     "name": "Sonata",
+     "yearStart": 1989,
+     "yearEnd": null,
+     "trims": [
+      "SE",
+      "SEL",
+      "SEL Plus",
+      "N Line",
+      "Limited",
+      "Hybrid"
+     ]
+    },
+    {
+     "name": "Veloster",
+     "yearStart": 2012,
+     "yearEnd": 2021,
+     "trims": [
+      "Base",
+      "Turbo",
+      "R-Spec",
+      "N"
+     ]
+    },
+    {
+     "name": "Venue",
+     "yearStart": 2020,
+     "yearEnd": null,
+     "trims": [
+      "SE",
+      "SEL",
+      "Limited"
+     ]
+    },
+    {
+     "name": "Kona",
+     "yearStart": 2018,
+     "yearEnd": null,
+     "trims": [
+      "SE",
+      "SEL",
+      "N Line",
+      "Limited",
+      "N",
+      "Electric"
+     ]
+    },
+    {
+     "name": "Tucson",
+     "yearStart": 2005,
+     "yearEnd": null,
+     "trims": [
+      "SE",
+      "SEL",
+      "XRT",
+      "N Line",
+      "Limited",
+      "Hybrid Blue",
+      "Plug-In Hybrid"
+     ]
+    },
+    {
+     "name": "Santa Fe",
+     "yearStart": 2001,
+     "yearEnd": null,
+     "trims": [
+      "SE",
+      "SEL",
+      "XRT",
+      "Calligraphy",
+      "Limited",
+      "Hybrid"
+     ]
+    },
+    {
+     "name": "Santa Cruz",
+     "yearStart": 2022,
+     "yearEnd": null,
+     "trims": [
+      "SE",
+      "SEL",
+      "SEL Premium",
+      "Night",
+      "Limited"
+     ]
+    },
+    {
+     "name": "Palisade",
+     "yearStart": 2020,
+     "yearEnd": null,
+     "trims": [
+      "SE",
+      "SEL",
+      "XRT",
+      "Limited",
+      "Calligraphy"
+     ]
+    },
+    {
+     "name": "Ioniq 5",
+     "yearStart": 2022,
+     "yearEnd": null,
+     "trims": [
+      "SE Standard Range",
+      "SE",
+      "SEL",
+      "Limited",
+      "N"
+     ]
+    },
+    {
+     "name": "Ioniq 6",
+     "yearStart": 2023,
+     "yearEnd": null,
+     "trims": [
+      "SE Standard Range",
+      "SE",
+      "SEL",
+      "Limited"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Infiniti",
+   "models": [
+    {
+     "name": "Q50",
+     "yearStart": 2014,
+     "yearEnd": 2024,
+     "trims": [
+      "Pure",
+      "Luxe",
+      "Sport",
+      "Red Sport 400"
+     ]
+    },
+    {
+     "name": "QX50",
+     "yearStart": 2014,
+     "yearEnd": null,
+     "trims": [
+      "Pure",
+      "Luxe",
+      "Sensory",
+      "Essential"
+     ]
+    },
+    {
+     "name": "QX60",
+     "yearStart": 2013,
+     "yearEnd": null,
+     "trims": [
+      "Pure",
+      "Luxe",
+      "Sensory",
+      "Autograph"
+     ]
+    },
+    {
+     "name": "QX80",
+     "yearStart": 2004,
+     "yearEnd": null,
+     "trims": [
+      "Luxe",
+      "Premium Select",
+      "Sensory"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Jeep",
+   "models": [
+    {
+     "name": "Wrangler",
+     "yearStart": 1987,
+     "yearEnd": null,
+     "trims": [
+      "Sport",
+      "Sport S",
+      "Sahara",
+      "Rubicon",
+      "Willys",
+      "High Altitude",
+      "Rubicon 392",
+      "4xe"
+     ]
+    },
+    {
+     "name": "Gladiator",
+     "yearStart": 2020,
+     "yearEnd": null,
+     "trims": [
+      "Sport",
+      "Willys",
+      "Overland",
+      "Rubicon",
+      "Mojave"
+     ]
+    },
+    {
+     "name": "Grand Cherokee",
+     "yearStart": 1993,
+     "yearEnd": null,
+     "trims": [
+      "Laredo",
+      "Altitude",
+      "Limited",
+      "Overland",
+      "Summit",
+      "Summit Reserve",
+      "Trailhawk",
+      "4xe"
+     ]
+    },
+    {
+     "name": "Cherokee",
+     "yearStart": 1984,
+     "yearEnd": 2023,
+     "trims": [
+      "Latitude",
+      "Latitude Lux",
+      "Limited",
+      "Altitude",
+      "Trailhawk"
+     ]
+    },
+    {
+     "name": "Compass",
+     "yearStart": 2007,
+     "yearEnd": null,
+     "trims": [
+      "Sport",
+      "Latitude",
+      "Altitude",
+      "Limited",
+      "Trailhawk"
+     ]
+    },
+    {
+     "name": "Renegade",
+     "yearStart": 2015,
+     "yearEnd": 2023,
+     "trims": [
+      "Sport",
+      "Latitude",
+      "Limited",
+      "Trailhawk"
+     ]
+    },
+    {
+     "name": "Wagoneer",
+     "yearStart": 2022,
+     "yearEnd": null,
+     "trims": [
+      "Series I",
+      "Series II",
+      "Series III"
+     ]
+    },
+    {
+     "name": "Grand Wagoneer",
+     "yearStart": 2022,
+     "yearEnd": null,
+     "trims": [
+      "Series I",
+      "Series II",
+      "Series III",
+      "Obsidian"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Kia",
+   "models": [
+    {
+     "name": "Rio",
+     "yearStart": 2001,
+     "yearEnd": 2023,
+     "trims": [
+      "LX",
+      "S",
+      "EX"
+     ]
+    },
+    {
+     "name": "Forte",
+     "yearStart": 2010,
+     "yearEnd": null,
+     "trims": [
+      "LX",
+      "LXS",
+      "GT-Line",
+      "EX",
+      "GT",
+      "GT Turbo"
+     ]
+    },
+    {
+     "name": "K5",
+     "yearStart": 2021,
+     "yearEnd": null,
+     "trims": [
+      "LX",
+      "LXS",
+      "GT-Line",
+      "EX",
+      "GT"
+     ]
+    },
+    {
+     "name": "Optima",
+     "yearStart": 2001,
+     "yearEnd": 2020,
+     "trims": [
+      "LX",
+      "S",
+      "EX",
+      "SX",
+      "SX Limited"
+     ]
+    },
+    {
+     "name": "Stinger",
+     "yearStart": 2018,
+     "yearEnd": 2023,
+     "trims": [
+      "GT-Line",
+      "GT1",
+      "GT2",
+      "GT"
+     ]
+    },
+    {
+     "name": "Soul",
+     "yearStart": 2010,
+     "yearEnd": 2024,
+     "trims": [
+      "LX",
+      "S",
+      "GT-Line",
+      "EX"
+     ]
+    },
+    {
+     "name": "Seltos",
+     "yearStart": 2021,
+     "yearEnd": null,
+     "trims": [
+      "LX",
+      "S",
+      "EX",
+      "SX",
+      "SX Turbo",
+      "X-Line"
+     ]
+    },
+    {
+     "name": "Niro",
+     "yearStart": 2017,
+     "yearEnd": null,
+     "trims": [
+      "LX",
+      "LXS",
+      "EX",
+      "Wind",
+      "Wave",
+      "Touring"
+     ]
+    },
+    {
+     "name": "Sportage",
+     "yearStart": 1995,
+     "yearEnd": null,
+     "trims": [
+      "LX",
+      "EX",
+      "X-Line",
+      "SX",
+      "SX Prestige",
+      "X-Pro",
+      "Hybrid",
+      "Plug-In Hybrid"
+     ]
+    },
+    {
+     "name": "Sorento",
+     "yearStart": 2003,
+     "yearEnd": null,
+     "trims": [
+      "LX",
+      "S",
+      "EX",
+      "SX",
+      "SX Prestige",
+      "X-Line",
+      "Hybrid",
+      "Plug-In Hybrid"
+     ]
+    },
+    {
+     "name": "Telluride",
+     "yearStart": 2020,
+     "yearEnd": null,
+     "trims": [
+      "LX",
+      "S",
+      "EX",
+      "SX",
+      "SX Prestige",
+      "X-Line",
+      "X-Pro"
+     ]
+    },
+    {
+     "name": "Carnival",
+     "yearStart": 2022,
+     "yearEnd": null,
+     "trims": [
+      "LX",
+      "LX Seat Package",
+      "EX",
+      "SX",
+      "SX Prestige"
+     ]
+    },
+    {
+     "name": "Sedona",
+     "yearStart": 2002,
+     "yearEnd": 2021,
+     "trims": [
+      "L",
+      "LX",
+      "EX",
+      "SX",
+      "SX Limited"
+     ]
+    },
+    {
+     "name": "EV6",
+     "yearStart": 2022,
+     "yearEnd": null,
+     "trims": [
+      "Light",
+      "Wind",
+      "GT-Line",
+      "GT"
+     ]
+    },
+    {
+     "name": "EV9",
+     "yearStart": 2024,
+     "yearEnd": null,
+     "trims": [
+      "Light",
+      "Wind",
+      "Land",
+      "GT-Line"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Lexus",
+   "models": [
+    {
+     "name": "IS",
+     "yearStart": 1999,
+     "yearEnd": null,
+     "trims": [
+      "IS 300",
+      "IS 350",
+      "IS 350 F Sport",
+      "IS 500 F Sport Performance"
+     ]
+    },
+    {
+     "name": "ES",
+     "yearStart": 1989,
+     "yearEnd": null,
+     "trims": [
+      "ES 250",
+      "ES 300h",
+      "ES 350",
+      "F Sport"
+     ]
+    },
+    {
+     "name": "UX",
+     "yearStart": 2019,
+     "yearEnd": null,
+     "trims": [
+      "UX 200",
+      "UX 250h",
+      "F Sport"
+     ]
+    },
+    {
+     "name": "NX",
+     "yearStart": 2015,
+     "yearEnd": null,
+     "trims": [
+      "NX 250",
+      "NX 350",
+      "NX 350h",
+      "NX 450h+",
+      "F Sport"
+     ]
+    },
+    {
+     "name": "RX",
+     "yearStart": 1998,
+     "yearEnd": null,
+     "trims": [
+      "RX 350",
+      "RX 350h",
+      "RX 450h+",
+      "RX 500h",
+      "F Sport"
+     ]
+    },
+    {
+     "name": "GX",
+     "yearStart": 2003,
+     "yearEnd": null,
+     "trims": [
+      "GX 460",
+      "GX 550",
+      "Overtrail",
+      "Luxury"
+     ]
+    },
+    {
+     "name": "TX",
+     "yearStart": 2024,
+     "yearEnd": null,
+     "trims": [
+      "TX 350",
+      "TX 500h",
+      "TX 550h+"
+     ]
+    },
+    {
+     "name": "LX",
+     "yearStart": 1996,
+     "yearEnd": null,
+     "trims": [
+      "LX 600",
+      "Ultra Luxury",
+      "F Sport"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Mazda",
+   "models": [
+    {
+     "name": "Mazda3",
+     "yearStart": 2004,
+     "yearEnd": null,
+     "trims": [
+      "2.0",
+      "2.5 S",
+      "2.5 S Select",
+      "2.5 S Preferred",
+      "2.5 S Carbon Edition",
+      "2.5 S Premium",
+      "2.5 Turbo",
+      "2.5 Turbo Premium Plus"
+     ]
+    },
+    {
+     "name": "Mazda6",
+     "yearStart": 2003,
+     "yearEnd": 2021,
+     "trims": [
+      "Sport",
+      "Touring",
+      "Grand Touring",
+      "Grand Touring Reserve",
+      "Signature",
+      "Carbon Edition"
+     ]
+    },
+    {
+     "name": "CX-3",
+     "yearStart": 2016,
+     "yearEnd": 2021,
+     "trims": [
+      "Sport",
+      "Touring",
+      "Grand Touring"
+     ]
+    },
+    {
+     "name": "CX-30",
+     "yearStart": 2020,
+     "yearEnd": null,
+     "trims": [
+      "2.5 S",
+      "Select",
+      "Preferred",
+      "Premium",
+      "Turbo"
+     ]
+    },
+    {
+     "name": "CX-5",
+     "yearStart": 2013,
+     "yearEnd": null,
+     "trims": [
+      "2.5 S",
+      "Select",
+      "Preferred",
+      "Carbon Edition",
+      "Premium",
+      "Premium Plus",
+      "Turbo",
+      "Signature"
+     ]
+    },
+    {
+     "name": "CX-50",
+     "yearStart": 2023,
+     "yearEnd": null,
+     "trims": [
+      "2.5 S",
+      "Select",
+      "Preferred",
+      "Premium",
+      "Turbo",
+      "Meridian Edition"
+     ]
+    },
+    {
+     "name": "CX-9",
+     "yearStart": 2007,
+     "yearEnd": 2023,
+     "trims": [
+      "Sport",
+      "Touring",
+      "Carbon Edition",
+      "Grand Touring",
+      "Signature"
+     ]
+    },
+    {
+     "name": "CX-90",
+     "yearStart": 2024,
+     "yearEnd": null,
+     "trims": [
+      "3.3 Turbo",
+      "Preferred",
+      "Premium",
+      "Premium Plus",
+      "PHEV"
+     ]
+    },
+    {
+     "name": "MX-5 Miata",
+     "yearStart": 1990,
+     "yearEnd": null,
+     "trims": [
+      "Sport",
+      "Club",
+      "Grand Touring",
+      "RF"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Mercedes-Benz",
+   "models": [
+    {
+     "name": "A-Class",
+     "yearStart": 2019,
+     "yearEnd": 2022,
+     "trims": [
+      "A 220",
+      "AMG A 35"
+     ]
+    },
+    {
+     "name": "C-Class",
+     "yearStart": 1994,
+     "yearEnd": null,
+     "trims": [
+      "C 300",
+      "C 43 AMG",
+      "C 63 AMG"
+     ]
+    },
+    {
+     "name": "E-Class",
+     "yearStart": 1993,
+     "yearEnd": null,
+     "trims": [
+      "E 350",
+      "E 450",
+      "E 53 AMG",
+      "E 63 AMG"
+     ]
+    },
+    {
+     "name": "S-Class",
+     "yearStart": 1972,
+     "yearEnd": null,
+     "trims": [
+      "S 500",
+      "S 580",
+      "Maybach S 680"
+     ]
+    },
+    {
+     "name": "CLA",
+     "yearStart": 2014,
+     "yearEnd": null,
+     "trims": [
+      "CLA 250",
+      "AMG CLA 35",
+      "AMG CLA 45"
+     ]
+    },
+    {
+     "name": "GLA",
+     "yearStart": 2015,
+     "yearEnd": null,
+     "trims": [
+      "GLA 250",
+      "AMG GLA 35"
+     ]
+    },
+    {
+     "name": "GLC",
+     "yearStart": 2016,
+     "yearEnd": null,
+     "trims": [
+      "GLC 300",
+      "AMG GLC 43",
+      "AMG GLC 63"
+     ]
+    },
+    {
+     "name": "GLE",
+     "yearStart": 2016,
+     "yearEnd": null,
+     "trims": [
+      "GLE 350",
+      "GLE 450",
+      "AMG GLE 53",
+      "AMG GLE 63"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Mitsubishi",
+   "models": [
+    {
+     "name": "Mirage",
+     "yearStart": 2014,
+     "yearEnd": 2024,
+     "trims": [
+      "ES",
+      "LE",
+      "SE"
+     ]
+    },
+    {
+     "name": "Lancer",
+     "yearStart": 2002,
+     "yearEnd": 2017,
+     "trims": [
+      "ES",
+      "SE",
+      "GT",
+      "Ralliart",
+      "Evolution"
+     ]
+    },
+    {
+     "name": "Eclipse Cross",
+     "yearStart": 2018,
+     "yearEnd": 2024,
+     "trims": [
+      "ES",
+      "LE",
+      "SE",
+      "SEL"
+     ]
+    },
+    {
+     "name": "Outlander Sport",
+     "yearStart": 2011,
+     "yearEnd": 2023,
+     "trims": [
+      "ES",
+      "SE",
+      "SEL",
+      "GT"
+     ]
+    },
+    {
+     "name": "Outlander",
+     "yearStart": 2003,
+     "yearEnd": null,
+     "trims": [
+      "ES",
+      "SE",
+      "SEL",
+      "LE",
+      "Black Edition",
+      "PHEV"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Nissan",
+   "models": [
+    {
+     "name": "Altima",
+     "yearStart": 1993,
+     "yearEnd": null,
+     "trims": [
+      "S",
+      "SR",
+      "SV",
+      "SL",
+      "Platinum",
+      "Edition ONE"
+     ]
+    },
+    {
+     "name": "Sentra",
+     "yearStart": 1982,
+     "yearEnd": null,
+     "trims": [
+      "S",
+      "SV",
+      "SR",
+      "Midnight Edition"
+     ]
+    },
+    {
+     "name": "Versa",
+     "yearStart": 2007,
+     "yearEnd": 2025,
+     "trims": [
+      "S",
+      "SV",
+      "SR"
+     ]
+    },
+    {
+     "name": "Maxima",
+     "yearStart": 1981,
+     "yearEnd": 2023,
+     "trims": [
+      "S",
+      "SV",
+      "SL",
+      "SR",
+      "Platinum"
+     ]
+    },
+    {
+     "name": "Rogue",
+     "yearStart": 2008,
+     "yearEnd": null,
+     "trims": [
+      "S",
+      "SV",
+      "SL",
+      "Platinum",
+      "Rock Creek",
+      "Midnight Edition"
+     ]
+    },
+    {
+     "name": "Kicks",
+     "yearStart": 2018,
+     "yearEnd": null,
+     "trims": [
+      "S",
+      "SV",
+      "SR",
+      "Play"
+     ]
+    },
+    {
+     "name": "Murano",
+     "yearStart": 2003,
+     "yearEnd": null,
+     "trims": [
+      "S",
+      "SV",
+      "SL",
+      "Platinum"
+     ]
+    },
+    {
+     "name": "Pathfinder",
+     "yearStart": 1986,
+     "yearEnd": null,
+     "trims": [
+      "S",
+      "SV",
+      "SL",
+      "Platinum",
+      "Rock Creek"
+     ]
+    },
+    {
+     "name": "Armada",
+     "yearStart": 2004,
+     "yearEnd": null,
+     "trims": [
+      "SV",
+      "SL",
+      "Platinum",
+      "Pro-4X"
+     ]
+    },
+    {
+     "name": "Frontier",
+     "yearStart": 1998,
+     "yearEnd": null,
+     "trims": [
+      "S",
+      "SV",
+      "PRO-X",
+      "PRO-4X",
+      "Desert Runner"
+     ]
+    },
+    {
+     "name": "Titan",
+     "yearStart": 2004,
+     "yearEnd": 2024,
+     "trims": [
+      "S",
+      "SV",
+      "PRO-4X",
+      "SL",
+      "Platinum Reserve"
+     ]
+    },
+    {
+     "name": "Leaf",
+     "yearStart": 2011,
+     "yearEnd": null,
+     "trims": [
+      "S",
+      "SV",
+      "SV Plus",
+      "SL Plus"
+     ]
+    },
+    {
+     "name": "Z",
+     "yearStart": 2003,
+     "yearEnd": null,
+     "trims": [
+      "Sport",
+      "Performance",
+      "NISMO"
+     ]
+    },
+    {
+     "name": "GT-R",
+     "yearStart": 2009,
+     "yearEnd": 2024,
+     "trims": [
+      "Premium",
+      "Track Edition",
+      "NISMO",
+      "T-spec"
+     ]
+    },
+    {
+     "name": "Ariya",
+     "yearStart": 2023,
+     "yearEnd": null,
+     "trims": [
+      "Engage",
+      "Evolve+",
+      "Platinum+"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Ram",
+   "models": [
+    {
+     "name": "1500",
+     "yearStart": 2011,
+     "yearEnd": null,
+     "trims": [
+      "Tradesman",
+      "Big Horn",
+      "Lone Star",
+      "Laramie",
+      "Rebel",
+      "Limited",
+      "TRX",
+      "Tungsten"
+     ]
+    },
+    {
+     "name": "2500",
+     "yearStart": 2011,
+     "yearEnd": null,
+     "trims": [
+      "Tradesman",
+      "Big Horn",
+      "Laramie",
+      "Power Wagon",
+      "Limited"
+     ]
+    },
+    {
+     "name": "3500",
+     "yearStart": 2011,
+     "yearEnd": null,
+     "trims": [
+      "Tradesman",
+      "Big Horn",
+      "Laramie",
+      "Limited"
+     ]
+    },
+    {
+     "name": "ProMaster",
+     "yearStart": 2014,
+     "yearEnd": null,
+     "trims": [
+      "Cargo Van",
+      "Window Van"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Subaru",
+   "models": [
+    {
+     "name": "Impreza",
+     "yearStart": 1993,
+     "yearEnd": null,
+     "trims": [
+      "Base",
+      "Premium",
+      "Sport",
+      "RS"
+     ]
+    },
+    {
+     "name": "Legacy",
+     "yearStart": 1990,
+     "yearEnd": 2025,
+     "trims": [
+      "Base",
+      "Premium",
+      "Sport",
+      "Limited",
+      "Touring XT"
+     ]
+    },
+    {
+     "name": "WRX",
+     "yearStart": 2002,
+     "yearEnd": null,
+     "trims": [
+      "Base",
+      "Premium",
+      "Limited",
+      "GT",
+      "TR"
+     ]
+    },
+    {
+     "name": "BRZ",
+     "yearStart": 2013,
+     "yearEnd": null,
+     "trims": [
+      "Premium",
+      "Limited",
+      "tS"
+     ]
+    },
+    {
+     "name": "Crosstrek",
+     "yearStart": 2013,
+     "yearEnd": null,
+     "trims": [
+      "Base",
+      "Premium",
+      "Sport",
+      "Limited",
+      "Wilderness"
+     ]
+    },
+    {
+     "name": "Forester",
+     "yearStart": 1998,
+     "yearEnd": null,
+     "trims": [
+      "Base",
+      "Premium",
+      "Sport",
+      "Limited",
+      "Touring",
+      "Wilderness"
+     ]
+    },
+    {
+     "name": "Outback",
+     "yearStart": 1995,
+     "yearEnd": null,
+     "trims": [
+      "Base",
+      "Premium",
+      "Limited",
+      "Touring",
+      "Onyx Edition XT",
+      "Wilderness"
+     ]
+    },
+    {
+     "name": "Ascent",
+     "yearStart": 2019,
+     "yearEnd": null,
+     "trims": [
+      "Base",
+      "Premium",
+      "Limited",
+      "Touring",
+      "Onyx Edition"
+     ]
+    },
+    {
+     "name": "Solterra",
+     "yearStart": 2023,
+     "yearEnd": null,
+     "trims": [
+      "Premium",
+      "Limited",
+      "Touring"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Tesla",
+   "models": [
+    {
+     "name": "Model 3",
+     "yearStart": 2017,
+     "yearEnd": null,
+     "trims": [
+      "Standard Range",
+      "Long Range",
+      "Performance"
+     ]
+    },
+    {
+     "name": "Model Y",
+     "yearStart": 2020,
+     "yearEnd": null,
+     "trims": [
+      "Standard Range",
+      "Long Range",
+      "Performance"
+     ]
+    },
+    {
+     "name": "Model S",
+     "yearStart": 2012,
+     "yearEnd": null,
+     "trims": [
+      "Long Range",
+      "Plaid"
+     ]
+    },
+    {
+     "name": "Model X",
+     "yearStart": 2016,
+     "yearEnd": null,
+     "trims": [
+      "Long Range",
+      "Plaid"
+     ]
+    },
+    {
+     "name": "Cybertruck",
+     "yearStart": 2023,
+     "yearEnd": null,
+     "trims": [
+      "All Wheel Drive",
+      "Cyberbeast"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Toyota",
+   "models": [
+    {
+     "name": "Camry",
+     "yearStart": 1983,
+     "yearEnd": null,
+     "trims": [
+      "LE",
+      "SE",
+      "XLE",
+      "XSE",
+      "TRD",
+      "Nightshade"
+     ]
+    },
+    {
+     "name": "Corolla",
+     "yearStart": 1968,
+     "yearEnd": null,
+     "trims": [
+      "L",
+      "LE",
+      "SE",
+      "XLE",
+      "XSE",
+      "Nightshade",
+      "Hybrid LE",
+      "GR Corolla Core",
+      "GR Corolla Premium"
+     ]
+    },
+    {
+     "name": "Corolla Cross",
+     "yearStart": 2022,
+     "yearEnd": null,
+     "trims": [
+      "L",
+      "LE",
+      "XLE",
+      "Hybrid S",
+      "Hybrid SE",
+      "Hybrid XSE"
+     ]
+    },
+    {
+     "name": "RAV4",
+     "yearStart": 1996,
+     "yearEnd": null,
+     "trims": [
+      "LE",
+      "XLE",
+      "XLE Premium",
+      "Adventure",
+      "Limited",
+      "TRD Off-Road",
+      "Hybrid LE",
+      "Hybrid XLE",
+      "Prime SE",
+      "Prime XSE"
+     ]
+    },
+    {
+     "name": "Highlander",
+     "yearStart": 2001,
+     "yearEnd": null,
+     "trims": [
+      "L",
+      "LE",
+      "XLE",
+      "Limited",
+      "Platinum",
+      "Bronze Edition",
+      "Hybrid XLE"
+     ]
+    },
+    {
+     "name": "Grand Highlander",
+     "yearStart": 2024,
+     "yearEnd": null,
+     "trims": [
+      "XLE",
+      "Limited",
+      "Platinum",
+      "Hybrid Max"
+     ]
+    },
+    {
+     "name": "Tacoma",
+     "yearStart": 1995,
+     "yearEnd": null,
+     "trims": [
+      "SR",
+      "SR5",
+      "TRD Sport",
+      "TRD Off-Road",
+      "Limited",
+      "TRD Pro",
+      "Trailhunter"
+     ]
+    },
+    {
+     "name": "Tundra",
+     "yearStart": 2000,
+     "yearEnd": null,
+     "trims": [
+      "SR",
+      "SR5",
+      "Limited",
+      "Platinum",
+      "1794 Edition",
+      "TRD Pro",
+      "Capstone"
+     ]
+    },
+    {
+     "name": "4Runner",
+     "yearStart": 1984,
+     "yearEnd": null,
+     "trims": [
+      "SR5",
+      "TRD Off-Road",
+      "TRD Sport",
+      "Limited",
+      "TRD Pro",
+      "Venture"
+     ]
+    },
+    {
+     "name": "Sequoia",
+     "yearStart": 2001,
+     "yearEnd": null,
+     "trims": [
+      "SR5",
+      "Limited",
+      "Platinum",
+      "TRD Pro",
+      "Capstone"
+     ]
+    },
+    {
+     "name": "Land Cruiser",
+     "yearStart": 1958,
+     "yearEnd": null,
+     "trims": [
+      "1958",
+      "Land Cruiser",
+      "First Edition"
+     ]
+    },
+    {
+     "name": "Prius",
+     "yearStart": 2001,
+     "yearEnd": null,
+     "trims": [
+      "L Eco",
+      "LE",
+      "XLE",
+      "Limited",
+      "Prime SE",
+      "Prime XSE"
+     ]
+    },
+    {
+     "name": "Sienna",
+     "yearStart": 1998,
+     "yearEnd": null,
+     "trims": [
+      "LE",
+      "XLE",
+      "XSE",
+      "Limited",
+      "Platinum",
+      "Woodland Edition"
+     ]
+    },
+    {
+     "name": "Avalon",
+     "yearStart": 1995,
+     "yearEnd": 2022,
+     "trims": [
+      "XLE",
+      "XSE",
+      "Limited",
+      "Touring",
+      "Hybrid XLE"
+     ]
+    },
+    {
+     "name": "C-HR",
+     "yearStart": 2018,
+     "yearEnd": 2022,
+     "trims": [
+      "LE",
+      "XLE",
+      "Limited"
+     ]
+    },
+    {
+     "name": "Supra",
+     "yearStart": 2020,
+     "yearEnd": null,
+     "trims": [
+      "2.0",
+      "3.0",
+      "3.0 Premium",
+      "A91 Edition"
+     ]
+    },
+    {
+     "name": "GR86",
+     "yearStart": 2022,
+     "yearEnd": null,
+     "trims": [
+      "Base",
+      "Premium"
+     ]
+    },
+    {
+     "name": "Venza",
+     "yearStart": 2021,
+     "yearEnd": 2024,
+     "trims": [
+      "LE",
+      "XLE",
+      "Limited"
+     ]
+    },
+    {
+     "name": "bZ4X",
+     "yearStart": 2023,
+     "yearEnd": null,
+     "trims": [
+      "XLE",
+      "Limited"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Volkswagen",
+   "models": [
+    {
+     "name": "Jetta",
+     "yearStart": 1980,
+     "yearEnd": null,
+     "trims": [
+      "S",
+      "Sport",
+      "SE",
+      "SEL",
+      "GLI"
+     ]
+    },
+    {
+     "name": "Golf",
+     "yearStart": 1974,
+     "yearEnd": null,
+     "trims": [
+      "S",
+      "SE",
+      "GTI",
+      "Golf R"
+     ]
+    },
+    {
+     "name": "Passat",
+     "yearStart": 1990,
+     "yearEnd": 2022,
+     "trims": [
+      "S",
+      "R-Line",
+      "SE",
+      "SEL",
+      "Limited Edition"
+     ]
+    },
+    {
+     "name": "Arteon",
+     "yearStart": 2019,
+     "yearEnd": 2024,
+     "trims": [
+      "SE",
+      "SEL",
+      "SEL R-Line",
+      "SEL Premium R-Line"
+     ]
+    },
+    {
+     "name": "Taos",
+     "yearStart": 2022,
+     "yearEnd": null,
+     "trims": [
+      "S",
+      "SE",
+      "SEL"
+     ]
+    },
+    {
+     "name": "Tiguan",
+     "yearStart": 2009,
+     "yearEnd": null,
+     "trims": [
+      "S",
+      "SE",
+      "SE R-Line Black",
+      "SEL R-Line"
+     ]
+    },
+    {
+     "name": "Atlas",
+     "yearStart": 2018,
+     "yearEnd": null,
+     "trims": [
+      "S",
+      "SE",
+      "SE with Technology",
+      "SEL",
+      "SEL Premium R-Line",
+      "Peak Edition"
+     ]
+    },
+    {
+     "name": "ID.4",
+     "yearStart": 2021,
+     "yearEnd": null,
+     "trims": [
+      "Standard",
+      "Pro",
+      "Pro S",
+      "Pro S Plus"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Volvo",
+   "models": [
+    {
+     "name": "S60",
+     "yearStart": 2001,
+     "yearEnd": null,
+     "trims": [
+      "Core",
+      "Plus",
+      "Ultimate",
+      "Recharge"
+     ]
+    },
+    {
+     "name": "S90",
+     "yearStart": 2017,
+     "yearEnd": null,
+     "trims": [
+      "Core",
+      "Plus",
+      "Ultimate",
+      "Recharge"
+     ]
+    },
+    {
+     "name": "V60",
+     "yearStart": 2015,
+     "yearEnd": null,
+     "trims": [
+      "Core",
+      "Plus",
+      "Ultimate",
+      "Cross Country"
+     ]
+    },
+    {
+     "name": "XC40",
+     "yearStart": 2019,
+     "yearEnd": null,
+     "trims": [
+      "Core",
+      "Plus",
+      "Ultimate",
+      "Recharge"
+     ]
+    },
+    {
+     "name": "XC60",
+     "yearStart": 2010,
+     "yearEnd": null,
+     "trims": [
+      "Core",
+      "Plus",
+      "Ultimate",
+      "Recharge"
+     ]
+    },
+    {
+     "name": "XC90",
+     "yearStart": 2003,
+     "yearEnd": null,
+     "trims": [
+      "Core",
+      "Plus",
+      "Ultimate",
+      "Recharge"
+     ]
+    }
+   ]
+  }
+ ]
+}
