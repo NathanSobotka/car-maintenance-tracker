@@ -1193,14 +1193,16 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Home screen widgets'), findsOneWidget);
-      // The Hero widget draws the car's name and its closest reminder.
+      // The first widget draws the car's name.
       expect(find.text('Civic'), findsWidgets);
       for (final style in ['Opaque', 'Translucent', 'Frosted', 'Liquid glass', 'Clear']) {
+        await tester.scrollUntilVisible(find.text(style), 150, scrollable: find.byType(Scrollable).first);
         await tester.tap(find.text(style));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull, reason: style);
       }
       // Opacity only shows for the see through styles.
+      await tester.scrollUntilVisible(find.text('Opaque'), -150, scrollable: find.byType(Scrollable).first);
       await tester.tap(find.text('Opaque'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Opacity'), findsNothing);

@@ -87,7 +87,11 @@ class CarArt extends StatelessWidget {
     required this.height,
     this.photoPath,
     this.photoIsCutout = true,
+    this.turned = true,
   });
+
+  /// False for the portrait widget: the drawn car stays nose up.
+  final bool turned;
 
   final double width;
   final double height;
@@ -112,6 +116,13 @@ class CarArt extends StatelessWidget {
         child: photoIsCutout
             ? image
             : ClipRRect(borderRadius: BorderRadius.circular(14), child: image),
+      );
+    }
+    if (!turned) {
+      return SizedBox(
+        width: width,
+        height: height,
+        child: const CustomPaint(painter: DrawnCarPainter()),
       );
     }
     return SizedBox(

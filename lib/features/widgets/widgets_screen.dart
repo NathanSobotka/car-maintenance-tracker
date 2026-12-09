@@ -3,7 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../app_scope.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/press_feedback.dart';
-import '../../widgets_home/hero_widget.dart';
+import '../../widgets_home/widget_catalog.dart';
+import '../../widgets_home/widget_data.dart';
 import '../../widgets_home/widget_look.dart';
 
 /// Home screen widgets: pick a car and a look, and see the widget over a
@@ -21,6 +22,7 @@ class WidgetsScreen extends StatefulWidget {
 
 class _WidgetsScreenState extends State<WidgetsScreen> {
   int _car = 0;
+  WidgetKind _kind = widgetKinds.first;
   WidgetLook _look = const WidgetLook(style: WidgetCardStyle.translucent);
 
   // A busy backdrop on purpose, so the see through styles can be judged.
@@ -73,7 +75,7 @@ class _WidgetsScreenState extends State<WidgetsScreen> {
                 else ...[
                   RepaintBoundary(
                     child: Container(
-                      height: 210,
+                      height: 300,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(AppSpace.listCardRadius),
                         gradient: LinearGradient(
@@ -84,7 +86,7 @@ class _WidgetsScreenState extends State<WidgetsScreen> {
                       ),
                       alignment: Alignment.center,
                       child: FittedBox(
-                        child: HeroWidget(data: HeroData.from(v), look: _look),
+                        child: _kind.build(WidgetData.from(v), _look),
                       ),
                     ),
                   ),
@@ -98,6 +100,13 @@ class _WidgetsScreenState extends State<WidgetsScreen> {
                       onPick: (i) => setState(() => _car = i),
                     ),
                   ],
+                  const _Label('Widget'),
+                  _Chips<WidgetKind>(
+                    values: widgetKinds,
+                    label: (k) => '${k.name} ${k.size}',
+                    selected: _kind,
+                    onPick: (k) => setState(() => _kind = k),
+                  ),
                   const _Label('Style'),
                   _Chips<WidgetCardStyle>(
                     values: WidgetCardStyle.values,
