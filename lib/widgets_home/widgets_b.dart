@@ -165,7 +165,7 @@ class GaugeWidget extends StatelessWidget {
           t: 104,
           child: Center(
             child: Text(
-              r == null ? 'No reminders yet' : miles ? 'miles of ${r.service.toLowerCase()} left' : '${r.service} due',
+              r == null ? 'No reminders yet' : miles ? 'Miles until next ${r.service.toLowerCase()}' : '${r.service} due',
               style: k.muted(12),
             ),
           ),

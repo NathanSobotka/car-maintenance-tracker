@@ -183,7 +183,7 @@ Data: the car's closest reminder, as in the Oil ring widget.
 | --- | --- |
 | Gauge | 130 by 80 at left 20, top 20. A half circle, radius 55, centered at 65, 70 inside the gauge box, stroke 10, rounded ends. The track runs the whole half circle from the left end (10, 70) to the right end (120, 70) in the empty track color. Progress runs clockwise from the left end to the point (65 plus 55 cos t, 70 minus 55 sin t) where t is pi times (1 minus the share used). In the accent. Use the status colors for good and overdue |
 | Number | Centered, top 62, font 34, W800, LS minus 1 |
-| Caption | Centered, top 104, font 12, muted. "miles of oil left" (the service name of the closest reminder) |
+| Caption | Centered, top 104, font 12, muted. "Miles until next oil change" (the service name of the closest reminder) |
 | Name | Centered, bottom 14, font 13, W600 |
 
 Sample: 85 percent used puts the progress end at (114, 45).
