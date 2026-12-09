@@ -6,7 +6,7 @@ Read these first: README.md (setup), DESIGN.md (how it looks and what it does), 
 
 ## Status
 
-Nothing past the database layer has been built, and none of the Dart code has been compiled yet. Phase 0 is the real first test.
+Phase 0 is mostly done. The project is scaffolded, the Drift code generates, `flutter analyze` is clean, the catalog test passes (27 makes) and a debug APK builds. Still open: installing it on the phone and seeing the 27 makes there, which is waiting on the app icon. Nothing past the database layer and the plain makes list has been built.
 
 ## Which model for which job
 
