@@ -659,6 +659,67 @@ Notes:
 - Should backups stay manual for the first version?
 - Which cutout method is acceptable if the on phone one is not good enough: a manual brush, or sending the photo to an outside service?
 
+## Animation and performance
+
+Status: planned. The reference video the user liked could not be opened in the session that wrote this, so these are sensible defaults, not a copy of that video. When the user describes or shares frames of the animations they liked, update the timings and effects here first, then build them.
+
+### Goals
+
+- Every screen opens in under 300 ms and scrolls at the phone's full refresh rate (60 or 120 fps on a Samsung with a high refresh screen).
+- Motion explains things (what changed, where something went). It never makes the user wait.
+- Animation is off or reduced when the phone's "Remove animations" setting is on.
+
+### Motion tokens
+
+Use one shared file (`lib/ui/motion.dart`) so every animation feels the same. Do not write durations or curves inline in widgets.
+
+| Token | Value | Use |
+|---|---|---|
+| fast | 150 ms | Button press, chip select, toggle |
+| medium | 300 ms | Card enter, sheet open, tab change |
+| slow | 600 ms | Gauge and progress fill, number count up |
+| stagger step | 40 ms | Delay between list items on enter, capped at 8 items |
+| standard curve | `Curves.easeOutCubic` | Most things entering or changing |
+| emphasized curve | `Curves.easeInOutCubicEmphasized` | Screen and hero transitions |
+| spring | stiffness 300, damping 25 | Slide to confirm snap back, pull to refresh |
+
+### Planned animations
+
+| Animation | Where | How |
+|---|---|---|
+| Ring and bar fill | Home hero card, Oil life, reminder progress | Animate from 0 to the value once when the screen first appears (slow, standard curve). Later data changes animate from the old value, not from 0. |
+| Number count up | Miles left, health score, totals | `TweenAnimationBuilder<double>`, slow, rounded to whole numbers while it runs |
+| Staggered card enter | Home and Vehicle detail lists | Fade plus 12 px upward slide, medium, 40 ms stagger, first screen load only, not on every rebuild |
+| Car card to detail | Home car card to Vehicle detail | `Hero` on the car drawing or photo, emphasized curve, medium |
+| Press feedback | All buttons and tappable cards | Scale to 0.97 on press down, back on release, fast |
+| Status chip change | Due soon, Overdue, All caught up | `AnimatedSwitcher` cross fade, fast |
+| Mark done | Reminder rows | Check draws in, row fades and collapses (medium), "Undo" snackbar for 5 seconds |
+| Slide to confirm | Log service, mark done, delete | Drag the thumb past 85 percent to confirm, spring back if released early, light haptic on confirm |
+| Bottom sheet | Update mileage, add service | Standard sheet slide, medium |
+| Map pin drop | Where did I park | Pin drops and settles on open, medium |
+| Skeleton shimmer | Anything that waits on the database or network | Grey blocks with a slow shimmer, only if loading takes more than 150 ms |
+
+### Performance rules
+
+1. **Build small.** Split screens into small widgets with `const` constructors. Rebuild only what changed (Riverpod `select`).
+2. **Lists are lazy.** Use `ListView.builder` or slivers. Never build all rows up front.
+3. **Animate cheap properties.** Prefer opacity, transform and size. Avoid animating things that force a re layout of the whole screen.
+4. **Isolate heavy paint.** Wrap rings, charts and the car drawing in `RepaintBoundary`.
+5. **No blur or big shadows on scrolling content.** The mockups use no shadows (see "Match the mockups exactly"), which also keeps scrolling smooth.
+6. **Database off the screen thread.** Drift runs queries on a background isolate. Screens watch streams and never block on a query.
+7. **Catalog loads one level at a time.** Make, then models for that make, then trims for that model. Never read all 1,086 trims at once. Seeding runs once, inside one transaction.
+8. **Shrink images.** Receipt photos are resized (long edge 1600 px) and compressed before saving. The car cutout is resized to about 600 px wide. Show thumbnails in lists, with `cacheWidth` set, and the full image only on tap.
+9. **Heavy work in the background.** Trip tracking, the photo cutout, CSV and PDF export and the Drive backup all run off the main isolate (or in native code) and show progress.
+10. **Cold start.** Show the first frame right away and load data after it. Do not wait for the notification, Bluetooth or backup setup before the home screen appears.
+11. **Release builds only for judging speed.** Debug mode is slow on purpose.
+
+### Testing performance
+
+- Run on the real phone in profile mode: `flutter run --profile`.
+- Open DevTools, Performance tab. Scroll the home screen and open the detail screen. Look for red frames (slower than the frame budget: about 16 ms at 60 fps, about 8 ms at 120 fps).
+- Targets: no red frames on Home, Vehicle detail or the history list with 500 service records. Cold start to home screen under 1.5 seconds on the user's phone. These are targets to measure, not results.
+- Reduced motion: respect `MediaQuery.disableAnimations`. Show final states immediately and skip staggers and count ups.
+
 ## Mockup reference
 
 The exact files are in `docs/mockups/` (see "Match the mockups exactly" at the top). The same designs are also on the shared mockup canvas as the boards "A Home" and "A Vehicle detail". The widget boards are named "Widgets on the home screen", "All widgets, dark and light" and "Photo widgets". The Photo widgets board uses the drawn car where the real photo cutout will go. The other options on that canvas (A2, A3, A4, B to I) are alternatives and are not part of this guide. A2 is the dark version of this design and A4 shows a tile grid layout, so they are good sources if you want a dark theme or a more compact home screen later.

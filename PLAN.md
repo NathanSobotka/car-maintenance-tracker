@@ -1,0 +1,136 @@
+# Build plan
+
+This plan builds the app in phases. Each phase ends with something you can install on your phone and try. Do the phases in order. Later phases depend on earlier ones.
+
+Read these first: README.md (setup), DESIGN.md (how it looks and what it does), CLAUDE.md (rules for working in this repo).
+
+## Status
+
+Nothing past the database layer has been built, and none of the Dart code has been compiled yet. Phase 0 is the real first test.
+
+## Which model for which job
+
+These are suggestions based on how hard each job is, not benchmarks. Switch up if a model keeps getting something wrong, and switch down for repetitive work to save time and cost.
+
+| Model | Good for | Examples in this app |
+|---|---|---|
+| Opus 5.5 | Hard, risky or hard to test work where a subtle bug is costly | Bluetooth trip tracking (Kotlin foreground service and GPS), the mileage calibration math, database migrations, the Android widget bridge, backup and restore |
+| Sonnet 5.5 | The default for most building | Screens that match the mockups, forms, Drift queries, reminders and notifications, animations, receipt photos, recalls and specs lookups, fixing compile errors |
+| Haiku 5.5 | Small, repetitive, low risk jobs | Adding catalog rows, copy and label text, README edits, renaming, boilerplate tests, formatting |
+| Fable 5.2 | Optional second opinion on big decisions | Reviewing the Bluetooth design before building it, reviewing the final release checklist |
+
+Rules of thumb:
+- If a bug would silently corrupt data or drain the battery, use Opus.
+- If it is mostly layout and wiring, use Sonnet.
+- If you could do it with find and replace, use Haiku.
+- Ask for a review of any Opus phase by a second model before you rely on it.
+
+## Phases
+
+### Phase 0: Make it compile and run (small)
+
+Goal: the project builds and shows something on your phone.
+
+- Run `flutter create .` and add packages (README Step 3), register the catalog asset, run `dart run build_runner build`.
+- Fix any compile errors in the Drift code.
+- A `main.dart` that opens the database, seeds the catalog and shows a plain list of makes.
+- Done when: the app installs on your phone and the makes list shows 27 brands.
+- Model: Sonnet. Needs your computer, since cloud sessions here cannot run Flutter.
+
+### Phase 1: Theme, navigation and the two mockup screens
+
+Goal: the app looks like the mockups, using sample data.
+
+- AppTheme with the color, text and spacing tokens from DESIGN.md. Bundle the Inter font.
+- Bottom navigation, Home screen and Vehicle detail screen, built to the exact numbers in DESIGN.md.
+- Add `lib/ui/motion.dart` with the motion tokens, and the basic press feedback.
+- Done when: a screenshot of the phone matches the mockup PNGs in docs/mockups/ when laid over each other at 50 percent opacity.
+- Model: Sonnet.
+
+### Phase 2: Vehicles for real
+
+Goal: add, edit and delete your own cars.
+
+- Add vehicle form with make, model and trim dropdowns from the catalog, with typed entry as a fallback.
+- Drivetrain, paint color and VIN fields. Add the Drift migration for any new columns.
+- Home and detail screens read from the database instead of sample data.
+- Done when: you add your real car and it shows on Home after restarting the app.
+- Model: Sonnet. Haiku for catalog additions (for example, adding drivetrain choices to data/catalog.txt).
+
+### Phase 3: Service records, mileage and receipts
+
+Goal: log what you did to the car.
+
+- Add service record form and the one tap quick log buttons.
+- MileageReadings table. Every typed mileage becomes a reading.
+- Receipt photos: camera or gallery, resize, save in the app folder, thumbnails, full screen view.
+- Done when: you log an oil change with a receipt photo and see it in the history.
+- Model: Sonnet.
+
+### Phase 4: Reminders and the fail safe mileage estimate
+
+Goal: dependable reminders that work with no Bluetooth tracking at all.
+
+- Editable maintenance intervals per vehicle (miles, months, or both, whichever comes first).
+- Daily average miles and the estimated due date.
+- Local notifications scheduled and rescheduled on every update. The monthly "update your mileage" nudge.
+- Samsung battery setup instructions inside the app.
+- Done when: a test reminder set for one day ahead fires on your phone with the screen off.
+- Model: Sonnet for the screens and notifications. Opus for the estimate and rescheduling logic, with unit tests.
+
+### Phase 5: Animation and performance pass
+
+Goal: smooth and fast, as in the Animation and performance section of DESIGN.md.
+
+- Ring and number animations, staggered card enter, hero transition, slide to confirm, skeletons.
+- Profile mode run on your phone. Fix every red frame on Home, Vehicle detail and a 500 record history list.
+- Reduced motion support.
+- Done when: DevTools shows no red frames on those screens on your phone.
+- Model: Sonnet. Opus only if a stubborn frame drop remains.
+
+### Phase 6: Specs and recalls
+
+Goal: pull up details when you add a car, and warn about recalls.
+
+- VIN decode (NHTSA vPIC) and fuel economy (EPA fueleconomy.gov) filling the car specs card. Fields that cannot be looked up stay typed by hand and are marked as such.
+- Recall check by VIN, with a notification and a badge.
+- Done when: your real VIN fills in engine, transmission and drive, and the recall check runs.
+- Model: Sonnet. Needs internet. Check each service's current terms and rate limits before relying on it.
+
+### Phase 7: Bluetooth trip tracking, parking and calibration (hardest)
+
+Goal: the main mileage method from DESIGN.md.
+
+- Kotlin broadcast receiver for the car's Bluetooth connect and disconnect, and a foreground service that measures distance with GPS during the drive.
+- Settings screen to choose the car's Bluetooth device and link it to a vehicle.
+- Trips table, adding trip miles to the estimated mileage, and the calibration factor against typed odometer readings.
+- Where did I park: save the position on disconnect, and show it on a map.
+- Done when: a real drive of a few miles is recorded, and the estimate lands close to your odometer.
+- Model: Opus. Get a second model's review of the design before building. Expect several test and fix rounds on a real phone, because this is where Android background limits and Samsung battery settings bite.
+
+### Phase 8: Widgets and car photo cutout
+
+Goal: the eight home screen widgets from DESIGN.md.
+
+- Native Android widgets fed by the app (for example, with the home_widget package; check that it is still maintained).
+- Car photo import from camera, gallery or a shared screenshot, on device cutout, crop and preview.
+- Widgets shrink images to about 600 px wide so Android does not crash them.
+- Done when: all eight widgets can be added to your home screen and update when data changes.
+- Model: Opus for the native bridge. Sonnet for the Flutter side and the photo flow.
+
+### Phase 9: Backup, export and release
+
+Goal: your data is safe and the app is easy to update.
+
+- Backup file export and restore, saved to Google Drive.
+- CSV export and a service history PDF.
+- Your own signing key (kept outside the repo), version bump process, release build tested with `adb install -r`.
+- Done when: you back up, uninstall, reinstall and restore with everything intact.
+- Model: Opus for backup and restore. Sonnet for the exports. Haiku for the release notes.
+
+## Every phase
+
+- Run the app on your phone before calling a phase done.
+- If tables change, bump the Drift schemaVersion and write a migration. Make a backup first once Phase 9 exists.
+- Update README.md and DESIGN.md if something changed. Do not change INSTALL.md unless you ask.
+- Commit and push at the end of each phase.

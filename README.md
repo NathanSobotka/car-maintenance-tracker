@@ -54,16 +54,27 @@ For an official list of makes and models by year, the free NHTSA vPIC API (https
 
 Everything in this section runs on your own computer, not in a cloud session. The same steps are also in INSTALL.md.
 
+**The short version**
+
+1. Clone the repo (Step 1).
+2. Install VS Code, Flutter and Android Studio, then run `flutter doctor` until it is clean (Step 2).
+3. In the repo folder run the setup commands (Step 3).
+4. On the phone turn on Developer options, turn off Auto Blocker, turn on USB debugging (Step 4).
+5. Plug in the phone, tap Allow, run `flutter run` (Step 5).
+6. Run `flutter build apk --release` and `adb install` to keep the app without the cable (Step 6).
+
+**What you will see:** until the screens in PLAN.md are built, the app only shows what the current phase added. Phase 0 is the first one that gives you something to install.
+
 ### Step 1: Get the code onto your computer
 
 Pick one.
 
 **Option A: GitHub**
 
-After the repo is pushed:
+The repo is private, so git will ask you to sign in to GitHub the first time (a browser window or a personal access token). Install Git first if you do not have it (https://git-scm.com/downloads).
 
 ```
-git clone https://github.com/YOUR_USERNAME/car-maintenance-tracker.git
+git clone https://github.com/NathanSobotka/car-maintenance-tracker.git
 cd car-maintenance-tracker
 ```
 
@@ -207,6 +218,24 @@ If the adb command is not found, it lives in the Android SDK folder under platfo
 flutter install
 ```
 
+### Step 7: Update the app on your phone later
+
+When the code changes (you pull new commits, or something was fixed):
+
+1. Get the latest code: `git pull`
+2. If pubspec.yaml changed: `flutter pub get`. If tables changed: `dart run build_runner build --delete-conflicting-outputs`.
+3. Turn Auto Blocker off again, plug in the phone, tap Allow.
+4. Raise the version in pubspec.yaml, for example from `1.0.0+1` to `1.0.1+2`. The number after the plus must always go up.
+5. Install over the old copy, which keeps your data:
+   ```
+   flutter build apk --release
+   adb install -r build/app/outputs/flutter-apk/app-release.apk
+   ```
+
+Keep using the same signing key. Android refuses an update signed with a different key, and the only fix is uninstalling, which deletes your data. Make your own key once (search Flutter's "Build and release an Android app" page), keep a copy somewhere safe, and never commit it.
+
+To check speed, run `flutter run --profile` on the phone. Debug mode is slow on purpose.
+
 ## Set up reminders
 
 Reminders come in two flavors, and they work differently.
@@ -256,6 +285,11 @@ It is worth adding a small in app tip that tells users to do this.
 ## Folder layout idea
 
 ```
+README.md      setup and install
+DESIGN.md      look, widgets, mileage plan, animation and performance
+PLAN.md        build phases and which model to use
+CLAUDE.md      rules for working in this repo
+docs/mockups/  the mockups the app must match
 assets/        vehicle_catalog.json (made by tools/build_catalog.py)
 data/          catalog.txt (the catalog source you edit)
 tools/         build_catalog.py
