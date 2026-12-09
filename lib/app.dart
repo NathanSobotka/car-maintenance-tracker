@@ -16,6 +16,7 @@ import 'features/specs/recalls_screen.dart';
 import 'features/specs/spec_actions.dart';
 import 'logic/reminder_engine.dart';
 import 'notifications/reminder_notifier.dart';
+import 'services/car_photo.dart';
 import 'services/epa_service.dart';
 import 'services/lookups.dart';
 import 'services/nhtsa_service.dart';
@@ -30,6 +31,7 @@ class CarVitalsApp extends StatefulWidget {
     super.key,
     required this.db,
     this.receipts,
+    this.carPhotos,
     this.notifier,
     this.lookups,
     this.tracking,
@@ -41,6 +43,9 @@ class CarVitalsApp extends StatefulWidget {
 
   /// Null uses the phone's camera and gallery. Tests pass a fake.
   final ReceiptStorage? receipts;
+
+  /// Null uses the phone's camera, cropper and on device cutout. Tests pass a fake.
+  final CarPhotoService? carPhotos;
 
   /// Null uses Android notifications. Tests pass a fake.
   final ReminderNotifier? notifier;
@@ -66,6 +71,8 @@ class _CarVitalsAppState extends State<CarVitalsApp>
       GarageStore(GarageRepository(widget.db));
   late final ReceiptStorage _receipts =
       widget.receipts ?? DeviceReceiptStorage();
+  late final CarPhotoService _carPhotos =
+      widget.carPhotos ?? DeviceCarPhotoService();
   late final ReminderNotifier _notifier =
       widget.notifier ?? DeviceReminderNotifier();
   late final ReminderScheduler _scheduler = ReminderScheduler(_notifier);
@@ -249,6 +256,7 @@ class _CarVitalsAppState extends State<CarVitalsApp>
       db: widget.db,
       garage: _garage,
       receipts: _receipts,
+      carPhotos: _carPhotos,
       notifier: _notifier,
       lookups: _lookups,
       tracking: _tracking,

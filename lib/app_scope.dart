@@ -7,6 +7,7 @@ import 'data/receipt_storage.dart';
 import 'features/garage/garage_models.dart';
 import 'features/garage/garage_repository.dart';
 import 'notifications/reminder_notifier.dart';
+import 'services/car_photo.dart';
 import 'services/lookups.dart';
 import 'services/tracking.dart';
 
@@ -41,6 +42,7 @@ class AppScope extends InheritedWidget {
     required this.db,
     required this.garage,
     required this.receipts,
+    required this.carPhotos,
     required this.notifier,
     required this.lookups,
     required this.tracking,
@@ -53,6 +55,7 @@ class AppScope extends InheritedWidget {
   final AppDatabase db;
   final GarageStore garage;
   final ReceiptStorage receipts;
+  final CarPhotoService carPhotos;
   final ReminderNotifier notifier;
 
   /// VIN decode, fuel economy and recall lookups.

@@ -34,7 +34,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -91,6 +91,12 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(vehicles, vehicles.gpsCalibrationLearnedAt);
             await m.createTable(trips);
             await m.createTable(parkedLocations);
+          }
+          // Version 7: the car's own photo.
+          if (from < 7) {
+            await m.addColumn(vehicles, vehicles.photoOriginalPath);
+            await m.addColumn(vehicles, vehicles.photoCutoutPath);
+            await m.addColumn(vehicles, vehicles.photoWidgetPath);
           }
         },
         beforeOpen: (details) async {
@@ -201,6 +207,30 @@ class AppDatabase extends _$AppDatabase {
 
   /// Permanently deletes a car with all its service records and reminders
   /// (the foreign keys cascade). This cannot be undone.
+  /// Saves the car's photo paths. The caller deletes the files they replace.
+  Future<void> setCarPhoto(
+    int vehicleId, {
+    required String original,
+    String? cutout,
+    required String widget,
+  }) =>
+      (update(vehicles)..where((t) => t.id.equals(vehicleId))).write(
+        VehiclesCompanion(
+          photoOriginalPath: Value(original),
+          photoCutoutPath: Value(cutout),
+          photoWidgetPath: Value(widget),
+        ),
+      );
+
+  Future<void> clearCarPhoto(int vehicleId) =>
+      (update(vehicles)..where((t) => t.id.equals(vehicleId))).write(
+        const VehiclesCompanion(
+          photoOriginalPath: Value(null),
+          photoCutoutPath: Value(null),
+          photoWidgetPath: Value(null),
+        ),
+      );
+
   Future<void> deleteVehicle(int vehicleId) =>
       (delete(vehicles)..where((t) => t.id.equals(vehicleId))).go();
 

@@ -58,6 +58,13 @@ class Vehicles extends Table {
   TextColumn get drivetrain => text().nullable()();
   TextColumn get paintColor => text().nullable()();
 
+  // The car's own photo (schema 7). The original is the cropped photo, the
+  // cutout has the background removed (null when the user kept the whole
+  // photo), and the widget copy is a small version for home screen widgets.
+  TextColumn get photoOriginalPath => text().nullable()();
+  TextColumn get photoCutoutPath => text().nullable()();
+  TextColumn get photoWidgetPath => text().nullable()();
+
   IntColumn get currentMileage => integer().withDefault(const Constant(0))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 

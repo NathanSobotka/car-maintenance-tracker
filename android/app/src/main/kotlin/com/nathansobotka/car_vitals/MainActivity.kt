@@ -40,6 +40,33 @@ class MainActivity : FlutterActivity() {
                         })
                         result.success(null)
                     }
+                    "photoAnalyze" -> {
+                        val path = call.argument<String>("path")!!
+                        Thread {
+                            val share = try { CarPhoto.transparentShare(path) } catch (e: Throwable) { 0.0 }
+                            runOnUiThread { result.success(mapOf("alreadyCutout" to (share >= CarPhoto.CUTOUT_MIN_TRANSPARENT))) }
+                        }.start()
+                    }
+                    "photoCutout" -> {
+                        val input = call.argument<String>("input")!!
+                        val output = call.argument<String>("output")!!
+                        Thread {
+                            try {
+                                CarPhoto.cutout(this, input, output) { error -> runOnUiThread { result.success(error) } }
+                            } catch (e: Throwable) {
+                                runOnUiThread { result.success("The cutout failed: ${e.message}") }
+                            }
+                        }.start()
+                    }
+                    "photoShrink" -> {
+                        val input = call.argument<String>("input")!!
+                        val output = call.argument<String>("output")!!
+                        val maxSide = call.argument<Int>("maxSide") ?: 600
+                        Thread {
+                            val error = try { CarPhoto.trimAndShrink(input, output, maxSide) } catch (e: Throwable) { "Could not shrink the photo: ${e.message}" }
+                            runOnUiThread { result.success(error) }
+                        }.start()
+                    }
                     "events" -> result.success(TrackingStore.events(this))
                     "ack" -> {
                         val ids = call.argument<List<String>>("ids") ?: emptyList()
