@@ -2,6 +2,9 @@
     <!-- flutter_local_notifications: put scheduled reminders back after a
          reboot. POST_NOTIFICATIONS is declared by the plugin itself. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- Recall checks and VIN and fuel economy lookups. The debug manifest has
+         this already, but profile and release builds need it here. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="CarVitals"
         android:name="${applicationName}"
@@ -51,6 +54,11 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
+        <!-- Open a web page (the NHTSA recall lookup by VIN) in the browser. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
+        </intent>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
