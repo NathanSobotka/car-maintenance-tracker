@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app_scope.dart';
+import '../../services/tracking.dart';
+import '../tracking/parking_screen.dart' show agoText;
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/app_buttons.dart';
 import '../../ui/widgets/motion_widgets.dart';
@@ -27,6 +29,14 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   // Cards fade in on the first load only.
   final StaggerClock _stagger = StaggerClock();
+
+  /// "Driving now" or "Parked 2 h ago", only for cars tracked over Bluetooth.
+  String? _whereText(VehicleSummary v, ActiveTrip? active) {
+    if (v.row.trackingMode != 'bluetooth') return null;
+    if (active != null && !active.isTest && active.vehicleId == v.id) return 'Driving now';
+    final parked = v.lastParked;
+    return parked == null ? null : 'Parked ${agoText(parked.parkedAt)}';
+  }
 
   void _open(BuildContext context, VehicleSummary vehicle) {
     Navigator.of(context).push(VehicleDetailScreen.route(vehicle.id));
@@ -108,13 +118,17 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: StaggeredEnter(
                     clock: _stagger,
                     index: i,
-                    child: VehicleCompactCard(
-                      name: vehicles[i].name,
-                      mileageText: vehicles[i].mileageText,
-                      status: vehicles[i].status,
-                      statusText: vehicles[i].statusText,
-                      openRecalls: vehicles[i].openRecalls.length,
-                      onOpen: () => _open(context, vehicles[i]),
+                    child: ValueListenableBuilder(
+                      valueListenable: AppScope.of(context).activeTrip,
+                      builder: (context, active, _) => VehicleCompactCard(
+                        name: vehicles[i].name,
+                        mileageText: vehicles[i].mileageText,
+                        status: vehicles[i].status,
+                        statusText: vehicles[i].statusText,
+                        openRecalls: vehicles[i].openRecalls.length,
+                        whereText: _whereText(vehicles[i], active),
+                        onOpen: () => _open(context, vehicles[i]),
+                      ),
                     ),
                   ),
                 ),

@@ -2,6 +2,8 @@
 /// Pure Dart, unit tested.
 library;
 
+import 'dart:math' as math;
+
 const double metersPerMile = 1609.344;
 
 /// One recorded drive, as far as the estimate cares.
@@ -87,4 +89,31 @@ String calibrationText(double factor, {required bool learned}) {
   return factor > 1
       ? 'GPS reads about $shown% low, corrected'
       : 'GPS reads about $shown% high, corrected';
+}
+
+/// Great circle distance between two points, in meters.
+double distanceMeters(double lat1, double lon1, double lat2, double lon2) {
+  const r = 6371008.8;
+  final p1 = lat1 * math.pi / 180;
+  final p2 = lat2 * math.pi / 180;
+  final dp = p2 - p1;
+  final dl = (lon2 - lon1) * math.pi / 180;
+  final h = math.sin(dp / 2) * math.sin(dp / 2) +
+      math.cos(p1) * math.cos(p2) * math.sin(dl / 2) * math.sin(dl / 2);
+  return 2 * r * math.asin(math.sqrt(h.clamp(0.0, 1.0)));
+}
+
+/// How far away, in words: "400 ft away", "1.2 mi away".
+String distanceText(double meters) {
+  final feet = meters * 3.28084;
+  if (feet < 1000) return '${(feet / 50).round() * 50} ft away';
+  return '${(meters / metersPerMile).toStringAsFixed(1)} mi away';
+}
+
+/// How sure the parking spot is, in words.
+String accuracyText(double? meters) {
+  if (meters == null) return 'GPS accuracy unknown';
+  final feet = (meters * 3.28084).round();
+  if (meters <= 20) return 'Accurate to about $feet ft';
+  return 'Weak GPS signal, could be off by about $feet ft';
 }

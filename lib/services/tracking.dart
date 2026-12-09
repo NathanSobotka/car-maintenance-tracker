@@ -64,6 +64,9 @@ abstract class TrackingBridge {
 
   Future<bool> hasMapsKey();
 
+  /// The phone's last known position, or null (no permission or no fix).
+  Future<({double lat, double lon})?> lastLocation();
+
   /// Fires when the tracking side has queued something new.
   Stream<void> get eventsReady;
 }
@@ -123,6 +126,13 @@ class ChannelTrackingBridge implements TrackingBridge {
 
   @override
   Future<bool> hasMapsKey() async => await _channel.invokeMethod<bool>('hasMapsKey') ?? false;
+
+  @override
+  Future<({double lat, double lon})?> lastLocation() async {
+    final m = await _channel.invokeMapMethod<String, Object?>('lastLocation');
+    if (m == null) return null;
+    return (lat: (m['lat'] as num).toDouble(), lon: (m['lon'] as num).toDouble());
+  }
 }
 
 /// Copies finished trips and parking spots from the tracking side into the

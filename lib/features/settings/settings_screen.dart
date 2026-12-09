@@ -7,6 +7,7 @@ import '../../ui/widgets/app_buttons.dart';
 import '../../ui/widgets/press_feedback.dart';
 import '../../ui/widgets/section_title.dart';
 import '../garage/garage_repository.dart';
+import '../tracking/tracking_setup_screen.dart';
 import 'battery_help_screen.dart';
 
 /// Settings: appearance, notifications, the monthly mileage nudge and the
@@ -81,7 +82,8 @@ class _SettingsScreenState extends State<SettingsScreen>
     return ListenableBuilder(
       listenable: scope.garage,
       builder: (context, _) {
-        final nudge = scope.garage.data?.nudgeEnabled ?? true;
+        final data = scope.garage.data;
+        final nudge = data?.nudgeEnabled ?? true;
         final theme = scope.garage.data?.themeMode ?? ThemeMode.system;
         return ListView(
           padding: const EdgeInsets.fromLTRB(
@@ -159,6 +161,25 @@ class _SettingsScreenState extends State<SettingsScreen>
                 ),
               ],
             ),
+            if ((data?.vehicles ?? const []).isNotEmpty) ...[
+              const SectionTitle('Mileage tracking'),
+              _Card(
+                children: [
+                  for (final v in data!.vehicles)
+                    PressFeedback(
+                      onTap: () => Navigator.of(context, rootNavigator: true)
+                          .push(TrackingSetupScreen.route(v.id)),
+                      child: _Row(
+                        title: v.name,
+                        subtitle: v.row.trackingMode == 'bluetooth'
+                            ? 'Bluetooth, ${v.row.bluetoothName ?? 'no device picked'}'
+                            : 'Manual, you type the mileage',
+                        trailing: Icon(Icons.chevron_right, color: AppColors.textMuted),
+                      ),
+                    ),
+                ],
+              ),
+            ],
             const SectionTitle('Battery'),
             _Card(
               children: [

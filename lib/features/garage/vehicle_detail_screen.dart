@@ -12,6 +12,10 @@ import '../../ui/widgets/stat_tile.dart';
 import '../reminders/reminders_screen.dart';
 import '../specs/recalls_screen.dart';
 import '../specs/specs_section.dart';
+import '../tracking/parking_screen.dart';
+import '../tracking/tracking_setup_screen.dart';
+import '../tracking/trips_screen.dart';
+import '../../logic/trip_math.dart';
 import 'add_service_screen.dart';
 import 'add_vehicle_screen.dart';
 import 'formatters.dart';
@@ -173,6 +177,10 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
               children: [
                 _RecallsRow(vehicle: vehicle),
                 const SizedBox(height: 16),
+                if (!vehicle.isSold) ...[
+                  _TrackingCard(vehicle: vehicle),
+                  const SizedBox(height: 16),
+                ],
                 _DetailsCard(vehicle: vehicle),
                 SpecsSection(vehicle: vehicle),
               ],
@@ -402,6 +410,113 @@ class _RecallsRow extends StatelessWidget {
   }
 }
 
+/// Mileage tracking, GPS correction, trips and the parking spot, on the
+/// Details tab (DESIGN.md, Phase 7 build design).
+class _TrackingCard extends StatelessWidget {
+  const _TrackingCard({required this.vehicle});
+
+  final VehicleSummary vehicle;
+
+  @override
+  Widget build(BuildContext context) {
+    final scope = AppScope.of(context);
+    final v = vehicle.row;
+    final bluetooth = v.trackingMode == 'bluetooth';
+    final navigator = Navigator.of(context);
+    return ValueListenableBuilder(
+      valueListenable: scope.activeTrip,
+      builder: (context, active, _) {
+        final driving = active != null && !active.isTest && active.vehicleId == vehicle.id;
+        final parked = vehicle.lastParked;
+        final rows = <Widget>[
+          _LinkRow(
+            label: 'Mileage tracking',
+            value: bluetooth
+                ? 'Bluetooth, ${v.bluetoothName ?? 'no device picked'}'
+                : 'Manual, you type the mileage',
+            onTap: () => navigator.push(TrackingSetupScreen.route(vehicle.id)),
+          ),
+          if (bluetooth || vehicle.trips.isNotEmpty) ...[
+            _LinkRow(
+              label: 'GPS correction',
+              value: calibrationText(v.gpsCalibration, learned: v.gpsCalibrationLearnedAt != null),
+            ),
+            _LinkRow(
+              label: 'Trips',
+              value: vehicle.trips.isEmpty
+                  ? 'None yet'
+                  : '${vehicle.trips.length} recorded',
+              onTap: () => navigator.push(TripsScreen.route(vehicle.id)),
+            ),
+            _LinkRow(
+              label: 'Parked',
+              value: driving
+                  ? 'Driving now'
+                  : parked == null
+                      ? 'No spot saved yet'
+                      : 'Parked ${agoText(parked.parkedAt)}',
+              onTap: () => navigator.push(ParkingScreen.route(vehicle.id)),
+            ),
+          ],
+        ];
+        return Container(
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            border: Border.all(color: AppColors.border, width: AppSpace.borderWidth),
+            borderRadius: BorderRadius.circular(AppSpace.listCardRadius),
+          ),
+          child: Column(
+            children: [
+              for (var i = 0; i < rows.length; i++)
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: i == 0
+                        ? null
+                        : Border(top: BorderSide(color: AppColors.border, width: AppSpace.borderWidth)),
+                  ),
+                  child: rows[i],
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _LinkRow extends StatelessWidget {
+  const _LinkRow({required this.label, required this.value, this.onTap});
+
+  final String label;
+  final String value;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final row = Container(
+      width: double.infinity,
+      constraints: const BoxConstraints(minHeight: AppSpace.minTap),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: AppText.caption),
+                const SizedBox(height: 2),
+                Text(value, style: AppText.rowValue),
+              ],
+            ),
+          ),
+          if (onTap != null) Icon(Icons.chevron_right, color: AppColors.textMuted),
+        ],
+      ),
+    );
+    return onTap == null ? row : PressFeedback(onTap: onTap, child: row);
+  }
+}
+
 /// The Details tab. Each value says where it came from. The specs below it
 /// come from the VIN, the EPA or the user, and say which.
 class _DetailsCard extends StatelessWidget {
@@ -414,12 +529,6 @@ class _DetailsCard extends StatelessWidget {
     final v = vehicle.row;
     return InfoCard(
       rows: [
-        InfoRow(
-          'Mileage tracking',
-          v.trackingMode == 'bluetooth'
-              ? 'Bluetooth (estimated)'
-              : 'Manual, you type the mileage',
-        ),
         InfoRow('Year', '${v.year}', source: 'Entered by you'),
         InfoRow('Drivetrain', v.drivetrain, source: 'Entered by you'),
         InfoRow('Paint color', v.paintColor, source: 'Entered by you'),

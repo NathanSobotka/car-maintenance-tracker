@@ -74,6 +74,11 @@ class FakeTracking implements TrackingBridge {
 
   @override
   Future<bool> hasMapsKey() async => mapsKey;
+
+  ({double lat, double lon})? here;
+
+  @override
+  Future<({double lat, double lon})?> lastLocation() async => here;
 }
 
 class FakePermissions implements TrackingPermissions {

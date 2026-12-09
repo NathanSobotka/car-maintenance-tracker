@@ -6,6 +6,7 @@ import 'package:car_vitals/data/receipt_storage.dart';
 import 'package:car_vitals/features/garage/formatters.dart';
 import 'package:car_vitals/logic/reminder_engine.dart';
 import 'package:car_vitals/notifications/reminder_notifier.dart';
+import 'package:car_vitals/services/tracking.dart';
 import 'package:car_vitals/ui/theme/app_theme.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
@@ -933,6 +934,147 @@ void main() {
       expect(find.text('Filled 0 from the VIN. Kept 1 you typed.'), findsNothing);
       await tester.ensureVisible(find.text('2.0 L'));
       expect(find.text('2.0 L'), findsOneWidget);
+    });
+  });
+
+  group('Trip tracking', () {
+    // Links the Civic, with its typed 48,250 read yesterday, so drives since
+    // count toward the estimate.
+    Future<void> linkCivic(WidgetTester tester) => tester.runAsync(() async {
+          await db.into(db.mileageReadings).insert(MileageReadingsCompanion.insert(
+            vehicleId: 1,
+            mileage: 48250,
+            readAt: DateTime.now().subtract(const Duration(days: 1)),
+          ));
+          await db.setTracking(1, trackingMode: 'bluetooth', bluetoothName: 'NissanConnect', bluetoothAddress: 'AA:BB:CC:00:11:22');
+        });
+
+    testWidgets('setting up a car asks for each permission, links the device and turns tracking on',
+        (tester) async {
+      await pumpApp(tester);
+      await tester.tap(find.text('Settings'));
+      await tester.pumpAndSettle();
+      // The section after it, so the car rows are built.
+      await tester.scrollUntilVisible(
+        find.text('Samsung battery setup'),
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(find.text('Manual, you type the mileage').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Manual, you type the mileage').first);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Turn on'), findsNWidgets(4));
+      for (var i = 0; i < 4; i++) {
+        final next = find.text('Turn on').first;
+        await tester.ensureVisible(next);
+        await tester.pumpAndSettle();
+        await tester.tap(next);
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('Turn on'), findsNothing);
+      expect(permissions.asked, TrackingNeed.values);
+
+      await tester.ensureVisible(find.text('NissanConnect'));
+      await tester.tap(find.text('NissanConnect'));
+      await tester.pumpAndSettle();
+      final toggle = find.byType(Switch).last;
+      await tester.ensureVisible(toggle);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+
+      final car = await tester.runAsync(() => db.vehicleById(1));
+      expect(car!.trackingMode, 'bluetooth');
+      expect(car.bluetoothAddress, 'AA:BB:CC:00:11:22');
+      expect(tracking.links.single.vehicleId, 1);
+      expect(tracking.links.single.name, 'Civic');
+    });
+
+    testWidgets('a sold or manual car is never linked', (tester) async {
+      await pumpApp(tester);
+      await tester.runAsync(() => db.setTracking(2, trackingMode: 'manual', bluetoothName: 'X', bluetoothAddress: 'AA:00'));
+      await tester.pumpAndSettle();
+      await linkCivic(tester);
+      await tester.pumpAndSettle();
+      expect(tracking.links.map((l) => l.vehicleId), [1]);
+    });
+
+    testWidgets('finished drives raise the estimate, shown as est.', (tester) async {
+      await pumpApp(tester);
+      await linkCivic(tester);
+      final now = DateTime.now();
+      tracking.addTrip('t1', 1, now.subtract(const Duration(hours: 2)), now.subtract(const Duration(hours: 1)), 160934.4);
+      tracking.addParking('p1', 1, 40.0, -75.0, 9, now.subtract(const Duration(hours: 1)));
+      tracking.announce();
+      await tester.pumpAndSettle();
+
+      // 48,250 typed + 100 GPS miles.
+      expect(find.text('48,350 mi est.'), findsOneWidget);
+      expect(find.text('Parked 1 h ago'), findsOneWidget);
+      expect(tracking.queue, isEmpty);
+    });
+
+    testWidgets('a drive in progress shows Driving now', (tester) async {
+      await pumpApp(tester, configureTracking: (t) {
+        t.active = ActiveTrip(vehicleId: 1, startedAt: DateTime.now(), miles: 2, isTest: false);
+      });
+      await linkCivic(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('Driving now'), findsOneWidget);
+    });
+
+    testWidgets('trips list shows calibrated miles and a deleted trip can come back',
+        (tester) async {
+      await pumpApp(tester);
+      await linkCivic(tester);
+      final start = DateTime.now().subtract(const Duration(hours: 3));
+      tracking.addTrip('t1', 1, start, start.add(const Duration(minutes: 25)), 20921.5);
+      tracking.addTrip('t2', 1, start, start.add(const Duration(minutes: 5)), 1609.344, test: true);
+      tracking.announce();
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('2022 Honda Civic Sport'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Details'));
+      await tester.pumpAndSettle();
+      expect(find.text('Not calibrated yet. Type your odometer now and then.'), findsOneWidget);
+      await tester.tap(find.text('2 recorded'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('13.0 mi'), findsOneWidget);
+      expect(find.text('Test trip, not counted. 5 min'), findsOneWidget);
+
+      await tester.drag(find.text('13.0 mi'), const Offset(-500, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('13.0 mi'), findsNothing);
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      expect(find.text('13.0 mi'), findsOneWidget);
+    });
+
+    testWidgets('the parking screen without a Maps key shows the facts and opens Maps',
+        (tester) async {
+      await pumpApp(tester, configureTracking: (t) => t.here = (lat: 40.001, lon: -75.0));
+      await linkCivic(tester);
+      tracking.addParking('p1', 1, 40.0, -75.0, 45, DateTime.now().subtract(const Duration(minutes: 20)));
+      tracking.announce();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('2022 Honda Civic Sport'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Details'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Parked 20 min ago'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Weak GPS signal'), findsOneWidget);
+      expect(find.text('350 ft away'), findsOneWidget);
+      await tester.tap(find.text('Directions'));
+      await tester.pumpAndSettle();
+      expect(web.opened.single.toString(), 'google.navigation:q=40.0,-75.0&mode=w');
+      await tester.tap(find.text('Open in Maps'));
+      await tester.pumpAndSettle();
+      expect(web.opened.last.host, 'www.google.com');
     });
   });
 

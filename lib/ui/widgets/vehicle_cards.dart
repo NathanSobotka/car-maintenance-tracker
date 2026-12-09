@@ -103,6 +103,7 @@ class VehicleCompactCard extends StatelessWidget {
     required this.statusText,
     required this.onOpen,
     this.openRecalls = 0,
+    this.whereText,
   });
 
   final String name;
@@ -113,6 +114,9 @@ class VehicleCompactCard extends StatelessWidget {
 
   /// Recalls not yet marked fixed. Shown in words, in the danger color.
   final int openRecalls;
+
+  /// "Driving now" or "Parked 2 h ago", for cars tracked over Bluetooth.
+  final String? whereText;
 
   bool get _showStatusLine => status != VehicleStatus.allCaughtUp;
 
@@ -139,6 +143,10 @@ class VehicleCompactCard extends StatelessWidget {
                         statusText,
                         style: AppText.body.copyWith(color: status.foreground),
                       ),
+                    ],
+                    if (whereText != null) ...[
+                      const SizedBox(height: 2),
+                      Text(whereText!, style: AppText.caption),
                     ],
                     if (openRecalls > 0) ...[
                       const SizedBox(height: 2),

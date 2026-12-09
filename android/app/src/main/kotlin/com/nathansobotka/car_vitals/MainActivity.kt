@@ -58,6 +58,7 @@ class MainActivity : FlutterActivity() {
                         result.success(null)
                     }
                     "hasMapsKey" -> result.success(hasMapsKey())
+                    "lastLocation" -> result.success(lastLocation())
                     else -> result.notImplemented()
                 }
             } catch (e: Exception) {
@@ -104,6 +105,17 @@ class MainActivity : FlutterActivity() {
             "isTest" to t.isTest,
             "running" to TripService.running,
         )
+    }
+
+    /** The newest last known position from any provider, any age. */
+    @SuppressLint("MissingPermission")
+    private fun lastLocation(): Map<String, Double>? {
+        if (!TripService.hasLocation(this)) return null
+        val lm = getSystemService(android.location.LocationManager::class.java) ?: return null
+        val best = lm.getProviders(true)
+            .mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }
+            .maxByOrNull { it.elapsedRealtimeNanos } ?: return null
+        return mapOf("lat" to best.latitude, "lon" to best.longitude)
     }
 
     private fun hasMapsKey(): Boolean {
