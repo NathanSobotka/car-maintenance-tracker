@@ -30,6 +30,12 @@ The tables are written in Drift in `lib/data/tables.dart`.
 | Reminders | vehicleId, serviceType, dueDate, dueMileage, repeatMonths, repeatMiles, completed, notificationId |
 | VehicleSpecs | vehicleId, specKey (engineSize, oilType, tireSize and so on), value, source (vin, epa or user), verified |
 | Recalls | vehicleId, campaignNumber, component, summary, consequence, remedy, reportDate, status (new, seen, fixed or dismissed) |
+| Trips | vehicleId, eventId (unique), startedAt, endedAt, rawMiles (GPS, before calibration), isTest |
+| ParkedLocations | vehicleId, eventId (unique), latitude, longitude, accuracyMeters, parkedAt (newest 10 per car) |
+
+Vehicles also has bluetoothName, bluetoothAddress, gpsCalibration and gpsCalibrationLearnedAt (schema 6).
+
+**Google Maps key (parking map):** add `MAPS_API_KEY=your-key` to `android/local.properties`. That file is not committed. Without a key the parking screen shows an Open in Maps button instead of the map.
 
 A reminder must have a due date, a due mileage, or both. Deleting a vehicle deletes its service records and reminders.
 

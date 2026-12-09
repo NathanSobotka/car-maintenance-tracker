@@ -6,7 +6,7 @@ Read these first: README.md (setup), DESIGN.md (how it looks and what it does), 
 
 ## Status
 
-Phases 0, 1, 2 and 3 are done. Phase 0: the project is scaffolded as CarVitals (package `car_vitals`, app id `com.nathansobotka.car_vitals`), the Drift code generates and the debug build installed on the Samsung (SM S948U, Android 17). The launcher icon comes from `flutter_launcher_icons.yaml`. Phase 4 is built and waiting for the phone check (a reminder set for Dec 10 at 9:00). Phases 5 and 5b are done. Phase 6 is built and waiting for the phone check (your real VIN, below).
+Phases 0, 1, 2 and 3 are done. Phase 0: the project is scaffolded as CarVitals (package `car_vitals`, app id `com.nathansobotka.car_vitals`), the Drift code generates and the debug build installed on the Samsung (SM S948U, Android 17). The launcher icon comes from `flutter_launcher_icons.yaml`. Phase 4 is built and waiting for the phone check (a reminder set for Dec 10 at 9:00). Phases 5 and 5b are done. Phase 6 is built and waiting for the phone check (your real VIN, below). Phase 7 is built and installed, and waiting for a real drive (below).
 
 ## Which model for which job
 
@@ -138,6 +138,10 @@ Goal: the main mileage method from DESIGN.md.
 - Where did I park: save the position on disconnect, and show it on a map.
 - Done when: a real drive of a few miles is recorded, and the estimate lands close to your odometer.
 - Model: Opus. Write the design down in this file before building. Expect several test and fix rounds on a real phone, because this is where Android background limits and Samsung battery settings bite.
+
+Status: built (design in DESIGN.md, "Phase 7 build design"), 162 Dart tests and 10 Kotlin distance tests pass, installed on the phone. Not yet tried in a real drive. Known limits:
+- Finished drives are saved into the app's database when the app opens or comes to the front, so the estimate and its notifications catch up then, not the moment the drive ends.
+- The Google Maps key is read from `android/local.properties` (`MAPS_API_KEY=`), which git ignores. A release key made in Phase 9 needs its SHA-1 added to the key's restrictions.
 
 ### Phase 8: Widgets and car photo cutout
 
