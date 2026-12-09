@@ -15,6 +15,7 @@ import '../specs/specs_section.dart';
 import '../tracking/parking_screen.dart';
 import '../tracking/tracking_setup_screen.dart';
 import '../tracking/trips_screen.dart';
+import '../../logic/manual_links.dart';
 import '../../logic/trip_math.dart';
 import 'add_service_screen.dart';
 import 'add_vehicle_screen.dart';
@@ -176,6 +177,8 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _RecallsRow(vehicle: vehicle),
+                const SizedBox(height: 16),
+                _ManualRow(vehicle: vehicle),
                 const SizedBox(height: 16),
                 if (!vehicle.isSold) ...[
                   _TrackingCard(vehicle: vehicle),
@@ -484,12 +487,39 @@ class _TrackingCard extends StatelessWidget {
   }
 }
 
+/// Opens the maker's owner's manual page, or a web search for this exact car.
+class _ManualRow extends StatelessWidget {
+  const _ManualRow({required this.vehicle});
+
+  final VehicleSummary vehicle;
+
+  @override
+  Widget build(BuildContext context) {
+    final link = manualLinkFor(year: vehicle.row.year, make: vehicle.make, model: vehicle.model);
+    final lookups = AppScope.of(context).lookups;
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        border: Border.all(color: AppColors.border, width: AppSpace.borderWidth),
+        borderRadius: BorderRadius.circular(AppSpace.listCardRadius),
+      ),
+      child: _LinkRow(
+        label: "Owner's manual",
+        value: 'Opens ${link.label.replaceFirst('A web', 'a web')}',
+        icon: Icons.open_in_new,
+        onTap: () => lookups.openUrl(link.url),
+      ),
+    );
+  }
+}
+
 class _LinkRow extends StatelessWidget {
-  const _LinkRow({required this.label, required this.value, this.onTap});
+  const _LinkRow({required this.label, required this.value, this.onTap, this.icon = Icons.chevron_right});
 
   final String label;
   final String value;
   final VoidCallback? onTap;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
@@ -509,7 +539,7 @@ class _LinkRow extends StatelessWidget {
               ],
             ),
           ),
-          if (onTap != null) Icon(Icons.chevron_right, color: AppColors.textMuted),
+          if (onTap != null) Icon(icon, color: AppColors.textMuted),
         ],
       ),
     );

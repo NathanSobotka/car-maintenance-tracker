@@ -97,6 +97,7 @@ class TripService : Service(), LocationListener {
         handler.removeCallbacks(tick)
         handler.postDelayed(tick, SAVE_EVERY_MS)
         TrackingStore.announce(this) // an open app shows "Driving now"
+        if (!resumed) notifyStarted(this, t)
         Log.i(TAG, "Tracking ${t.name}${if (resumed) " (resumed)" else ""}")
     }
 
@@ -207,6 +208,11 @@ class TripService : Service(), LocationListener {
         const val EXTRA_TEST = "isTest"
 
         const val CHANNEL_TRACKING = "trip_tracking"
+
+        /** Alerts that make a sound: a drive started, or tracking needs a tap. */
+        const val CHANNEL_ALERTS = "trip_alerts"
+        private const val STARTED_ID = 7003
+        private const val STARTED_SHOWN_MS = 2 * 60 * 1000L
         private const val NOTIFICATION_ID = 7001
         private const val PROBLEM_ID = 7002
         private const val SAVE_EVERY_MS = 15_000L
@@ -277,6 +283,30 @@ class TripService : Service(), LocationListener {
                     },
                 )
             }
+            if (nm.getNotificationChannel(CHANNEL_ALERTS) == null) {
+                nm.createNotificationChannel(
+                    NotificationChannel(CHANNEL_ALERTS, "Drive alerts", NotificationManager.IMPORTANCE_HIGH).apply {
+                        description = "Pops up when a drive starts being tracked, or when tracking needs your tap."
+                    },
+                )
+            }
+        }
+
+        /**
+         * A pop up alert that tracking started. The quiet ongoing notice stays
+         * for the whole drive; this one clears itself after two minutes.
+         */
+        fun notifyStarted(context: Context, t: ActiveTrip) {
+            ensureChannel(context)
+            val n = Notification.Builder(context, CHANNEL_ALERTS)
+                .setSmallIcon(R.drawable.ic_launcher_monochrome)
+                .setContentTitle(if (t.isTest) "Test trip started" else "Tracking your drive")
+                .setContentText(if (t.isTest) "Walk or drive, then end it in CarVitals." else "CarVitals is measuring this drive in your ${t.name}.")
+                .setContentIntent(openApp(context))
+                .setAutoCancel(true)
+                .setTimeoutAfter(STARTED_SHOWN_MS)
+                .build()
+            context.getSystemService(NotificationManager::class.java).notify(STARTED_ID, n)
         }
 
         private fun openApp(context: Context): PendingIntent =
@@ -293,7 +323,7 @@ class TripService : Service(), LocationListener {
                 context, link.vehicleId, startIntent(context, link),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
-            val n = Notification.Builder(context, CHANNEL_TRACKING)
+            val n = Notification.Builder(context, CHANNEL_ALERTS)
                 .setSmallIcon(R.drawable.ic_launcher_monochrome)
                 .setContentTitle("Tap to track this drive")
                 .setContentText("Android did not let CarVitals start on its own. Set Battery to Unrestricted to fix this.")
@@ -306,7 +336,7 @@ class TripService : Service(), LocationListener {
 
         fun notifyProblem(context: Context, title: String, text: String) {
             ensureChannel(context)
-            val n = Notification.Builder(context, CHANNEL_TRACKING)
+            val n = Notification.Builder(context, CHANNEL_ALERTS)
                 .setSmallIcon(R.drawable.ic_launcher_monochrome)
                 .setContentTitle(title)
                 .setContentText(text)

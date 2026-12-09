@@ -506,6 +506,12 @@ Written before building, as PLAN.md asks. Choices made on 2026-12-09.
 - Home card: "Parked 2 h ago" or "Driving now" as a line under the mileage.
 - Parking screen: a Google map with a pin and an accuracy circle, the time parked, distance from you and a Directions button that opens Google Maps. The API key is read from `android/local.properties` (`MAPS_API_KEY=...`), which git ignores. Without a key the screen shows the same facts and an "Open in Maps" button instead of the map.
 
+**Drive started alert (added 2026-12-09).** When tracking starts, a pop up alert "Tracking your drive" appears on the "Drive alerts" channel (high importance) and clears itself after two minutes. The quiet ongoing "Tracking a drive" notice stays on the low importance channel for the whole drive. "Tap to track this drive" and tracking problems also use the alerts channel so they are not missed. Either channel can be silenced in Android's notification settings.
+
+### Owner's manual link
+
+The Details tab has an "Owner's manual" row. For makers whose US owner page was checked to load (2026-12-09: Acura, Chevrolet, Genesis, Honda, Hyundai, Infiniti, Kia, Mazda, Mercedes-Benz, Nissan, Subaru, Toyota, Volkswagen) it opens that page. For any other make it opens a web search for "year make model owner's manual". The list is in `lib/logic/manual_links.dart`. Manuals are not downloaded or stored by the app.
+
 ## Cars you no longer own
 
 Status: built in Phase 2 (database, Sold sheet, Delete dialog, Sold cars list, Restore). The delete step is a confirm dialog for now. Slide to confirm comes in Phase 5, and Export history first in Phase 9.

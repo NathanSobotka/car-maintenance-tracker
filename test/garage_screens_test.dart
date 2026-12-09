@@ -938,6 +938,13 @@ void main() {
   });
 
   group('Trip tracking', () {
+    Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+      await tester.ensureVisible(finder);
+      await tester.pumpAndSettle();
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
     // Links the Civic, with its typed 48,250 read yesterday, so drives since
     // count toward the estimate.
     Future<void> linkCivic(WidgetTester tester) => tester.runAsync(() async {
@@ -1039,7 +1046,7 @@ void main() {
       await tester.tap(find.text('Details'));
       await tester.pumpAndSettle();
       expect(find.text('Not calibrated yet. Type your odometer now and then.'), findsOneWidget);
-      await tester.tap(find.text('2 recorded'));
+      await tapVisible(tester, find.text('2 recorded'));
       await tester.pumpAndSettle();
 
       expect(find.text('13.0 mi'), findsOneWidget);
@@ -1064,7 +1071,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Details'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Parked 20 min ago'));
+      await tapVisible(tester, find.text('Parked 20 min ago'));
       await tester.pumpAndSettle();
 
       expect(find.textContaining('Weak GPS signal'), findsOneWidget);
