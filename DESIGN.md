@@ -364,7 +364,7 @@ These were not in the mockups. Keep the same cards, colors and buttons.
 4. **Add reminder.** Service type, due by date, miles, or both, plus an optional repeat.
 5. **Reminders tab.** All reminders grouped by vehicle or by urgency.
 6. **History tab.** All service records across vehicles with a filter.
-7. **Settings.** Units (miles or kilometers), notification preferences, export, and the Mileage tracking section described below.
+7. **Settings.** Units (miles or kilometers), Appearance (Light, Dark or Follow phone, built in Phase 5b), notification preferences, export, and the Mileage tracking section described below.
 8. **Trips list.** Recent trips with distance and date (Bluetooth tracking).
 9. **Parking map.** Full screen map with the pin, time parked and a Directions button.
 10. **Recalls.** List and detail for each recall.

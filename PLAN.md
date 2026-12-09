@@ -93,6 +93,17 @@ Goal: smooth and fast, as in the Animation and performance section of DESIGN.md.
 - Done when: DevTools shows no red frames on those screens on your phone.
 - Model: Sonnet. Opus only if a stubborn frame drop remains.
 
+### Phase 5b: Dark theme
+
+Goal: the whole app has a dark look, chosen in Settings. Placed after Phase 5 so the screen set and animations are settled and every screen is themed once. (Named 5b so the later phase numbers do not change.)
+
+- Dark color tokens in `AppTheme` next to the light ones, and `AppTheme.dark`. No hex values in widgets, so any widget that still holds one is fixed here.
+- Settings option: Light, Dark or Follow phone (the default). Saved on the phone. Status bar and navigation bar icons switch with the theme.
+- Make a mockup of Home and Vehicle detail in dark first, since the mockups are the source of truth. Start the palette from the widget dark colors in DESIGN.md (background #121214, border #2A2A2E, text #F4F4F5, muted text #A1A1AA) and check text contrast is at least 4.5 to 1.
+- Status chips and progress bars need dark versions of the success, warning and danger colors.
+- Done when: every built screen is checked on your phone in both themes, and switching themes does not need a restart.
+- Model: Sonnet.
+
 ### Phase 6: Specs and recalls
 
 Goal: pull up details when you add a car, and warn about recalls.
