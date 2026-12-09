@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart' show ThemeMode;
 
 import '../../data/database.dart';
 import '../../logic/reminder_engine.dart';
+import '../../logic/trip_math.dart';
 import '../../ui/theme/app_theme.dart';
 import 'formatters.dart';
 import 'garage_models.dart';
@@ -75,6 +76,8 @@ class GarageRepository {
           ..where((t) => t.completed.equals(false)))
         .get();
     final allSpecs = await _db.allSpecs();
+    final allTrips = await _db.allTrips();
+    final allParking = await _db.allParking();
     final allRecalls = await _db.allRecalls();
     final nudgeEnabled =
         (await _db.setting(SettingKeys.nudgeEnabled)) != 'false';
@@ -89,6 +92,8 @@ class GarageRepository {
         v,
         specs: allSpecs.where((s) => s.vehicleId == v.id).toList(),
         recalls: allRecalls.where((r) => r.vehicleId == v.id).toList(),
+        trips: allTrips.where((t) => t.vehicleId == v.id).toList(),
+        parking: allParking.where((p) => p.vehicleId == v.id).toList(),
         recallsCheckedAt: checked == null ? null : DateTime.tryParse(checked),
         records: allRecords.where((r) => r.vehicleId == v.id).toList(),
         photos: allPhotos,
@@ -182,6 +187,8 @@ class GarageRepository {
     required List<VehicleSpec> specs,
     required List<Recall> recalls,
     required DateTime? recallsCheckedAt,
+    required List<Trip> trips,
+    required List<ParkedLocation> parking,
     required DateTime today,
   }) {
     final name = v.nickname.trim().isNotEmpty
@@ -193,10 +200,44 @@ class GarageRepository {
             trim: trimName(v),
           );
 
+    // The trip estimate (DESIGN.md, Phase 7 build design): the newest typed
+    // reading plus calibrated trip miles since. Only for a car in Bluetooth
+    // mode; switching to manual keeps the trips but stops estimating.
+    MileageReading? typed;
+    for (final r in readings) {
+      if (typed == null || r.readAt.isAfter(typed.readAt)) typed = r;
+    }
+    final typedAt = typed?.readAt ?? v.createdAt;
+    final counted = [
+      for (final t in trips)
+        if (!t.isTest && !t.startedAt.isBefore(typedAt)) t,
+    ];
+    int? estimated;
+    DateTime? estimatedAt;
+    if (v.trackingMode == 'bluetooth' && counted.isNotEmpty) {
+      final miles = estimatedMileage(
+        typedMileage: v.currentMileage,
+        typedAt: typedAt,
+        trips: [
+          for (final t in counted)
+            TripPoint(startedAt: t.startedAt, endedAt: t.endedAt, rawMiles: t.rawMiles),
+        ],
+        calibration: v.gpsCalibration,
+      ).floor();
+      if (miles > v.currentMileage) {
+        estimated = miles;
+        estimatedAt = counted
+            .map((t) => t.endedAt)
+            .reduce((a, b) => a.isAfter(b) ? a : b);
+      }
+    }
+
     final due = computeVehicleDue(
       VehicleInput(
         id: v.id,
         currentMileage: v.currentMileage,
+        estimatedMileage: estimated,
+        estimatedAt: estimatedAt,
         readings: [for (final r in readings) ReadingPoint(r.mileage, r.readAt)],
         intervals: [
           for (final i in intervals)
@@ -254,9 +295,14 @@ class GarageRepository {
       shortName: modelName(v) ?? name,
       // Manual mileage is the typed number and the day it was typed, not
       // an estimate (DESIGN.md, Manual mileage mode).
-      mileageText: lastReading != null && v.trackingMode == 'manual'
-          ? '${formatMiles(v.currentMileage)}, updated ${formatDate(lastReading.at, now: today)}'
-          : formatMiles(v.currentMileage),
+      mileageText: estimated != null
+          ? '${formatMiles(estimated)} est.'
+          : lastReading != null
+              ? '${formatMiles(v.currentMileage)}, updated ${formatDate(lastReading.at, now: today)}'
+              : formatMiles(v.currentMileage),
+      estimatedMileage: estimated,
+      trips: trips,
+      parking: parking,
       status: status,
       statusText: worst != null && worst.urgency != Urgency.ok
           ? statusText(worst, today: today)
@@ -265,10 +311,11 @@ class GarageRepository {
       progressCaption:
           worst?.urgency == Urgency.ok ? null : progressCaption(worst, today: today),
       stats: VehicleStats(
-        milesText: formatNumber(v.currentMileage),
+        milesText: formatNumber(estimated ?? v.currentMileage),
+        milesEstimated: estimated != null,
         spentThisYearText: formatMoney(yearSpend),
         servicesText: '${records.length}',
-        miles: v.currentMileage,
+        miles: estimated ?? v.currentMileage,
         spent: yearSpend,
         services: records.length,
       ),
@@ -321,7 +368,14 @@ String valueText(DueItem item, {required DateTime today}) {
     final left = item.milesLeft!;
     if (left < 0) return '${formatMiles(-left)} over';
     if (left == 0) return 'Due now';
+    final estLeft = item.estimatedMilesLeft;
     final est = item.estimatedDate;
+    if (estLeft != null) {
+      if (estLeft <= 0) return 'Probably due now';
+      return est == null
+          ? 'About ${formatMiles(estLeft)}'
+          : 'About ${formatMiles(estLeft)}, ${formatDate(est, now: today)}';
+    }
     return est == null
         ? formatMiles(left)
         : '${formatMiles(left)}, about ${formatDate(est, now: today)}';
@@ -336,7 +390,12 @@ String statusText(DueItem item, {required DateTime today}) {
     final left = item.milesLeft!;
     if (left < 0) return '$s overdue by ${formatMiles(-left)}';
     if (left == 0) return '$s due now';
-    if ((item.estimatedDaysLeft ?? 1) < 0) return '$s probably due now';
+    final estLeft = item.estimatedMilesLeft;
+    if ((estLeft != null && estLeft <= 0) ||
+        (item.estimatedDaysLeft ?? 1) < 0) {
+      return '$s probably due now';
+    }
+    if (estLeft != null) return '$s due in about ${formatMiles(estLeft)}';
     return '$s due in ${formatMiles(left)}';
   }
   final date = formatDate(item.dueDate!, now: today);

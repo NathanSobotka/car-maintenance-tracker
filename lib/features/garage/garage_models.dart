@@ -26,6 +26,9 @@ class VehicleSummary {
     this.specs = const [],
     this.recalls = const [],
     this.recallsCheckedAt,
+    this.estimatedMileage,
+    this.trips = const [],
+    this.parking = const [],
   });
 
   /// The saved car, for the edit form and the Details tab.
@@ -72,6 +75,18 @@ class VehicleSummary {
   /// When the recall list was last fetched. Null: never checked.
   final DateTime? recallsCheckedAt;
 
+  /// The trip estimate, when trips since the newest typed reading put it
+  /// above the typed number. Null in manual mode or without trips.
+  final int? estimatedMileage;
+
+  /// Every recorded trip, newest first (test trips included, marked).
+  final List<Trip> trips;
+
+  /// Parking spots, newest first (at most 10).
+  final List<ParkedLocation> parking;
+
+  ParkedLocation? get lastParked => parking.isEmpty ? null : parking.first;
+
   /// Recalls still open: not marked fixed or dismissed.
   List<Recall> get openRecalls => [
         for (final r in recalls)
@@ -97,6 +112,9 @@ class VehicleSummary {
         specs: specs,
         recalls: recalls,
         recallsCheckedAt: recallsCheckedAt,
+        estimatedMileage: estimatedMileage,
+        trips: trips,
+        parking: parking,
       );
 }
 
@@ -108,11 +126,15 @@ class VehicleStats {
     required this.miles,
     required this.spent,
     required this.services,
+    this.milesEstimated = false,
   });
 
   final String milesText;
   final String spentThisYearText;
   final String servicesText;
+
+  /// The miles come from trips, not a typed reading: the tile says "est.".
+  final bool milesEstimated;
 
   /// The same numbers, for the count up animation.
   final int miles;

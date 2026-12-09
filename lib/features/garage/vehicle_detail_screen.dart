@@ -303,7 +303,7 @@ class _Header extends StatelessWidget {
                   onTap: onUpdateMileage,
                   child: StatTile(
                     value: vehicle.stats.milesText,
-                    label: 'Miles',
+                    label: vehicle.stats.milesEstimated ? 'Miles est.' : 'Miles',
                     countTo: vehicle.stats.miles,
                     format: (n) => formatNumber(n.round()),
                   ),

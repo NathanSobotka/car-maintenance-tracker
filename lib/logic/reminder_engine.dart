@@ -231,10 +231,21 @@ class VehicleInput {
     required this.intervals,
     required this.services,
     required this.customReminders,
+    this.estimatedMileage,
+    this.estimatedAt,
   });
 
   final int id;
+
+  /// The firm (typed) mileage. Overdue comes only from this.
   final int currentMileage;
+
+  /// The trip estimate (Phase 7): the newest typed reading plus calibrated
+  /// trip miles since, as of [estimatedAt] (the end of the newest trip).
+  /// Used for Due soon and the estimated date, never for Overdue. Ignored
+  /// unless it is above [currentMileage].
+  final int? estimatedMileage;
+  final DateTime? estimatedAt;
   final List<ReadingPoint> readings;
   final List<IntervalInput> intervals;
   final List<ServiceInput> services;
@@ -254,6 +265,8 @@ class DueItem {
     this.dueDate,
     this.estimatedDate,
     this.milesLeft,
+    this.estimatedMilesLeft,
+    this.estimatedReachedOn,
     this.daysLeft,
     this.estimatedDaysLeft,
     this.estimateStale = false,
@@ -286,6 +299,14 @@ class DueItem {
 
   /// Miles from the current mileage to [dueMileage]. Negative when past it.
   final int? milesLeft;
+
+  /// Miles from the trip estimate to [dueMileage], or null without trips.
+  /// Zero or less means it is probably due now (never overdue: an estimate).
+  final int? estimatedMilesLeft;
+
+  /// The day the trip estimate passed [dueMileage], worked back from the
+  /// daily average. Set only when [estimatedMilesLeft] is zero or less.
+  final DateTime? estimatedReachedOn;
 
   /// Days from today to [dueDate]. Negative when past it.
   final int? daysLeft;
@@ -333,6 +354,8 @@ class DueItem {
       if (daysLeft != null) daysLeft!.toDouble(),
       if (estimatedDaysLeft != null) estimatedDaysLeft!.toDouble(),
       if (milesLeft != null) milesLeft! * dueSoonDays / dueSoonMiles,
+      if (estimatedMilesLeft != null)
+        estimatedMilesLeft! * dueSoonDays / dueSoonMiles,
     ];
     return keys.isEmpty ? double.infinity : keys.reduce(math.min);
   }
@@ -376,13 +399,28 @@ int compareDue(DueItem a, DueItem b) {
 
 /// Works out every due item for one car.
 VehicleDue computeVehicleDue(VehicleInput car, {required DateTime now}) {
-  final average = computeDailyAverage(car.readings, now: now);
   ReadingPoint? latest;
   for (final r in car.readings) {
     if (latest == null || r.at.isAfter(latest.at)) latest = r;
   }
   // The mileage was true at the newest reading. Without one, assume today.
   final currentAt = latest?.at ?? now;
+
+  // Trips (Phase 7) move the estimate on from the typed number. They also
+  // count as one more, newest point for the daily average, so the date
+  // estimates stay current without typing.
+  final est = car.estimatedMileage;
+  final estAt = car.estimatedAt;
+  final hasEstimate = est != null &&
+      estAt != null &&
+      est > car.currentMileage &&
+      !estAt.isBefore(currentAt);
+  final average = computeDailyAverage(
+    [...car.readings, if (hasEstimate) ReadingPoint(est, estAt)],
+    now: now,
+  );
+  final baseMileage = hasEstimate ? est : car.currentMileage;
+  final baseAt = hasEstimate ? estAt : currentAt;
 
   DueItem build({
     required DueKind kind,
@@ -395,14 +433,23 @@ VehicleDue computeVehicleDue(VehicleInput car, {required DateTime now}) {
   }) {
     final milesLeft =
         dueMileage == null ? null : dueMileage - car.currentMileage;
+    final estimatedMilesLeft =
+        dueMileage == null || !hasEstimate ? null : dueMileage - baseMileage;
+    DateTime? reachedOn;
+    if (estimatedMilesLeft != null && estimatedMilesLeft <= 0) {
+      final rate = average?.milesPerDay ?? 0;
+      final back = rate > 0 ? (-estimatedMilesLeft / rate).floor() : 0;
+      final day = _dateOnly(baseAt);
+      reachedOn = DateTime(day.year, day.month, day.day - back);
+    }
     final daysLeft =
         dueDate == null ? null : calendarDaysBetween(now, dueDate);
     final estimated = dueMileage == null
         ? null
         : estimateDateForMileage(
             targetMileage: dueMileage,
-            currentMileage: car.currentMileage,
-            currentAt: currentAt,
+            currentMileage: baseMileage,
+            currentAt: baseAt,
             average: average,
           );
     final estimatedDaysLeft =
@@ -413,13 +460,14 @@ VehicleDue computeVehicleDue(VehicleInput car, {required DateTime now}) {
     final overdue = (milesLeft != null && milesLeft <= 0) ||
         (daysLeft != null && daysLeft < 0);
     final soon = (milesLeft != null && milesLeft <= dueSoonMiles) ||
+        (estimatedMilesLeft != null && estimatedMilesLeft <= dueSoonMiles) ||
         (daysLeft != null && daysLeft <= dueSoonDays) ||
         (estimatedDaysLeft != null && estimatedDaysLeft <= dueSoonDays);
 
     double? progress;
     if (lastDone != null && interval != null) {
       if (interval.intervalMiles != null && interval.intervalMiles! > 0) {
-        progress = (car.currentMileage - lastDone.mileage) /
+        progress = (baseMileage - lastDone.mileage) /
             interval.intervalMiles!;
       } else if (dueDate != null) {
         final span = calendarDaysBetween(lastDone.date, dueDate);
@@ -444,6 +492,8 @@ VehicleDue computeVehicleDue(VehicleInput car, {required DateTime now}) {
       dueDate: dueDate,
       estimatedDate: estimated,
       milesLeft: milesLeft,
+      estimatedMilesLeft: estimatedMilesLeft,
+      estimatedReachedOn: reachedOn,
       daysLeft: daysLeft,
       estimatedDaysLeft: estimatedDaysLeft,
       estimateStale: estimated != null && (average?.stale ?? false),
@@ -581,6 +631,10 @@ const int firmDateLeadDays = 7;
 /// An estimated date gets its heads up this many days before ("a week or two").
 const int estimateLeadDays = 10;
 
+/// How long after trips pass a due mileage the "probably due now" notice
+/// keeps being planned.
+const int reachedNoticeDays = 1;
+
 /// The monthly "Update your mileage?" nudge.
 const int nudgeEveryDays = 30;
 
@@ -695,6 +749,27 @@ List<PlannedNotification> planNotifications({
           add(at(est, reminderHour), title, body, id,
               NotificationTarget.vehicle);
         }
+      }
+
+      // Trips say it has probably passed its mileage, while the typed number
+      // has not. One notice at the next 9:00, for a couple of days after the
+      // estimate crossed, then quiet (it never becomes Overdue on its own).
+      final reached = item.estimatedReachedOn;
+      if (reached != null &&
+          (item.milesLeft ?? 0) > 0 &&
+          calendarDaysBetween(reached, now) <= reachedNoticeDays) {
+        final today9 = at(now, reminderHour);
+        final when = today9.isAfter(now)
+            ? today9
+            : at(DateTime(now.year, now.month, now.day + 1), reminderHour);
+        add(
+          when,
+          '${item.serviceType} is probably due now',
+          '${car.name} has probably reached ${_miles(item.dueMileage!)}, '
+              'going by recorded trips. Check the odometer.',
+          id,
+          NotificationTarget.vehicle,
+        );
       }
     }
 

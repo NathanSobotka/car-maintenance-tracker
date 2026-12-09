@@ -66,6 +66,16 @@ class Vehicles extends Table {
   // works from day one.
   TextColumn get trackingMode => text().withDefault(const Constant('manual'))();
 
+  // The car's Bluetooth (schema 6). A drive is tracked while the phone is
+  // connected to it, when trackingMode is 'bluetooth'.
+  TextColumn get bluetoothName => text().nullable()();
+  TextColumn get bluetoothAddress => text().nullable()();
+
+  // Trip miles are multiplied by this. Learned from typed odometer readings,
+  // kept between 0.95 and 1.05 (schema 6). Null learnedAt: never learned.
+  RealColumn get gpsCalibration => real().withDefault(const Constant(1.0))();
+  DateTimeColumn get gpsCalibrationLearnedAt => dateTime().nullable()();
+
   // Set when the car is sold or otherwise no longer owned. The car is hidden
   // from the main list but its history is kept. Null means still owned.
   DateTimeColumn get soldDate => dateTime().nullable()();
@@ -219,4 +229,37 @@ class Recalls extends Table {
   List<Set<Column>> get uniqueKeys => [
         {vehicleId, campaignNumber},
       ];
+}
+
+/// One drive measured with GPS while the phone was connected to the car.
+/// Added in schema version 6. [eventId] comes from the tracking side and is
+/// unique, so importing the same drive twice cannot count it twice.
+class Trips extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get vehicleId =>
+      integer().references(Vehicles, #id, onDelete: KeyAction.cascade)();
+  TextColumn get eventId => text().unique()();
+  DateTimeColumn get startedAt => dateTime()();
+  DateTimeColumn get endedAt => dateTime()();
+
+  /// What GPS measured, before the car's calibration.
+  RealColumn get rawMiles => real()();
+
+  /// A test trip from Settings. Shown, never counted.
+  BoolColumn get isTest => boolean().withDefault(const Constant(false))();
+}
+
+/// Where a car was parked, saved when the phone left its Bluetooth. Added in
+/// schema version 6. Only the newest 10 per car are kept.
+class ParkedLocations extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get vehicleId =>
+      integer().references(Vehicles, #id, onDelete: KeyAction.cascade)();
+  TextColumn get eventId => text().unique()();
+  RealColumn get latitude => real()();
+  RealColumn get longitude => real()();
+
+  /// The GPS fix's 68 percent radius, or null when unknown.
+  RealColumn get accuracyMeters => real().nullable()();
+  DateTimeColumn get parkedAt => dateTime()();
 }

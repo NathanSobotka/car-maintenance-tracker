@@ -8,6 +8,7 @@ import 'features/garage/garage_models.dart';
 import 'features/garage/garage_repository.dart';
 import 'notifications/reminder_notifier.dart';
 import 'services/lookups.dart';
+import 'services/tracking.dart';
 
 /// Holds the latest garage data so every screen reads one shared copy instead
 /// of each opening its own database query.
@@ -42,6 +43,9 @@ class AppScope extends InheritedWidget {
     required this.receipts,
     required this.notifier,
     required this.lookups,
+    required this.tracking,
+    required this.trackingPermissions,
+    required this.activeTrip,
     required this.notificationTaps,
     required super.child,
   });
@@ -53,6 +57,14 @@ class AppScope extends InheritedWidget {
 
   /// VIN decode, fuel economy and recall lookups.
   final Lookups lookups;
+
+  /// The Kotlin trip tracking side, and the permissions it needs.
+  final TrackingBridge tracking;
+  final TrackingPermissions trackingPermissions;
+
+  /// The drive being measured now, or null. Refreshed when the app opens and
+  /// when the tracking side says something changed.
+  final ValueNotifier<ActiveTrip?> activeTrip;
 
   /// The payload of a tapped notification, for the shell to act on. Set back
   /// to null once handled.
@@ -70,5 +82,6 @@ class AppScope extends InheritedWidget {
       garage != oldWidget.garage ||
       receipts != oldWidget.receipts ||
       notifier != oldWidget.notifier ||
-      lookups != oldWidget.lookups;
+      lookups != oldWidget.lookups ||
+      tracking != oldWidget.tracking;
 }

@@ -10,6 +10,7 @@ import 'package:car_vitals/ui/theme/app_theme.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'fake_tracking.dart';
 import 'fake_web.dart';
 import 'package:material_ui/material_ui.dart' show AppLifecycleState, BottomSheet, Brightness, Color, EditableText, Icons, Scrollable, Switch, Text, ThemeMode;
 
@@ -76,6 +77,8 @@ void main() {
   late FakeReceiptStorage storage;
   late FakeNotifier notifier;
   late FakeWeb web;
+  late FakeTracking tracking;
+  late FakePermissions permissions;
 
   // The Civic's last oil change, 30 days ago, so nothing depends on today's
   // date.
@@ -138,6 +141,7 @@ void main() {
     WidgetTester tester, {
     bool withCars = true,
     void Function(FakeWeb web)? configureWeb,
+    void Function(FakeTracking tracking)? configureTracking,
   }) async {
     // The mockup size: 390 by 844 logical pixels.
     tester.view.physicalSize = const Size(390, 844);
@@ -148,12 +152,17 @@ void main() {
     notifier = FakeNotifier();
     web = FakeWeb();
     configureWeb?.call(web);
+    tracking = FakeTracking();
+    configureTracking?.call(tracking);
+    permissions = FakePermissions();
     await tester.pumpWidget(
       CarVitalsApp(
         db: db,
         receipts: storage,
         notifier: notifier,
         lookups: web.lookupsFor(db),
+        tracking: tracking,
+        trackingPermissions: permissions,
       ),
     );
     await tester.pumpAndSettle();
@@ -995,6 +1004,8 @@ void main() {
         receipts: FakeReceiptStorage(),
         notifier: FakeNotifier(),
         lookups: FakeWeb().lookupsFor(db),
+        tracking: FakeTracking(),
+        trackingPermissions: FakePermissions(),
         initialThemeMode: ThemeMode.dark,
       ));
       // The very first frame is already dark, before any data has loaded.

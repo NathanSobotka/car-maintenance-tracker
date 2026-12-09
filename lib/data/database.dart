@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
+import '../logic/trip_math.dart' show learnCalibration;
 import 'catalog_seeder.dart';
 import 'default_schedule.dart';
 import 'tables.dart';
@@ -22,6 +23,8 @@ part 'database.g.dart'; // made by: dart run build_runner build
     AppSettings,
     VehicleSpecs,
     Recalls,
+    Trips,
+    ParkedLocations,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -31,7 +34,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -79,6 +82,15 @@ class AppDatabase extends _$AppDatabase {
           if (from < 5) {
             await m.createTable(vehicleSpecs);
             await m.createTable(recalls);
+          }
+          // Version 6: Bluetooth trip tracking, calibration and parking.
+          if (from < 6) {
+            await m.addColumn(vehicles, vehicles.bluetoothName);
+            await m.addColumn(vehicles, vehicles.bluetoothAddress);
+            await m.addColumn(vehicles, vehicles.gpsCalibration);
+            await m.addColumn(vehicles, vehicles.gpsCalibrationLearnedAt);
+            await m.createTable(trips);
+            await m.createTable(parkedLocations);
           }
         },
         beforeOpen: (details) async {
@@ -145,6 +157,8 @@ class AppDatabase extends _$AppDatabase {
           appSettings,
           vehicleSpecs,
           recalls,
+          trips,
+          parkedLocations,
         ]),
       );
 
@@ -201,16 +215,111 @@ class AppDatabase extends _$AppDatabase {
     DateTime? readAt,
   }) =>
       transaction(() async {
+        final at = readAt ?? DateTime.now();
+        await _learnCalibration(vehicleId, mileage, at);
         await into(mileageReadings).insert(
           MileageReadingsCompanion.insert(
             vehicleId: vehicleId,
             mileage: mileage,
-            readAt: readAt ?? DateTime.now(),
+            readAt: at,
           ),
         );
         await (update(vehicles)..where((t) => t.id.equals(vehicleId)))
             .write(VehiclesCompanion(currentMileage: Value(mileage)));
       });
+
+  /// A typed odometer reading for a car in Bluetooth mode: compares the miles
+  /// since the previous reading with the GPS miles of the trips between them,
+  /// and updates the car's calibration when they agree closely enough
+  /// (`learnCalibration`).
+  Future<void> _learnCalibration(int vehicleId, int mileage, DateTime at) async {
+    final car = await vehicleById(vehicleId);
+    if (car == null || car.trackingMode != 'bluetooth') return;
+    final previous = await (select(mileageReadings)
+          ..where((t) => t.vehicleId.equals(vehicleId) & t.readAt.isSmallerThanValue(at))
+          ..orderBy([(t) => OrderingTerm.desc(t.readAt)])
+          ..limit(1))
+        .getSingleOrNull();
+    if (previous == null) return;
+    final between = await (select(trips)
+          ..where((t) =>
+              t.vehicleId.equals(vehicleId) &
+              t.isTest.equals(false) &
+              t.startedAt.isBiggerOrEqualValue(previous.readAt) &
+              t.endedAt.isSmallerOrEqualValue(at)))
+        .get();
+    final raw = between.fold<double>(0, (sum, t) => sum + t.rawMiles);
+    final learned = learnCalibration(
+      current: car.gpsCalibration,
+      typedMiles: mileage - previous.mileage,
+      rawMiles: raw,
+    );
+    if (learned == null) return;
+    await (update(vehicles)..where((t) => t.id.equals(vehicleId))).write(
+      VehiclesCompanion(
+        gpsCalibration: Value(learned),
+        gpsCalibrationLearnedAt: Value(at),
+      ),
+    );
+  }
+
+  // Trips and parking.
+
+  Future<List<Trip>> allTrips() =>
+      (select(trips)..orderBy([(t) => OrderingTerm.desc(t.startedAt)])).get();
+
+  Future<List<ParkedLocation>> allParking() =>
+      (select(parkedLocations)..orderBy([(t) => OrderingTerm.desc(t.parkedAt)])).get();
+
+  /// Saves what the tracking side measured. An event already saved is
+  /// skipped, and an event for a car that is gone is dropped. Keeps the
+  /// newest [keepParking] parking spots per car.
+  Future<void> importTracking({
+    required List<TripsCompanion> newTrips,
+    required List<ParkedLocationsCompanion> newParking,
+    int keepParking = 10,
+  }) =>
+      transaction(() async {
+        final ids = {for (final v in await select(vehicles).get()) v.id};
+        for (final t in newTrips) {
+          if (!ids.contains(t.vehicleId.value)) continue;
+          await into(trips).insert(t, mode: InsertMode.insertOrIgnore);
+        }
+        final touched = <int>{};
+        for (final p in newParking) {
+          if (!ids.contains(p.vehicleId.value)) continue;
+          await into(parkedLocations).insert(p, mode: InsertMode.insertOrIgnore);
+          touched.add(p.vehicleId.value);
+        }
+        for (final id in touched) {
+          final spots = await (select(parkedLocations)
+                ..where((t) => t.vehicleId.equals(id))
+                ..orderBy([(t) => OrderingTerm.desc(t.parkedAt)]))
+              .get();
+          for (final old in spots.skip(keepParking)) {
+            await (delete(parkedLocations)..where((t) => t.id.equals(old.id))).go();
+          }
+        }
+      });
+
+  Future<void> deleteTrip(int id) =>
+      (delete(trips)..where((t) => t.id.equals(id))).go();
+
+  /// Links a car to its Bluetooth (or unlinks it with nulls) and sets how
+  /// its mileage is kept.
+  Future<void> setTracking(
+    int vehicleId, {
+    required String trackingMode,
+    String? bluetoothName,
+    String? bluetoothAddress,
+  }) =>
+      (update(vehicles)..where((t) => t.id.equals(vehicleId))).write(
+        VehiclesCompanion(
+          trackingMode: Value(trackingMode),
+          bluetoothName: Value(bluetoothName),
+          bluetoothAddress: Value(bluetoothAddress),
+        ),
+      );
 
   /// The newest reading for each car, keyed by vehicle id.
   Future<Map<int, MileageReading>> latestReadings() async {

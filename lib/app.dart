@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,6 +20,8 @@ import 'services/epa_service.dart';
 import 'services/lookups.dart';
 import 'services/nhtsa_service.dart';
 import 'services/recall_service.dart';
+import 'services/device_permissions.dart';
+import 'services/tracking.dart';
 import 'ui/theme/app_theme.dart';
 import 'ui/widgets/app_bottom_bar.dart';
 
@@ -28,6 +32,8 @@ class CarVitalsApp extends StatefulWidget {
     this.receipts,
     this.notifier,
     this.lookups,
+    this.tracking,
+    this.trackingPermissions,
     this.initialThemeMode = ThemeMode.system,
   });
 
@@ -41,6 +47,10 @@ class CarVitalsApp extends StatefulWidget {
 
   /// Null uses the real NHTSA and EPA services. Tests pass fakes.
   final Lookups? lookups;
+
+  /// Null uses the Kotlin tracking side and the phone's permissions.
+  final TrackingBridge? tracking;
+  final TrackingPermissions? trackingPermissions;
 
   /// The saved theme, read before the first frame.
   final ThemeMode initialThemeMode;
@@ -66,6 +76,13 @@ class _CarVitalsAppState extends State<CarVitalsApp>
         recalls: RecallService(widget.db, NhtsaService()),
       );
   bool _recallsRunning = false;
+  late final TrackingBridge _tracking = widget.tracking ?? ChannelTrackingBridge();
+  late final TrackingPermissions _trackingPermissions =
+      widget.trackingPermissions ?? DeviceTrackingPermissions();
+  final ValueNotifier<ActiveTrip?> _activeTrip = ValueNotifier<ActiveTrip?>(null);
+  StreamSubscription<void>? _trackingEvents;
+  String? _linksSent;
+  bool _importing = false;
 
   /// Cars already asked about since the app last came to the front, so a
   /// failure (offline) does not retry on every change to the data.
@@ -82,6 +99,8 @@ class _CarVitalsAppState extends State<CarVitalsApp>
     WidgetsBinding.instance.addObserver(this);
     _garage.addListener(_onGarageChanged);
     _startNotifications();
+    _trackingEvents = _tracking.eventsReady.listen((_) => _syncTracking());
+    _syncTracking();
   }
 
   Future<void> _startNotifications() async {
@@ -116,6 +135,7 @@ class _CarVitalsAppState extends State<CarVitalsApp>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      _syncTracking();
       _recallsTried.clear();
       _checkRecalls();
     }
@@ -150,11 +170,48 @@ class _CarVitalsAppState extends State<CarVitalsApp>
     }
   }
 
+  /// Saves finished trips and parking spots from the tracking side, and
+  /// refreshes the drive in progress. Never throws: tracking must not break
+  /// the app.
+  Future<void> _syncTracking() async {
+    if (_importing) return;
+    _importing = true;
+    try {
+      await importTrackingEvents(widget.db, _tracking);
+      _activeTrip.value = await _tracking.activeTrip();
+    } catch (e) {
+      debugPrint('CarVitals: tracking sync failed: $e');
+    } finally {
+      _importing = false;
+    }
+  }
+
+  /// Tells the tracking side which Bluetooth devices belong to which car:
+  /// owned cars in Bluetooth mode with a device picked. Sent only on change.
+  Future<void> _sendLinks() async {
+    final data = _garage.data;
+    if (data == null) return;
+    final links = [
+      for (final v in data.vehicles)
+        if (v.row.trackingMode == 'bluetooth' && v.row.bluetoothAddress != null)
+          TrackingLink(address: v.row.bluetoothAddress!, vehicleId: v.id, name: v.shortName),
+    ];
+    final signature = links.map((l) => '${l.address}|${l.vehicleId}|${l.name}').join(';');
+    if (signature == _linksSent) return;
+    try {
+      await _tracking.setLinks(links);
+      _linksSent = signature;
+    } catch (e) {
+      debugPrint('CarVitals: could not send Bluetooth links: $e');
+    }
+  }
+
   void _onGarageChanged() {
     final mode = _garage.data?.themeMode;
     if (mode != null && mode != _mode) setState(() => _mode = mode);
     _reschedule();
     _checkRecalls();
+    _sendLinks();
   }
 
   Brightness get _brightness => switch (_mode) {
@@ -178,6 +235,8 @@ class _CarVitalsAppState extends State<CarVitalsApp>
     _scheduler.dispose();
     _garage.dispose();
     _taps.dispose();
+    _trackingEvents?.cancel();
+    _activeTrip.dispose();
     super.dispose();
   }
 
@@ -192,6 +251,9 @@ class _CarVitalsAppState extends State<CarVitalsApp>
       receipts: _receipts,
       notifier: _notifier,
       lookups: _lookups,
+      tracking: _tracking,
+      trackingPermissions: _trackingPermissions,
+      activeTrip: _activeTrip,
       notificationTaps: _taps,
       child: MaterialApp(
         title: 'CarVitals',

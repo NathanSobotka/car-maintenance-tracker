@@ -10,6 +10,8 @@ VehicleInput car({
   List<IntervalInput> intervals = const [],
   List<ServiceInput> services = const [],
   List<CustomReminderInput> custom = const [],
+  int? estimated,
+  DateTime? estimatedAt,
 }) =>
     VehicleInput(
       id: id,
@@ -18,6 +20,8 @@ VehicleInput car({
       intervals: intervals,
       services: services,
       customReminders: custom,
+      estimatedMileage: estimated,
+      estimatedAt: estimatedAt,
     );
 
 void main() {
@@ -641,6 +645,117 @@ void main() {
       for (var i = 1; i < plan.length; i++) {
         expect(plan[i].at.isBefore(plan[i - 1].at), isFalse);
       }
+    });
+  });
+  group('trip estimate (Phase 7)', () {
+    final now = DateTime(2026, 12, 9, 12);
+    // Typed 48,000 on Nov 9 and 48,750 on Dec 1 (22 days: about 34 mi a day).
+    final readings = [r(48000, DateTime(2026, 11, 9)), r(48750, DateTime(2026, 12, 1))];
+    const oil = IntervalInput(id: 1, serviceType: 'Oil change', intervalMiles: 5000);
+    final lastOil = ServiceInput(serviceType: 'Oil change', date: DateTime(2026, 6, 1), mileage: 44000);
+
+    DueItem oilItem({int? estimated, DateTime? at}) => computeVehicleDue(
+          car(
+            current: 48750,
+            readings: readings,
+            intervals: const [oil],
+            services: [lastOil],
+            estimated: estimated,
+            estimatedAt: at,
+          ),
+          now: now,
+        ).items.single;
+
+    test('without trips nothing changes', () {
+      final item = oilItem();
+      expect(item.milesLeft, 250);
+      expect(item.estimatedMilesLeft, isNull);
+      expect(item.urgency, Urgency.dueSoon);
+    });
+
+    test('trips move Due soon and the date, never Overdue', () {
+      final item = oilItem(estimated: 49020, at: DateTime(2026, 12, 8, 18));
+      expect(item.milesLeft, 250, reason: 'the firm number is unchanged');
+      expect(item.estimatedMilesLeft, -20);
+      expect(item.urgency, Urgency.dueSoon, reason: 'an estimate never makes it overdue');
+      expect(item.estimatedDate, isNull);
+      expect(item.estimatedReachedOn, isNotNull);
+      expect(item.progress, 1.0);
+    });
+
+    test('an estimate below the typed number is ignored', () {
+      final item = oilItem(estimated: 48700, at: DateTime(2026, 12, 8));
+      expect(item.estimatedMilesLeft, isNull);
+      expect(item.milesLeft, 250);
+    });
+
+    test('an estimate older than the newest typed reading is ignored', () {
+      final item = oilItem(estimated: 48900, at: DateTime(2026, 11, 30));
+      expect(item.estimatedMilesLeft, isNull);
+    });
+
+    test('the estimated date counts from the estimate', () {
+      // Far from due: interval 5,000 from 48,000 is 53,000.
+      final last = ServiceInput(serviceType: 'Oil change', date: DateTime(2026, 11, 1), mileage: 48000);
+      DueItem item(int? est) => computeVehicleDue(
+            car(
+              current: 48750,
+              readings: readings,
+              intervals: const [oil],
+              services: [last],
+              estimated: est,
+              estimatedAt: est == null ? null : DateTime(2026, 12, 8),
+            ),
+            now: now,
+          ).items.single;
+      final typedOnly = item(null);
+      final withTrips = item(49000);
+      expect(withTrips.estimatedMilesLeft, 4000);
+      expect(withTrips.estimatedDate!.isBefore(typedOnly.estimatedDate!), isTrue);
+      expect(withTrips.urgency, Urgency.ok);
+    });
+
+    test('"probably due now" is notified once, at the next 9:00', () {
+      final due = computeVehicleDue(
+        car(
+          current: 48750,
+          readings: readings,
+          intervals: const [oil],
+          services: [lastOil],
+          estimated: 49020,
+          estimatedAt: DateTime(2026, 12, 9, 8),
+        ),
+        now: now,
+      );
+      final plan = planNotifications(
+        vehicles: [VehicleNotifyInput(name: 'Rogue', due: due, manualMileage: false)],
+        now: now,
+        nudgeEnabled: true,
+      );
+      final notice = plan.where((n) => n.title == 'Oil change is probably due now').toList();
+      expect(notice, hasLength(1));
+      expect(notice.single.at, DateTime(2026, 12, 10, 9));
+      expect(notice.single.body, contains('49,000 mi'));
+    });
+
+    test('the notice stops a couple of days after the crossing', () {
+      final due = computeVehicleDue(
+        car(
+          current: 48750,
+          readings: readings,
+          intervals: const [oil],
+          services: [lastOil],
+          estimated: 49020,
+          estimatedAt: DateTime(2026, 12, 2),
+        ),
+        now: now,
+      );
+      final plan = planNotifications(
+        vehicles: [VehicleNotifyInput(name: 'Rogue', due: due, manualMileage: false)],
+        now: now,
+        nudgeEnabled: true,
+      );
+      expect(plan.where((n) => n.title.contains('probably due now')), isEmpty);
     });
   });
 }
