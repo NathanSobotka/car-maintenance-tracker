@@ -56,7 +56,7 @@ class WidgetCard extends StatelessWidget {
           ),
         );
       case WidgetCardStyle.liquid:
-        bg = CustomPaint(painter: _LiquidPainter(look.radius, look.fill, p.isDark));
+        bg = CustomPaint(painter: _LiquidPainter(look.radius, look.fill, p.isDark, look.tint));
       case WidgetCardStyle.clear:
         bg = const SizedBox.shrink();
     }
@@ -77,18 +77,19 @@ class WidgetCard extends StatelessWidget {
 /// Clear glass: a low fill, a rim brighter at the top left, a soft inner
 /// glow and a faint shine across the top third.
 class _LiquidPainter extends CustomPainter {
-  _LiquidPainter(this.radius, this.fill, this.dark);
+  _LiquidPainter(this.radius, this.fill, this.dark, this.tint);
 
   final double radius;
   final double fill;
   final bool dark;
+  final Color? tint;
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
     final rrect = RRect.fromRectAndRadius(rect, Radius.circular(radius));
-    final base = dark ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
-    canvas.drawRRect(rrect, Paint()..color = base.withValues(alpha: dark ? fill : fill * 0.35));
+    final base = tint ?? (dark ? const Color(0xFFFFFFFF) : const Color(0xFF000000));
+    canvas.drawRRect(rrect, Paint()..color = base.withValues(alpha: tint != null || dark ? fill : fill * 0.35));
     // Shine over the top third.
     canvas.save();
     canvas.clipRRect(rrect);
@@ -127,5 +128,5 @@ class _LiquidPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_LiquidPainter old) =>
-      old.radius != radius || old.fill != fill || old.dark != dark;
+      old.radius != radius || old.fill != fill || old.dark != dark || old.tint != tint;
 }

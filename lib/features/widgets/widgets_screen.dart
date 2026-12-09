@@ -105,6 +105,15 @@ class _WidgetsScreenState extends State<WidgetsScreen> {
                     selected: _look.style,
                     onPick: (s) => setState(() => _look = _look.copyWith(style: s)),
                   ),
+                  const _Label('Color'),
+                  _Swatches(
+                    selected: _look.tint,
+                    onPick: (c) => setState(
+                      () => _look = c == null
+                          ? _look.copyWith(clearTint: true)
+                          : _look.copyWith(tint: c),
+                    ),
+                  ),
                   const _Label('Theme'),
                   _Chips<bool>(
                     values: const [true, false],
@@ -139,6 +148,59 @@ class _WidgetsScreenState extends State<WidgetsScreen> {
               ],
             );
           },
+        ),
+      ),
+    );
+  }
+}
+
+/// The brand colors as card colors, or "Theme" for none.
+class _Swatches extends StatelessWidget {
+  const _Swatches({required this.selected, required this.onPick});
+
+  final Color? selected;
+  final ValueChanged<Color?> onPick;
+
+  static const _colors = <(String, Color)>[
+    ('Camel', Color(0xFFAF9164)),
+    ('Ivory Mist', Color(0xFFF7F3E3)),
+    ('Silver', Color(0xFFB3B6B7)),
+    ('Molten Lava', Color(0xFF6F1A07)),
+    ('Dark Coffee', Color(0xFF2B2118)),
+  ];
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: 10,
+    runSpacing: 10,
+    children: [
+      _dot(context, 'Theme', null, selected == null),
+      for (final (name, c) in _colors) _dot(context, name, c, selected == c),
+    ],
+  );
+
+  Widget _dot(BuildContext context, String name, Color? c, bool on) {
+    return Semantics(
+      label: name,
+      selected: on,
+      button: true,
+      child: PressFeedback(
+        onTap: () => onPick(c),
+        child: Container(
+          width: AppSpace.minTap,
+          height: AppSpace.minTap,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: c ?? AppColors.surface,
+            border: Border.all(
+              color: on ? AppColors.primary : AppColors.border,
+              width: on ? 3 : AppSpace.borderWidth,
+            ),
+          ),
+          child: c == null
+              ? Text('Auto', style: AppText.caption.copyWith(fontSize: 10))
+              : null,
         ),
       ),
     );
