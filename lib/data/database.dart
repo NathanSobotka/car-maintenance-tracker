@@ -639,6 +639,15 @@ class AppDatabase extends _$AppDatabase {
   Future<void> setSetting(String key, String value) => into(appSettings)
       .insertOnConflictUpdate(AppSettingsCompanion.insert(key: key, value: value));
 
+  /// Every setting whose key starts with [prefix], key to value.
+  Future<Map<String, String>> settingsWithPrefix(String prefix) async {
+    final rows = await (select(appSettings)..where((t) => t.key.like('${prefix.replaceAll('%', r'\%').replaceAll('_', r'\_')}%', escapeChar: r'\'))).get();
+    return {for (final r in rows) r.key: r.value};
+  }
+
+  Future<void> deleteSetting(String key) =>
+      (delete(appSettings)..where((t) => t.key.equals(key))).go();
+
   Stream<List<ServiceRecord>> watchServiceRecords(int vehicleId) =>
       (select(serviceRecords)
             ..where((t) => t.vehicleId.equals(vehicleId))

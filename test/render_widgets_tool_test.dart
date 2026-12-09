@@ -3,6 +3,7 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:car_vitals/widgets_home/home_widgets.dart';
 import 'package:car_vitals/widgets_home/widget_catalog.dart';
 import 'package:car_vitals/widgets_home/widget_look.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
@@ -49,6 +50,15 @@ void main() {
           ),
         );
         await tester.pump();
+        if (!empty && dark) {
+          // One picture per design, for the Android widget picker previews.
+          for (final k in widgetKinds) {
+            final bytes = await tester.runAsync(
+              () => renderWidgetPng(k.build(sample(), const WidgetLook()), Size(k.width, k.height), pixelRatio: 2),
+            );
+            File('$out/kind_${k.id}.png').writeAsBytesSync(bytes!);
+          }
+        }
         final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
         await tester.runAsync(() async {
           final img = await boundary.toImage(pixelRatio: 2);

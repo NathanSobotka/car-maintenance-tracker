@@ -2,4 +2,6 @@
 <resources>
     <!-- Dark Coffee, the dark theme background. -->
     <color name="launch_background">#2B2118</color>
+    <color name="widget_empty_background">#2B2118</color>
+    <color name="widget_empty_text">#F7F3E3</color>
 </resources>

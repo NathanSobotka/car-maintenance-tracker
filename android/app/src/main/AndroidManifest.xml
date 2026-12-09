@@ -65,6 +65,43 @@
             android:name=".TripService"
             android:exported="false"
             android:foregroundServiceType="location" />
+        <!-- Home screen widgets (HomeWidgets.kt). -->
+        <receiver android:name=".CarWidget4x2" android:exported="true" android:label="@string/widget_4x2">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/car_widget_4x2"/>
+        </receiver>
+        <receiver android:name=".CarWidget4x1" android:exported="true" android:label="@string/widget_4x1">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/car_widget_4x1"/>
+        </receiver>
+        <receiver android:name=".CarWidget2x2" android:exported="true" android:label="@string/widget_2x2">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/car_widget_2x2"/>
+        </receiver>
+        <receiver android:name=".CarWidget2x3" android:exported="true" android:label="@string/widget_2x3">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/car_widget_2x3"/>
+        </receiver>
+        <receiver android:name=".WidgetPinnedReceiver" android:exported="false"/>
+        <activity
+            android:name=".WidgetConfigureActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/>
+            </intent-filter>
+        </activity>
         <receiver android:name=".BluetoothReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.bluetooth.device.action.ACL_CONNECTED"/>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">CarVitals widget</string>
+    <string name="widget_setup">Tap to set up this CarVitals widget</string>
+    <string name="widget_4x2">Wide, 4 by 2</string>
+    <string name="widget_4x1">Strip, 4 by 1</string>
+    <string name="widget_2x2">Square, 2 by 2</string>
+    <string name="widget_2x3">Tall, 2 by 3</string>
+    <string name="widget_4x2_info">Service health, Spending, Today\'s drives, Car first, Parked map, Driving streak or Service timeline</string>
+    <string name="widget_4x1_info">Odometer, Quick actions or Next service bar</string>
+    <string name="widget_2x2_info">Countdown, Recall alert, Oil gauge, Checklist, Cost per mile or Next big service</string>
+    <string name="widget_2x3_info">Car portrait</string>
+</resources>

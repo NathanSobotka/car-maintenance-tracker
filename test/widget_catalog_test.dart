@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:car_vitals/features/garage/garage_models.dart';
 import 'package:car_vitals/ui/theme/app_theme.dart';
+import 'package:car_vitals/widgets_home/home_widgets.dart';
 import 'package:car_vitals/widgets_home/widget_catalog.dart';
 import 'package:car_vitals/widgets_home/widget_data.dart';
 import 'package:car_vitals/widgets_home/widget_look.dart';
@@ -75,6 +78,53 @@ WidgetData sample({bool empty = false}) {
 }
 
 void main() {
+  testWidgets('a widget is drawn off screen to a PNG at its pixel density', (tester) async {
+    final kind = widgetKindById('gauge')!;
+    final bytes = await tester.runAsync(
+      () => renderWidgetPng(kind.build(sample(), const WidgetLook()), Size(kind.width, kind.height), pixelRatio: 2),
+    );
+    expect(bytes, isNotNull);
+    // PNG signature, then the width and height in the IHDR chunk.
+    expect(bytes!.sublist(1, 4), [0x50, 0x4E, 0x47]);
+    int be(int at) => (bytes[at] << 24) | (bytes[at + 1] << 16) | (bytes[at + 2] << 8) | bytes[at + 3];
+    expect(be(16), 340);
+    expect(be(20), 340);
+  });
+
+  test('saved settings survive a round trip and bad ones are ignored', () {
+    const c = HomeWidgetConfig(
+      kind: 'spending',
+      vehicleId: 4,
+      style: WidgetCardStyle.frosted,
+      theme: ThemeMode.light,
+      tint: Color(0xFFAF9164),
+      opacity: 0.7,
+      radius: 36,
+    );
+    final back = HomeWidgetConfig.fromJson(jsonEncode(c.toJson()))!;
+    expect(back.kind, 'spending');
+    expect(back.vehicleId, 4);
+    expect(back.style, WidgetCardStyle.frosted);
+    expect(back.theme, ThemeMode.light);
+    expect(back.tint, const Color(0xFFAF9164));
+    expect(back.opacity, 0.7);
+    expect(back.radius, 36);
+    expect(HomeWidgetConfig.fromJson('{"kind":"gone"}'), isNull);
+    expect(HomeWidgetConfig.fromJson('not json'), isNull);
+  });
+
+  test('every size has designs, and taps match what each widget shows', () {
+    expect(HomeWidgetService.kindsOfSize('4x2').length, 7);
+    expect(HomeWidgetService.kindsOfSize('4x1').length, 3);
+    expect(HomeWidgetService.kindsOfSize('2x2').length, 6);
+    expect(HomeWidgetService.kindsOfSize('2x3').length, 1);
+    expect(widgetTapsFor('recall', 2).tap, 'recalls:2');
+    expect(widgetTapsFor('parked', 2).tap, 'parked:2');
+    expect(widgetTapsFor('odometer', 2).tap, 'updateMileage:2');
+    expect(widgetTapsFor('actions', 2).actions, ['log:2', 'updateMileage:2', 'parked:2', 'recalls:2']);
+    expect(widgetTapsFor('gauge', 2).tap, 'vehicle:2');
+  });
+
   test('there are 17 widgets with unique ids', () {
     expect(widgetKinds.length, 17);
     expect({for (final k in widgetKinds) k.id}.length, 17);

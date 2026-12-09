@@ -9,7 +9,10 @@ import 'data/receipt_storage.dart';
 import 'features/garage/garage_repository.dart';
 import 'features/garage/home_screen.dart';
 import 'features/garage/update_mileage_sheet.dart';
+import 'features/garage/add_service_screen.dart';
 import 'features/garage/vehicle_detail_screen.dart';
+import 'features/tracking/parking_screen.dart';
+import 'features/widgets/widgets_screen.dart';
 import 'features/reminders/reminders_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/specs/recalls_screen.dart';
@@ -25,6 +28,7 @@ import 'services/device_permissions.dart';
 import 'services/tracking.dart';
 import 'ui/theme/app_theme.dart';
 import 'ui/widgets/app_bottom_bar.dart';
+import 'widgets_home/home_widgets.dart';
 
 class CarVitalsApp extends StatefulWidget {
   const CarVitalsApp({
@@ -36,6 +40,8 @@ class CarVitalsApp extends StatefulWidget {
     this.lookups,
     this.tracking,
     this.trackingPermissions,
+    this.homeWidgetBridge,
+    this.widgetPainter,
     this.initialThemeMode = ThemeMode.system,
   });
 
@@ -56,6 +62,10 @@ class CarVitalsApp extends StatefulWidget {
   /// Null uses the Kotlin tracking side and the phone's permissions.
   final TrackingBridge? tracking;
   final TrackingPermissions? trackingPermissions;
+
+  /// Null uses the Kotlin home screen widget side. Tests pass a fake.
+  final HomeWidgetBridge? homeWidgetBridge;
+  final WidgetPainter? widgetPainter;
 
   /// The saved theme, read before the first frame.
   final ThemeMode initialThemeMode;
@@ -88,6 +98,18 @@ class _CarVitalsAppState extends State<CarVitalsApp>
       widget.trackingPermissions ?? DeviceTrackingPermissions();
   final ValueNotifier<ActiveTrip?> _activeTrip = ValueNotifier<ActiveTrip?>(null);
   StreamSubscription<void>? _trackingEvents;
+  late final HomeWidgetBridge _widgetBridge =
+      widget.homeWidgetBridge ?? ChannelHomeWidgetBridge();
+  late final HomeWidgetService _homeWidgets = HomeWidgetService(
+    db: widget.db,
+    garage: _garage,
+    bridge: _widgetBridge,
+    painter: widget.widgetPainter ?? FileWidgetPainter(),
+  );
+  StreamSubscription<void>? _widgetsChanged;
+  StreamSubscription<Map<String, Object?>>? _widgetsOpened;
+  Timer? _widgetTimer;
+  final GlobalKey<NavigatorState> _rootNavigator = GlobalKey<NavigatorState>();
   String? _linksSent;
   bool _importing = false;
 
@@ -108,6 +130,40 @@ class _CarVitalsAppState extends State<CarVitalsApp>
     _startNotifications();
     _trackingEvents = _tracking.eventsReady.listen((_) => _syncTracking());
     _syncTracking();
+    _widgetsChanged = _widgetBridge.changed.listen((_) => _homeWidgets.sync());
+    _widgetsOpened = _widgetBridge.opened.listen(_openFromWidget);
+    _startWidgets();
+  }
+
+  Future<void> _startWidgets() async {
+    try {
+      final first = await _widgetBridge.initial();
+      if (first != null && mounted) _openFromWidget(first);
+    } catch (e) {
+      debugPrint('CarVitals: widget start failed: $e');
+    }
+  }
+
+  /// A widget was tapped, or placed or reconfigured on the home screen.
+  void _openFromWidget(Map<String, Object?> m) {
+    final configure = m['configure'];
+    if (configure is int) {
+      // Wait for the widget list, so the editor knows the widget's size.
+      _homeWidgets.sync().then((_) {
+        _rootNavigator.currentState?.push(
+          WidgetEditorScreen.route(widgetId: configure, fromLauncher: true),
+        );
+      });
+      return;
+    }
+    final tap = m['tap'];
+    if (tap is String && tap.isNotEmpty) _taps.value = tap;
+  }
+
+  /// Redraws the home screen widgets shortly after the data settles.
+  void _scheduleWidgets() {
+    _widgetTimer?.cancel();
+    _widgetTimer = Timer(const Duration(milliseconds: 600), _homeWidgets.sync);
   }
 
   Future<void> _startNotifications() async {
@@ -143,6 +199,7 @@ class _CarVitalsAppState extends State<CarVitalsApp>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       _syncTracking();
+      _scheduleWidgets();
       _recallsTried.clear();
       _checkRecalls();
     }
@@ -219,6 +276,7 @@ class _CarVitalsAppState extends State<CarVitalsApp>
     _reschedule();
     _checkRecalls();
     _sendLinks();
+    _scheduleWidgets();
   }
 
   Brightness get _brightness => switch (_mode) {
@@ -243,6 +301,10 @@ class _CarVitalsAppState extends State<CarVitalsApp>
     _garage.dispose();
     _taps.dispose();
     _trackingEvents?.cancel();
+    _widgetsChanged?.cancel();
+    _widgetsOpened?.cancel();
+    _widgetTimer?.cancel();
+    _homeWidgets.dispose();
     _activeTrip.dispose();
     super.dispose();
   }
@@ -263,7 +325,10 @@ class _CarVitalsAppState extends State<CarVitalsApp>
       trackingPermissions: _trackingPermissions,
       activeTrip: _activeTrip,
       notificationTaps: _taps,
+      homeWidgets: _homeWidgets,
+      homeWidgetBridge: _widgetBridge,
       child: MaterialApp(
+        navigatorKey: _rootNavigator,
         title: 'CarVitals',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
@@ -365,6 +430,12 @@ class _AppShellState extends State<AppShell> {
       ..push(VehicleDetailScreen.route(id));
     if (parts[0] == 'recalls') {
       navigator.push(RecallsScreen.route(id));
+    }
+    if (parts[0] == 'parked') {
+      navigator.push(ParkingScreen.route(id));
+    }
+    if (parts[0] == 'log') {
+      navigator.push(AddServiceScreen.route(vehicle));
     }
     if (parts[0] == NotificationTarget.updateMileage.name) {
       WidgetsBinding.instance.addPostFrameCallback((_) {

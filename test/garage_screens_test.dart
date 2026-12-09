@@ -11,7 +11,10 @@ import 'package:car_vitals/ui/theme/app_theme.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:car_vitals/widgets_home/home_widgets.dart';
+import 'package:car_vitals/widgets_home/widget_look.dart';
 import 'fake_car_photos.dart';
+import 'fake_home_widgets.dart';
 import 'fake_tracking.dart';
 import 'fake_web.dart';
 import 'package:material_ui/material_ui.dart' show AppLifecycleState, BottomSheet, Brightness, Color, EditableText, Icons, Scrollable, Switch, Text, ThemeMode;
@@ -81,6 +84,8 @@ void main() {
   late FakeWeb web;
   late FakeTracking tracking;
   late FakeCarPhotos carPhotos;
+  late FakeHomeWidgetBridge widgets;
+  late FakeWidgetPainter painter;
   late FakePermissions permissions;
 
   // The Civic's last oil change, 30 days ago, so nothing depends on today's
@@ -146,6 +151,7 @@ void main() {
     void Function(FakeWeb web)? configureWeb,
     void Function(FakeTracking tracking)? configureTracking,
     void Function(FakeCarPhotos photos)? configurePhotos,
+    void Function(FakeHomeWidgetBridge widgets)? configureWidgets,
   }) async {
     // The mockup size: 390 by 844 logical pixels.
     tester.view.physicalSize = const Size(390, 844);
@@ -161,6 +167,9 @@ void main() {
     permissions = FakePermissions();
     carPhotos = FakeCarPhotos();
     configurePhotos?.call(carPhotos);
+    widgets = FakeHomeWidgetBridge();
+    configureWidgets?.call(widgets);
+    painter = FakeWidgetPainter();
     await tester.pumpWidget(
       CarVitalsApp(
         db: db,
@@ -170,6 +179,8 @@ void main() {
         lookups: web.lookupsFor(db),
         tracking: tracking,
         trackingPermissions: permissions,
+        homeWidgetBridge: widgets,
+        widgetPainter: painter,
       ),
     );
     await tester.pumpAndSettle();
@@ -1182,19 +1193,22 @@ void main() {
     });
   });
 
-  group('Widget looks', () {
-    testWidgets('the preview shows the car, its next service, and every style', (tester) async {
-      await pumpApp(tester);
+  group('Home screen widgets', () {
+    Future<void> openWidgets(WidgetTester tester) async {
       await tester.tap(find.text('Settings'));
       await tester.pumpAndSettle();
-      final scrollable = find.byType(Scrollable).first;
-      await tester.scrollUntilVisible(find.text('Widget looks'), 150, scrollable: scrollable);
-      await tester.tap(find.text('Widget looks'));
+      await tester.scrollUntilVisible(find.text('Your widgets'), 150, scrollable: find.byType(Scrollable).first);
+      await tester.tap(find.text('Your widgets'));
       await tester.pumpAndSettle();
+    }
 
-      expect(find.text('Home screen widgets'), findsOneWidget);
-      // The first widget draws the car's name.
-      expect(find.text('Civic'), findsWidgets);
+    testWidgets('a new widget can be designed in every style and added', (tester) async {
+      await pumpApp(tester);
+      await openWidgets(tester);
+      expect(find.text('No CarVitals widgets on your home screen yet.'), findsOneWidget);
+      await tester.tap(find.text('Design a new widget'));
+      await tester.pumpAndSettle();
+      expect(find.text('New widget'), findsOneWidget);
       for (final style in ['Opaque', 'Translucent', 'Frosted', 'Liquid glass', 'Clear']) {
         await tester.scrollUntilVisible(find.text(style), 150, scrollable: find.byType(Scrollable).first);
         await tester.tap(find.text(style));
@@ -1210,6 +1224,85 @@ void main() {
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(find.text('Opacity 18%'), 150, scrollable: find.byType(Scrollable).first);
       expect(find.text('Opacity 18%'), findsOneWidget);
+
+      await tester.scrollUntilVisible(find.text('Add to home screen'), -150, scrollable: find.byType(Scrollable).first);
+      await tester.tap(find.text('Add to home screen'));
+      await tester.pumpAndSettle();
+      expect(widgets.pins.single.$1, '4x2');
+      expect(find.textContaining('Pick where it goes'), findsOneWidget);
+
+      // The launcher places it: the pending design is given to the new id.
+      widgets.placed = [PlacedWidget(id: 41, size: '4x2', token: widgets.pins.single.$2)];
+      widgets.fireChanged();
+      await tester.pumpAndSettle();
+      final saved = HomeWidgetConfig.fromJson((await db.setting('widget:41'))!)!;
+      expect(saved.kind, 'health');
+      expect(saved.style, WidgetCardStyle.liquid);
+      expect(widgets.shown[41]?['tap'], startsWith('vehicle:'));
+      expect(painter.painted.last.$2, const Size(350, 170));
+    });
+
+    testWidgets('a placed widget can be changed later', (tester) async {
+      await pumpApp(
+        tester,
+        configureWidgets: (w) => w.placed = [const PlacedWidget(id: 7, size: '2x2')],
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      // A widget placed from the launcher gets the first design of its size.
+      expect(HomeWidgetConfig.fromJson((await db.setting('widget:7'))!)!.kind, 'countdown');
+
+      await openWidgets(tester);
+      expect(find.text('Countdown'), findsOneWidget);
+      await tester.tap(find.text('Edit'));
+      await tester.pumpAndSettle();
+      expect(find.text('Edit widget'), findsOneWidget);
+      // Only designs of the same size are offered.
+      expect(find.text('Service health'), findsNothing);
+      await tester.scrollUntilVisible(find.text('Oil gauge'), 150, scrollable: find.byType(Scrollable).first);
+      await tester.tap(find.text('Oil gauge'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Save'), -150, scrollable: find.byType(Scrollable).first);
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(HomeWidgetConfig.fromJson((await db.setting('widget:7'))!)!.kind, 'gauge');
+      expect(find.text('Oil gauge'), findsOneWidget);
+      expect(widgets.backgroundCalls, 0);
+    });
+
+    testWidgets('placing a widget from the launcher opens its editor, Save goes home', (tester) async {
+      await pumpApp(
+        tester,
+        configureWidgets: (w) {
+          w.placed = [const PlacedWidget(id: 9, size: '4x1')];
+          w.first = {'configure': 9};
+        },
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Edit widget'), findsOneWidget);
+      expect(find.text('Odometer'), findsOneWidget);
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(widgets.backgroundCalls, 1);
+    });
+
+    testWidgets('removed widgets are forgotten', (tester) async {
+      await pumpApp(tester, configureWidgets: (w) => w.placed = [const PlacedWidget(id: 3, size: '2x3')]);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(await db.setting('widget:3'), isNotNull);
+      widgets.placed = [];
+      widgets.fireChanged();
+      await tester.pumpAndSettle();
+      expect(await db.setting('widget:3'), isNull);
+    });
+
+    testWidgets('a widget tap opens the car', (tester) async {
+      await pumpApp(tester);
+      final id = (await db.select(db.vehicles).get()).first.id;
+      widgets.fireOpened({'tap': 'vehicle:$id'});
+      await tester.pumpAndSettle();
+      expect(find.text('Back to garage'), findsOneWidget);
     });
   });
 

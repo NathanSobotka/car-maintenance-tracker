@@ -10,6 +10,7 @@ import 'notifications/reminder_notifier.dart';
 import 'services/car_photo.dart';
 import 'services/lookups.dart';
 import 'services/tracking.dart';
+import 'widgets_home/home_widgets.dart';
 
 /// Holds the latest garage data so every screen reads one shared copy instead
 /// of each opening its own database query.
@@ -49,6 +50,8 @@ class AppScope extends InheritedWidget {
     required this.trackingPermissions,
     required this.activeTrip,
     required this.notificationTaps,
+    required this.homeWidgets,
+    required this.homeWidgetBridge,
     required super.child,
   });
 
@@ -72,6 +75,10 @@ class AppScope extends InheritedWidget {
   /// The payload of a tapped notification, for the shell to act on. Set back
   /// to null once handled.
   final ValueNotifier<String?> notificationTaps;
+
+  /// The home screen widgets: what is placed, their settings, and drawing.
+  final HomeWidgetService homeWidgets;
+  final HomeWidgetBridge homeWidgetBridge;
 
   static AppScope of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AppScope>();

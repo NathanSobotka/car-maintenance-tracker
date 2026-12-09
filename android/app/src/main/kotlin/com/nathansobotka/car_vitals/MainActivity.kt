@@ -18,6 +18,38 @@ import io.flutter.plugin.common.MethodChannel
  */
 class MainActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
+    private var widgetChannel: MethodChannel? = null
+
+    /** A widget tap or setup request that arrived before Dart asked. */
+    private var pendingWidget: Map<String, Any>? = null
+
+    private val widgetsReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            widgetChannel?.invokeMethod("changed", null)
+        }
+    }
+
+    override fun onCreate(savedInstanceState: android.os.Bundle?) {
+        super.onCreate(savedInstanceState)
+        pendingWidget = widgetIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        val w = widgetIntent(intent) ?: return
+        val ch = widgetChannel
+        if (ch == null) pendingWidget = w else ch.invokeMethod("open", w)
+    }
+
+    /** {"tap": payload} or {"configure": widgetId} from a widget, else null. */
+    private fun widgetIntent(intent: Intent?): Map<String, Any>? {
+        val extras = intent?.extras ?: return null
+        if (extras.containsKey(HomeWidgets.EXTRA_CONFIGURE)) {
+            return mapOf("configure" to extras.getInt(HomeWidgets.EXTRA_CONFIGURE))
+        }
+        val tap = extras.getString(HomeWidgets.EXTRA_TAP) ?: return null
+        return mapOf("tap" to tap)
+    }
 
     private val eventsReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -92,6 +124,42 @@ class MainActivity : FlutterActivity() {
                 result.error("tracking", e.message, null)
             }
         }
+        val wc = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "car_vitals/widgets")
+        widgetChannel = wc
+        wc.setMethodCallHandler { call, result ->
+            try {
+                when (call.method) {
+                    "list" -> result.success(HomeWidgets.list(this))
+                    "apply" -> {
+                        @Suppress("UNCHECKED_CAST")
+                        val items = call.argument<List<Map<String, Any?>>>("items") ?: emptyList()
+                        HomeWidgets.apply(this, items)
+                        result.success(null)
+                    }
+                    "pin" -> result.success(
+                        HomeWidgets.pin(this, call.argument<String>("size")!!, call.argument<String>("token")!!),
+                    )
+                    "initial" -> {
+                        result.success(pendingWidget)
+                        pendingWidget = null
+                    }
+                    "toBackground" -> {
+                        moveTaskToBack(true)
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            } catch (e: Exception) {
+                result.error("widgets", e.message, null)
+            }
+        }
+        val widgetFilter = IntentFilter(HomeWidgets.ACTION_CHANGED)
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(widgetsReceiver, widgetFilter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            @Suppress("UnspecifiedRegisterReceiverFlag")
+            registerReceiver(widgetsReceiver, widgetFilter)
+        }
         val filter = IntentFilter(TrackingStore.ACTION_EVENTS)
         if (Build.VERSION.SDK_INT >= 33) {
             registerReceiver(eventsReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
@@ -106,6 +174,12 @@ class MainActivity : FlutterActivity() {
             unregisterReceiver(eventsReceiver)
         } catch (_: Exception) {
         }
+        try {
+            unregisterReceiver(widgetsReceiver)
+        } catch (_: Exception) {
+        }
+        widgetChannel?.setMethodCallHandler(null)
+        widgetChannel = null
         channel?.setMethodCallHandler(null)
         channel = null
         super.cleanUpFlutterEngine(flutterEngine)

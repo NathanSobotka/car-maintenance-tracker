@@ -188,8 +188,8 @@ class _SettingsScreenState extends State<SettingsScreen>
                   onTap: () => Navigator.of(context, rootNavigator: true)
                       .push(WidgetsScreen.route()),
                   child: _Row(
-                    title: 'Widget looks',
-                    subtitle: 'Preview the five card styles',
+                    title: 'Your widgets',
+                    subtitle: 'Add, design and change home screen widgets',
                     trailing: Icon(Icons.chevron_right, color: AppColors.textMuted),
                   ),
                 ),
