@@ -50,76 +50,104 @@ To add or fix cars:
 
 For an official list of makes and models by year, the free NHTSA vPIC API (https://vpic.nhtsa.dot.gov/api) is the place to look. It is good for makes and models but weak on trims.
 
-## What to install
+## Install it on your computer and phone
 
-### On your computer
+Everything in this section runs on your own computer, not in a cloud session. The same steps are also in INSTALL.md.
 
-1. **VS Code**: https://code.visualstudio.com
-2. **Flutter SDK**: https://docs.flutter.dev/get-started/install (pick your OS, then Android)
-3. **Android SDK**: easiest way is to install Android Studio once and let it download the SDK and command line tools. You do not have to use it as your editor afterward.
-4. **Java JDK**: Android Studio bundles one, so you normally do not need a separate install.
-5. **Samsung USB driver** (Windows only): https://developer.samsung.com/android-usb-driver
+### Step 1: Get the code onto your computer
 
-Check everything with:
+Pick one.
+
+**Option A: GitHub**
+
+After the repo is pushed:
+
+```
+git clone https://github.com/YOUR_USERNAME/car-maintenance-tracker.git
+cd car-maintenance-tracker
+```
+
+**Option B: zip file**
+
+Unzip the folder somewhere easy, like your Documents folder, then open a terminal in it.
+
+### Step 2: Install the tools (one time)
+
+You need Git, VS Code, the Flutter SDK, and Android Studio (only for the Android SDK).
+
+Official links are the safest route:
+- Git: https://git-scm.com/downloads
+- VS Code: https://code.visualstudio.com
+- Flutter SDK: https://docs.flutter.dev/get-started/install (choose your OS, then Android)
+- Android Studio: https://developer.android.com/studio
+
+Optional shortcuts with a package manager (not tested here, so fall back to the links above if one fails):
+
+```
+# Windows (winget)
+winget install Git.Git
+winget install Microsoft.VisualStudioCode
+winget install Google.AndroidStudio
+
+# Mac (Homebrew)
+brew install git
+brew install --cask visual-studio-code android-studio flutter
+
+# Linux (Ubuntu or similar)
+sudo apt install git
+sudo snap install flutter --classic
+```
+
+#### Android Studio setup
+
+1. Open Android Studio once and finish the setup wizard so it downloads the Android SDK.
+2. Open Settings (or Preferences on Mac) > Languages and Frameworks > Android SDK > SDK Tools tab.
+3. Tick Android SDK Command line Tools (latest) and click Apply.
+4. Windows only: install the Samsung USB driver from https://developer.samsung.com/android-usb-driver
+
+#### VS Code extensions
+
+Open VS Code, go to the Extensions panel, and install:
+- Flutter (this also installs Dart)
+- Error Lens (optional, shows errors inline)
+
+#### Check everything
 
 ```
 flutter doctor
-```
-
-Fix anything it marks with a red X. Accept the Android licenses when asked:
-
-```
 flutter doctor --android-licenses
 ```
 
-### VS Code extensions
+Press y to accept each license. Run `flutter doctor` again and fix anything with a red X before moving on. A missing Chrome or Visual Studio warning is fine, since this app only targets Android.
 
-- **Flutter** (also installs Dart)
-- **Dart**
-- **Error Lens** (optional, shows errors inline)
-- **Pubspec Assist** (optional, makes adding packages easier)
+### Step 3: Finish the project setup (one time)
 
-## Set up this project
+Run these inside the repo folder.
 
-This repo has the database code and the catalog, but not the Flutter Android scaffolding yet. Create it inside the repo folder:
+1. Create the Android files around the existing code:
+   ```
+   flutter create . --org com.yourname --platforms android --project-name car_tracker
+   ```
+2. Add the packages:
+   ```
+   flutter pub add flutter_riverpod drift drift_flutter path_provider
+   flutter pub add flutter_local_notifications timezone flutter_timezone permission_handler image_picker intl share_plus csv
+   flutter pub add --dev drift_dev build_runner
+   ```
+3. Open pubspec.yaml and register the catalog file. Find the flutter section and make it look like this, keeping the indentation exact:
+   ```yaml
+   flutter:
+     uses-material-design: true
+     assets:
+       - assets/vehicle_catalog.json
+   ```
+4. Generate the database code:
+   ```
+   dart run build_runner build
+   ```
+   If this prints errors, copy the full text and send it to Claude so the code can be fixed. The app will not compile until this step succeeds.
 
-```
-cd car-maintenance-tracker
-flutter create . --org com.yourname --platforms android --project-name car_tracker
-code .
-```
-
-Then add the packages in the next section. Open `pubspec.yaml` and register the catalog file under the flutter section:
-
-```yaml
-flutter:
-  uses-material-design: true
-  assets:
-    - assets/vehicle_catalog.json
-```
-
-Finally generate the Drift code (needed before the app compiles, because database.g.dart is not committed):
-
-```
-dart run build_runner build
-```
-
-## Packages to add
-
-Run these inside the project folder:
-
-```
-flutter pub add flutter_riverpod
-flutter pub add drift drift_flutter path_provider
-flutter pub add flutter_local_notifications timezone flutter_timezone
-flutter pub add permission_handler
-flutter pub add image_picker
-flutter pub add intl
-flutter pub add share_plus csv
-flutter pub add --dev drift_dev build_runner
-```
-
-What each one does:
+What each package does:
 
 - **flutter_riverpod**: state management
 - **drift, drift_flutter, path_provider**: the local database and where it is stored
@@ -130,27 +158,22 @@ What each one does:
 - **share_plus, csv**: export service history
 - **drift_dev, build_runner**: generate the database code
 
-After you write your Drift tables, generate the code with:
-
-```
-dart run build_runner build
-```
-
 Use `dart run build_runner watch` to regenerate automatically while you work.
 
-## Run the app on your Samsung phone
+### Step 4: Set up your Samsung (one time)
 
-### One time phone setup
+1. Settings > About phone > Software information.
+2. Tap Build number 7 times, entering your PIN if asked.
+3. Settings > Security and privacy > Auto Blocker. Turn it off, or turn off both of these options inside it: block commands and software updates by USB cable, and block installation of unauthorized apps. If you skip this, USB debugging will say it is blocked by Auto Blocker.
+4. Settings > Developer options > turn on USB debugging.
 
-1. Open **Settings > About phone > Software information**.
-2. Tap **Build number** 7 times to turn on Developer options.
-3. Go to **Settings > Developer options** and turn on **USB debugging**.
+You can turn Auto Blocker back on after you are done. The installed app keeps working. Turn it off again whenever you install an update from your computer.
 
-### Run it
+### Step 5: Run it on the phone
 
-1. Plug the phone into your computer with a USB cable.
-2. Tap **Allow** on the "Allow USB debugging?" prompt on the phone.
-3. Check the phone shows up:
+1. Plug the phone into your computer with a data cable. Some cables only charge.
+2. Tap Allow on the "Allow USB debugging?" prompt on the phone.
+3. Check the phone is detected:
    ```
    flutter devices
    ```
@@ -158,34 +181,31 @@ Use `dart run build_runner watch` to regenerate automatically while you work.
    ```
    flutter run
    ```
-   Or press F5 in VS Code and pick your phone in the bottom right device selector.
+   Or press F5 in VS Code and pick your phone from the device selector in the bottom right. The first build takes several minutes.
 
-While it runs, press `r` in the terminal for hot reload (instant UI updates) and `R` for a full restart.
+While it runs, press r in the terminal for a hot reload and R for a full restart.
 
-### Wireless option
-
-Developer options has **Wireless debugging**. Turn it on, tap **Pair device with pairing code**, then:
+Wireless option: in Developer options, turn on Wireless debugging, tap Pair device with pairing code, then run:
 
 ```
 adb pair <ip>:<pairing port>
 adb connect <ip>:<port>
 ```
 
-### Install it for real use (no cable)
-
-Build an APK and install it:
+### Step 6: Install it so it works without the cable
 
 ```
 flutter build apk --release
-```
-
-The file ends up at `build/app/outputs/flutter-apk/app-release.apk`. Install it with the phone plugged in:
-
-```
 adb install build/app/outputs/flutter-apk/app-release.apk
 ```
 
-Or copy the APK to the phone and open it. Samsung will ask you to allow installs from that app (My Files or your browser). Say yes once.
+Or copy build/app/outputs/flutter-apk/app-release.apk to the phone and tap it. Samsung will ask you to allow installs from that app. Say yes once.
+
+If the adb command is not found, it lives in the Android SDK folder under platform-tools. Flutter's own tools work without it, so `flutter install` is another option:
+
+```
+flutter install
+```
 
 ## Set up reminders
 
@@ -249,20 +269,28 @@ lib/
   services/    notification setup, export
 ```
 
-## Handy commands
+## Troubleshooting
+
+| Problem | Fix |
+| --- | --- |
+| Phone not listed in flutter devices | Try another cable, replug, tap Allow again, or in Developer options choose Revoke USB debugging authorizations and replug |
+| USB debugging blocked by Auto Blocker | Step 4, item 3 |
+| flutter doctor says Android licenses not accepted | Run flutter doctor --android-licenses and press y |
+| flutter doctor says cmdline tools missing | Android Studio > SDK Manager > SDK Tools > Android SDK Command line Tools |
+| Build or Gradle errors after upgrading Flutter | flutter clean, then flutter pub get, then try again |
+| build_runner errors | Send the full error text to Claude |
+| Catalog is empty or missing in the app | Check the assets entry in pubspec.yaml, then uninstall the app from the phone and run it again, because the catalog is only loaded the first time the database is created |
+| Reminders late or never firing on Samsung | Settings > Apps > the app > Battery > Unrestricted, and remove it from Sleeping apps |
+
+## Quick command list
 
 | Command | What it does |
 | --- | --- |
 | flutter doctor | Checks your setup |
-| flutter devices | Lists connected phones and emulators |
-| flutter run | Runs the app on a device |
+| flutter devices | Lists connected phones |
+| flutter run | Installs a debug build and runs it |
+| dart run build_runner build | Generates database code |
 | flutter pub get | Installs packages after editing pubspec.yaml |
-| dart run build_runner build | Generates Drift code |
 | flutter build apk --release | Builds an installable APK |
 | flutter clean | Clears build files when things act weird |
-
-## Troubleshooting
-
-- **Phone not showing in flutter devices:** try another cable (some are charge only), re-accept the USB debugging prompt, or revoke USB debugging authorizations in Developer options and plug in again.
-- **Gradle or build errors after a Flutter upgrade:** run `flutter clean`, then `flutter pub get`, then try again.
-- **Reminders not firing:** check notification permission, exact alarm permission, and the Samsung battery settings above.
+| python3 tools/build_catalog.py | Rebuilds the vehicle catalog JSON after editing data/catalog.txt |
