@@ -373,8 +373,8 @@ String valueText(DueItem item, {required DateTime today}) {
     if (estLeft != null) {
       if (estLeft <= 0) return 'Probably due now';
       return est == null
-          ? 'About ${formatMiles(estLeft)}'
-          : 'About ${formatMiles(estLeft)}, ${formatDate(est, now: today)}';
+          ? '~${formatMiles(estLeft)}'
+          : '~${formatMiles(estLeft)}, ${formatDate(est, now: today)}';
     }
     return est == null
         ? formatMiles(left)

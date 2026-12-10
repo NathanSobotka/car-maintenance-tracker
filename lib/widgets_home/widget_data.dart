@@ -151,7 +151,7 @@ class WidgetData {
   /// True when [firstMilesLeft] comes from recorded trips (an estimate).
   bool get firstMilesEstimated => first?.item?.estimatedMilesLeft != null;
 
-  /// The closest reminder in a few words: "750 mi", "≈750 mi", "300 mi over",
+  /// The closest reminder in a few words: "750 mi", "~750 mi", "300 mi over",
   /// "Probably due now" or "Jun 1".
   String? get firstShort => first == null ? null : shortDueValue(first!);
   /// How urgent the closest reminder is, or null without one.
@@ -337,7 +337,7 @@ class WidgetData {
       final miles = avg.milesPerDay * day.difference(DateTime(today.year)).inDays.clamp(1, 366);
       if (miles >= 100) {
         cpm = thisYear / miles;
-        cpmDetail = '\$${NumberFormat('#,###', 'en_US').format(thisYear.round())} over ≈${NumberFormat('#,###', 'en_US').format(miles.round())} mi';
+        cpmDetail = '\$${NumberFormat('#,###', 'en_US').format(thisYear.round())} over ~${NumberFormat('#,###', 'en_US').format(miles.round())} mi';
       }
     }
 
@@ -412,7 +412,7 @@ int? milesLeftOf(ReminderSummary? r) {
 }
 
 /// A reminder's due point in a few words for a widget. An estimate from
-/// trips is marked with "≈".
+/// trips is marked with "~".
 String shortDueValue(ReminderSummary r, {DateTime? now}) {
   final i = r.item;
   if (i == null || i.notLogged) return r.valueText;
@@ -421,7 +421,7 @@ String shortDueValue(ReminderSummary r, {DateTime? now}) {
     if (firm < 0) return '${formatMiles(-firm)} over';
     if (firm == 0) return 'Due now';
     final est = i.estimatedMilesLeft;
-    if (est != null) return est <= 0 ? 'Probably due now' : '≈${formatMiles(est)}';
+    if (est != null) return est <= 0 ? 'Probably due now' : '~${formatMiles(est)}';
     return formatMiles(firm);
   }
   final d = i.dueDate;

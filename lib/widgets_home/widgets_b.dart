@@ -163,8 +163,8 @@ class GaugeWidget extends StatelessWidget {
       number = 'Now';
       caption = est ? '${r.service} probably due' : '${r.service} due';
     } else {
-      // GPS miles are an estimate (CLAUDE.md): "≈" marks it.
-      number = '${est ? '≈' : ''}${formatNumber(left)}';
+      // GPS miles are an estimate (CLAUDE.md): "~" marks it.
+      number = '${est ? '~' : ''}${formatNumber(left)}';
       caption = 'Miles until next ${r.service.toLowerCase()}';
     }
     final c = k.status(data.firstStatus ?? VehicleStatus.allCaughtUp);

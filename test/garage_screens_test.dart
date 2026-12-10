@@ -1071,7 +1071,7 @@ void main() {
       await tester.runAsync(db.close);
     });
 
-    testWidgets('widgets count down from the trip estimate, marked ≈', (tester) async {
+    testWidgets('widgets count down from the trip estimate, marked ~', (tester) async {
       await pumpApp(tester);
       await linkCivic(tester);
       final now = DateTime.now();
@@ -1086,7 +1086,7 @@ void main() {
       final typedLeft = civic.first!.item!.milesLeft!;
       expect(civic.firstMilesLeft, typedLeft - 100);
       expect(civic.firstMilesEstimated, isTrue);
-      expect(civic.firstShort, '≈${formatMiles(typedLeft - 100)}');
+      expect(civic.firstShort, '~${formatMiles(typedLeft - 100)}');
     });
 
     testWidgets('a drive in progress shows Driving now', (tester) async {
