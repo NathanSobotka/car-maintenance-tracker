@@ -163,7 +163,7 @@ Status (2026-12-09):
 
 ### Glovebox (added 2026-12-10)
 
-The History tab is now the Glovebox (DESIGN.md, screen 6). Schema 8 adds `glovebox_items`. Status: built and installed, waiting for the phone check (unlock, take a photo, upload one, reopen). Photos only: PDF files cannot be added.
+The History tab is now the Glovebox (DESIGN.md, screen 6). Schema 8 adds `glovebox_items`. Status: done, checked on the phone 2026-12-10 (unlock, take a photo, upload one, locks again). Photos only: PDF files cannot be added.
 
 ### Phase 9: Backup, export and release
 
