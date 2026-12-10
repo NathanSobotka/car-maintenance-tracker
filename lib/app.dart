@@ -118,6 +118,7 @@ class _CarVitalsAppState extends State<CarVitalsApp>
   final Set<int> _recallsTried = {};
   final ValueNotifier<String?> _taps = ValueNotifier<String?>(null);
   bool _notificationsReady = false;
+  Timer? _milestoneTimer;
 
   /// Settings key: the notification prompt has been shown once.
   static const String _askedKey = 'notifications_asked';
@@ -290,6 +291,12 @@ class _CarVitalsAppState extends State<CarVitalsApp>
     final data = _garage.data;
     if (!_notificationsReady || data == null) return;
     _scheduler.update(data.notifyInputs, nudgeEnabled: data.nudgeEnabled);
+    // The oil change countdown (250, 100, 25 mi left), after a save settles.
+    _milestoneTimer?.cancel();
+    _milestoneTimer = Timer(ReminderScheduler.debounce, () {
+      final latest = _garage.data;
+      if (latest != null) sendMileageMilestones(widget.db, _notifier, latest.notifyInputs);
+    });
     if (data.vehicles.isNotEmpty) _askOnce();
   }
 
@@ -298,6 +305,7 @@ class _CarVitalsAppState extends State<CarVitalsApp>
     WidgetsBinding.instance.removeObserver(this);
     _garage.removeListener(_onGarageChanged);
     _scheduler.dispose();
+    _milestoneTimer?.cancel();
     _garage.dispose();
     _taps.dispose();
     _trackingEvents?.cancel();

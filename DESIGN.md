@@ -438,6 +438,7 @@ As built in Phase 4 (`lib/logic/reminder_engine.dart`, pure Dart with unit tests
 - The estimated date is worked out on every load, not stored, so there is no estimatedDueDate column.
 - Due soon is within 500 mi, 30 days, or an estimated date within 30 days. Overdue comes only from firm facts (the typed mileage or a set date), never from an estimate.
 - Notifications: a firm date gets one 7 days before and one on the day, at 9:00. An estimate gets one 10 days before the estimated date (or on the day if that has passed), at 9:00. Overdue and never logged services get none. The mileage nudge comes 30 and 60 days after the latest reading, at 10:00.
+- Oil change countdown (added 2026-12-09): a notification right away when the miles left fall to 250, then 100, then 25 ("Last reminder"). Miles left use the trip estimate when it is lower, marked with "~". Each step is sent once per oil change (remembered as `milestone.*` settings); passing several at once sends only the lowest; at or past due the due notices take over. It runs when a reading is typed and after every drive, including the background refresh. Oil change only.
 - The plan is rebuilt after every change and replaces all pending notifications. Alarms are inexact, so Android may deliver a few minutes late, but they survive a reboot.
 - Services never logged show "Not logged" and get no due point until the first record. One time reminders (Add reminder) have no repeat.
 

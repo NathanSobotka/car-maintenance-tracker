@@ -801,3 +801,75 @@ List<PlannedNotification> planNotifications({
       ? plan.sublist(0, maxPlannedNotifications)
       : plan;
 }
+
+// ---------------------------------------------------------------------------
+// Oil change countdown.
+// ---------------------------------------------------------------------------
+
+/// The oil change gets a notification as the miles left fall past each of
+/// these: a first heads up, a second, and a last one.
+const List<int> oilMilestones = [250, 100, 25];
+const String oilChangeType = 'Oil change';
+
+/// One countdown notification to show now. [key] is remembered (as a setting)
+/// with [threshold], so each step is sent once per oil change.
+class MilestoneAlert {
+  const MilestoneAlert({
+    required this.key,
+    required this.threshold,
+    required this.title,
+    required this.body,
+    required this.vehicleId,
+  });
+
+  final String key;
+  final int threshold;
+  final String title;
+  final String body;
+  final int vehicleId;
+
+  String get payload => '${NotificationTarget.vehicle.name}:$vehicleId';
+}
+
+/// The countdown steps passed since the last ones sent. Miles only change
+/// when a reading is typed or a drive is saved, and both run this, so a step
+/// is caught when it happens. When several steps are passed at once (a long
+/// drive, or a reading typed after weeks), only the lowest is sent. [sent]
+/// maps a key to the lowest step already sent for it. A new oil change moves
+/// the due mileage, which makes a new key, so the countdown starts again.
+List<MilestoneAlert> milestoneAlerts({
+  required List<VehicleNotifyInput> vehicles,
+  required Map<String, int> sent,
+}) {
+  final out = <MilestoneAlert>[];
+  for (final car in vehicles) {
+    for (final item in car.due.items) {
+      if (item.serviceType != oilChangeType || item.notLogged) continue;
+      final due = item.dueMileage;
+      final typed = item.milesLeft;
+      if (due == null || typed == null) continue;
+      final est = item.estimatedMilesLeft;
+      final fromTrips = est != null && est < typed;
+      final left = fromTrips ? est : typed;
+      // At or past it: the due and overdue notices take over.
+      if (left <= 0) continue;
+      final passed = oilMilestones.where((m) => left <= m).toList();
+      if (passed.isEmpty) continue;
+      final step = passed.reduce((a, b) => a < b ? a : b);
+      final key = 'milestone.${item.vehicleId}.${item.sourceId}.$due';
+      final before = sent[key];
+      if (before != null && before <= step) continue;
+      final last = step == oilMilestones.reduce((a, b) => a < b ? a : b);
+      out.add(MilestoneAlert(
+        key: key,
+        threshold: step,
+        vehicleId: item.vehicleId,
+        title: '${car.name}: oil change in ${fromTrips ? '~' : ''}${_miles(left)}',
+        body: '${last ? 'Last reminder. ' : ''}The next oil change is due at '
+            '${_miles(due)}.${fromTrips ? ' Miles are estimated from recorded '
+                'trips, so check the odometer.' : ''}',
+      ));
+    }
+  }
+  return out;
+}

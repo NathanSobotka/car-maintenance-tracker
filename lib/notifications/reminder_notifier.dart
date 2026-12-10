@@ -6,6 +6,7 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../data/database.dart';
 import '../logic/reminder_engine.dart';
 
 /// Shows and schedules the app's notifications. An interface so tests can
@@ -33,6 +34,14 @@ abstract class ReminderNotifier {
     required String payload,
   });
 
+  /// Shows a service notification now, for the oil change countdown.
+  Future<void> showServiceAlert({
+    required int id,
+    required String title,
+    required String body,
+    required String payload,
+  });
+
   /// Schedules a test notification [delay] from now, through the same path
   /// as real reminders, so it proves alarms fire with the screen off.
   Future<void> scheduleTest(Duration delay);
@@ -41,10 +50,13 @@ abstract class ReminderNotifier {
 /// A stable id for a planned notification. Dart's String.hashCode can change
 /// between runs, so this is FNV-1a. A stable id means a rescheduled reminder
 /// replaces its own earlier copy instead of stacking up.
-int notificationIdFor(PlannedNotification n) {
+int notificationIdFor(PlannedNotification n) =>
+    stableNotificationId('${n.payload}|${n.title}|${n.at.toIso8601String()}');
+
+/// The same hash for any text, such as a countdown key.
+int stableNotificationId(String text) {
   var hash = 0x811c9dc5;
-  for (final unit in '${n.payload}|${n.title}|${n.at.toIso8601String()}'
-      .codeUnits) {
+  for (final unit in text.codeUnits) {
     hash ^= unit;
     hash = (hash * 0x01000193) & 0xffffffff;
   }
@@ -178,6 +190,23 @@ class DeviceReminderNotifier implements ReminderNotifier {
   }
 
   @override
+  Future<void> showServiceAlert({
+    required int id,
+    required String title,
+    required String body,
+    required String payload,
+  }) async {
+    if (!await areEnabled()) return;
+    await _plugin.show(
+      id: id,
+      title: title,
+      body: body,
+      notificationDetails: const NotificationDetails(android: _reminderChannel),
+      payload: payload,
+    );
+  }
+
+  @override
   Future<void> scheduleTest(Duration delay) => _plugin.zonedSchedule(
         id: _testId,
         scheduledDate: tz.TZDateTime.now(tz.local).add(delay),
@@ -243,4 +272,36 @@ class ReminderScheduler {
   }
 
   void dispose() => _debounce?.cancel();
+}
+
+/// Sends the oil change countdown steps passed since last time, and
+/// remembers them. Never throws: a notification must not break a save.
+Future<int> sendMileageMilestones(
+  AppDatabase db,
+  ReminderNotifier notifier,
+  List<VehicleNotifyInput> vehicles,
+) async {
+  try {
+    final raw = await db.settingsWithPrefix('milestone.');
+    final sent = <String, int>{};
+    for (final e in raw.entries) {
+      final v = int.tryParse(e.value);
+      if (v != null) sent[e.key] = v;
+    }
+    final alerts = milestoneAlerts(vehicles: vehicles, sent: sent);
+    for (final a in alerts) {
+      // Remember first: if showing fails, it is not retried on every change.
+      await db.setSetting(a.key, '${a.threshold}');
+      await notifier.showServiceAlert(
+        id: stableNotificationId(a.key),
+        title: a.title,
+        body: a.body,
+        payload: a.payload,
+      );
+    }
+    return alerts.length;
+  } catch (e) {
+    debugPrint('CarVitals: oil change countdown failed: $e');
+    return 0;
+  }
 }

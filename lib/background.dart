@@ -63,6 +63,7 @@ Future<void> runBackgroundRefresh({
           ..update(data.notifyInputs, nudgeEnabled: data.nudgeEnabled);
         await scheduler.flush();
         scheduler.dispose();
+        await sendMileageMilestones(db, notifier, data.notifyInputs);
       } catch (e) {
         debugPrint('CarVitals: background reschedule failed: $e');
       }

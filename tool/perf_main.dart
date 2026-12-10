@@ -30,6 +30,13 @@ class _QuietNotifier implements ReminderNotifier {
     required String payload,
   }) async {}
   @override
+  Future<void> showServiceAlert({
+    required int id,
+    required String title,
+    required String body,
+    required String payload,
+  }) async {}
+  @override
   Future<bool> requestPermission() async => true;
   @override
   Future<void> apply(List<PlannedNotification> plan) async {}

@@ -64,6 +64,18 @@ class FakeNotifier implements ReminderNotifier {
     recallAlerts.add((id: id, title: title, body: body, payload: payload));
   }
 
+  final List<({int id, String title, String body, String payload})> serviceAlerts = [];
+
+  @override
+  Future<void> showServiceAlert({
+    required int id,
+    required String title,
+    required String body,
+    required String payload,
+  }) async {
+    serviceAlerts.add((id: id, title: title, body: body, payload: payload));
+  }
+
   @override
   Future<bool> areEnabled() async => enabled;
 
