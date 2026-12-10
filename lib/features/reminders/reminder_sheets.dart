@@ -6,6 +6,7 @@ import '../../data/database.dart';
 import '../../logic/reminder_engine.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/app_buttons.dart';
+import '../../ui/widgets/swipe_away.dart';
 import '../../ui/widgets/confirm_dialog.dart';
 import '../../ui/widgets/form_fields.dart';
 import '../../ui/widgets/press_feedback.dart';
@@ -662,7 +663,9 @@ Future<void> _customReminderMenu(BuildContext context, DueItem item) async {
           SnackBar(
             // Swipe sideways to dismiss, as well as the default swipe down.
             dismissDirection: DismissDirection.horizontal,
-            content: Text('${item.serviceType} marked done.'),
+            content: SwipeAway(
+              child: Text('${item.serviceType} marked done.'),
+            ),
             duration: const Duration(seconds: 5),
             action: SnackBarAction(
               label: 'Undo',

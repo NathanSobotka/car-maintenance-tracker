@@ -6,6 +6,7 @@ import '../../data/database.dart';
 import '../../logic/trip_math.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/press_feedback.dart';
+import '../../ui/widgets/swipe_away.dart';
 import '../garage/formatters.dart';
 import '../garage/garage_models.dart';
 
@@ -132,7 +133,7 @@ class _TripCard extends StatelessWidget {
             SnackBar(
               // Swipe sideways to dismiss, as well as the default swipe down.
               dismissDirection: DismissDirection.horizontal,
-              content: const Text('Trip deleted.'),
+              content: const SwipeAway(child: Text('Trip deleted.')),
               action: SnackBarAction(
                 label: 'Undo',
                 onPressed: () => db.importTracking(

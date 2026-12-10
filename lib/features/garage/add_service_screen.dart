@@ -5,6 +5,7 @@ import '../../app_scope.dart';
 import '../../data/receipt_storage.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/app_buttons.dart';
+import '../../ui/widgets/swipe_away.dart';
 import '../../ui/widgets/form_fields.dart';
 import '../../ui/widgets/press_feedback.dart';
 import '../../ui/widgets/receipt_thumb.dart';
@@ -143,8 +144,10 @@ class _AddServiceScreenState extends State<AddServiceScreen> {
         SnackBar(
           // Swipe sideways to dismiss, as well as the default swipe down.
           dismissDirection: DismissDirection.horizontal,
-          content: Text(
-            'Logged $type at ${formatMiles(vehicle.row.currentMileage)}.',
+          content: SwipeAway(
+            child: Text(
+              'Logged $type at ${formatMiles(vehicle.row.currentMileage)}.',
+            ),
           ),
           action: SnackBarAction(
             label: 'Undo',
