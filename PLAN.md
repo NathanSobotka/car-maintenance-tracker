@@ -6,7 +6,7 @@ Read these first: README.md (setup), DESIGN.md (how it looks and what it does), 
 
 ## Status
 
-Phases 0, 1, 2 and 3 are done. Phase 0: the project is scaffolded as CarVitals (package `car_vitals`, app id `com.nathansobotka.car_vitals`), the Drift code generates and the debug build installed on the Samsung (SM S948U, Android 17). The launcher icon comes from `flutter_launcher_icons.yaml`. Phases 4, 5, 5b, 6 and 7 are done (checked on the phone). Phase 8 is done (widgets checked on the phone); its photo extras are not built (below).
+Phases 0, 1, 2 and 3 are done. Phase 0: the project is scaffolded as CarVitals (package `car_vitals`, app id `com.nathansobotka.car_vitals`), the Drift code generates and the debug build installed on the Samsung (SM S948U, Android 17). The launcher icon comes from `flutter_launcher_icons.yaml`. Phases 4, 5, 5b, 6 and 7 are done (checked on the phone). Phase 9 is done: the app is signed with its own release key and was reinstalled from a backup on 2026-12-10. Phase 8 is done (widgets checked on the phone); its photo extras are not built (below).
 
 ## Which model for which job
 
@@ -141,7 +141,7 @@ Goal: the main mileage method from DESIGN.md.
 
 Status: done, checked in a real drive on 2026-12-09 (trip, parking spot, mileage estimate and the widget updating with the app closed). Design in DESIGN.md, "Phase 7 build design"; 162 Dart tests and 10 Kotlin distance tests pass. Known limits:
 - Finished drives are saved into the app's database when the app opens or comes to the front, so the estimate and its notifications catch up then, not the moment the drive ends.
-- The Google Maps key is read from `android/local.properties` (`MAPS_API_KEY=`), which git ignores. A release key made in Phase 9 needs its SHA-1 added to the key's restrictions.
+- The Google Maps key is read from `android/local.properties` (`MAPS_API_KEY=`), which git ignores. The Phase 9 release key's SHA-1 is added to the key's restrictions.
 
 ### Phase 8: Widgets and car photo cutout
 
@@ -173,7 +173,7 @@ Goal: your data is safe and the app is easy to update.
 - CSV export and a service history PDF.
 - Your own signing key (kept outside the repo), version bump process, release build tested with `adb install -r`.
 - Done when: you back up, uninstall, reinstall and restore with everything intact.
-- Status (2026-12-09): backup and restore done, checked on the phone 2026-12-09 (back up to Drive, then restore). Settings → Backup: "Back up now" saves one zip (database, receipt and car photos, settings) through Android's save screen, where Google Drive can be picked. "Restore from backup" checks the file before changing anything (manifest, that the database opens and upgrades, the car count), shows what is in it, asks with slide to confirm, then replaces the data in one transaction and swaps the photo folders. Photo paths are pointed at the new install. Widget placements and a drive in progress are not in the backup. CSV and PDF export built and checked on the phone 2026-12-10: Settings → Export (all cars or one, sold cars included), and "Export history first" in the delete dialog, both through the share sheet. Not built yet: the signing key and release build. Automatic Drive backups stay for later.
+- Status (2026-12-09): backup and restore done, checked on the phone 2026-12-09 (back up to Drive, then restore). Settings → Backup: "Back up now" saves one zip (database, receipt and car photos, settings) through Android's save screen, where Google Drive can be picked. "Restore from backup" checks the file before changing anything (manifest, that the database opens and upgrades, the car count), shows what is in it, asks with slide to confirm, then replaces the data in one transaction and swaps the photo folders. Photo paths are pointed at the new install. Widget placements and a drive in progress are not in the backup. CSV and PDF export built and checked on the phone 2026-12-10: Settings → Export (all cars or one, sold cars included), and "Export history first" in the delete dialog, both through the share sheet. Not built Signing key and release build done 2026-12-10: the key is outside the repo, `android/key.properties` (ignored) points at it, version 1.0.0+2. Checked on the phone: back up, uninstall, install the signed release, restore, everything as before. Its SHA-1 is on the Maps key. Automatic Drive backups stay for later.
 - Model: Opus for backup and restore. Sonnet for the exports. Haiku for the release notes.
 
 ## Every phase

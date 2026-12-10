@@ -245,7 +245,7 @@ When the code changes (you pull new commits, or something was fixed):
    adb install -r build/app/outputs/flutter-apk/app-release.apk
    ```
 
-Keep using the same signing key. Android refuses an update signed with a different key, and the only fix is uninstalling, which deletes your data. Make your own key once (search Flutter's "Build and release an Android app" page), keep a copy somewhere safe, and never commit it.
+Release builds are signed with your own key. `android/key.properties` (git ignores it) holds the password and points at the `.jks` file, which lives outside the repo. Without that file a release build is left unsigned and will not install. Keep using the same key: Android refuses an update signed with a different one, and the only fix is uninstalling, which deletes your data. Keep copies of the `.jks` file and its password somewhere safe, and never commit them.
 
 To check speed, run `flutter run --profile` on the phone. Debug mode is slow on purpose.
 
