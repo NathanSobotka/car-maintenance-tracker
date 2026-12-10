@@ -80,27 +80,42 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // The button's top is level with the top of the capital
+                    // letters in "Garage", beside both header lines.
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Semantics(
-                          header: true,
-                          child: Text('Garage', style: AppText.screenTitle),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Semantics(
+                                  header: true,
+                                  child: Text('Garage',
+                                      style: AppText.screenTitle),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  vehicles.isEmpty
+                                      ? 'No vehicles yet'
+                                      : '${vehicles.length} ${vehicles.length == 1 ? 'vehicle' : 'vehicles'}, '
+                                          '${data.comingUp.length} ${data.comingUp.length == 1 ? 'reminder' : 'reminders'}',
+                                  style: AppText.body,
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
-                        SoftButton(
-                          label: 'Add car',
-                          onTap: () => _addCar(context),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 10),
+                          child: SoftButton(
+                            label: 'Add car',
+                            onTap: () => _addCar(context),
+                          ),
                         ),
                       ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      vehicles.isEmpty
-                          ? 'No vehicles yet'
-                          : '${vehicles.length} ${vehicles.length == 1 ? 'vehicle' : 'vehicles'}, '
-                              '${data.comingUp.length} ${data.comingUp.length == 1 ? 'reminder' : 'reminders'}',
-                      style: AppText.body,
                     ),
                     const SizedBox(height: 6),
                     if (vehicles.isEmpty) ...[
