@@ -11,7 +11,9 @@ import 'package:car_vitals/ui/theme/app_theme.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:car_vitals/features/garage/garage_repository.dart';
 import 'package:car_vitals/widgets_home/home_widgets.dart';
+import 'package:car_vitals/widgets_home/widget_data.dart';
 import 'package:car_vitals/widgets_home/widget_look.dart';
 import 'fake_car_photos.dart';
 import 'fake_home_widgets.dart';
@@ -1037,6 +1039,24 @@ void main() {
       expect(find.text('48,350 mi est.'), findsOneWidget);
       expect(find.text('Parked 1 h ago'), findsOneWidget);
       expect(tracking.queue, isEmpty);
+    });
+
+    testWidgets('widgets count down from the trip estimate, marked ≈', (tester) async {
+      await pumpApp(tester);
+      await linkCivic(tester);
+      final now = DateTime.now();
+      tracking.addTrip('t1', 1, now.subtract(const Duration(hours: 2)), now.subtract(const Duration(hours: 1)), 160934.4);
+      tracking.announce();
+      await tester.pumpAndSettle();
+
+      final data = await tester.runAsync(() => GarageRepository(db).load());
+      final civic = WidgetData.from(data!.vehicles.firstWhere((v) => v.row.id == 1));
+      // The closest reminder counts from the estimate: 100 GPS miles fewer
+      // than from the typed 48,250.
+      final typedLeft = civic.first!.item!.milesLeft!;
+      expect(civic.firstMilesLeft, typedLeft - 100);
+      expect(civic.firstMilesEstimated, isTrue);
+      expect(civic.firstShort, '≈${formatMiles(typedLeft - 100)}');
     });
 
     testWidgets('a drive in progress shows Driving now', (tester) async {

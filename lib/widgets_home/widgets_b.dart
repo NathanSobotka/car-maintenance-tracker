@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/garage/formatters.dart';
 import '../ui/theme/app_theme.dart';
 import 'drawn_car.dart';
 import 'widget_data.dart';
@@ -17,8 +18,13 @@ Widget _pos({double? l, double? t, double? r, double? b, required Widget child})
 String _dueLine(WidgetData d) {
   final r = d.first;
   if (r == null) return 'No reminders yet';
-  final v = r.valueText;
-  return v.endsWith(' mi') ? '${r.service} in $v' : '${r.service} due $v';
+  final v = d.firstShort ?? r.valueText;
+  final left = d.firstMilesLeft;
+  if (left == null) return '${r.service} due $v';
+  if (left < 0) return '${r.service} $v';
+  if (v == 'Due now') return '${r.service} due now';
+  if (left <= 0) return '${r.service} probably due now';
+  return '${r.service} in $v';
 }
 
 /// 9. Car first, 4 by 2.
@@ -103,7 +109,7 @@ class NextServiceBarWidget extends StatelessWidget {
           ),
         ),
         if (r != null)
-          _pos(r: 18, t: 14, child: Text(r.valueText, style: k.t(15, FontWeight.w700, color: data.firstStatus == VehicleStatus.allCaughtUp ? k.p.text : c))),
+          _pos(r: 18, t: 14, child: Text(data.firstShort ?? r.valueText, style: k.t(15, FontWeight.w700, color: data.firstStatus == VehicleStatus.allCaughtUp ? k.p.text : c))),
         _pos(
           l: 18,
           r: 18,
@@ -139,8 +145,28 @@ class GaugeWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final k = WK(look);
     final r = data.first;
-    final miles = r != null && r.valueText.endsWith(' mi');
-    final number = r == null ? '–' : miles ? r.valueText.substring(0, r.valueText.length - 3) : r.valueText;
+    final left = data.firstMilesLeft;
+    final est = data.firstMilesEstimated;
+    final miles = left != null && left > 0;
+    final String number;
+    final String caption;
+    if (r == null) {
+      number = '–';
+      caption = 'No reminders yet';
+    } else if (left == null) {
+      number = data.firstShort ?? r.valueText;
+      caption = '${r.service} due';
+    } else if (left < 0) {
+      number = formatNumber(-left);
+      caption = 'Miles over on ${r.service.toLowerCase()}';
+    } else if (!miles) {
+      number = 'Now';
+      caption = est ? '${r.service} probably due' : '${r.service} due';
+    } else {
+      // GPS miles are an estimate (CLAUDE.md): "≈" marks it.
+      number = '${est ? '≈' : ''}${formatNumber(left)}';
+      caption = 'Miles until next ${r.service.toLowerCase()}';
+    }
     final c = k.status(data.firstStatus ?? VehicleStatus.allCaughtUp);
     return WidgetFrame(
       look: look,
@@ -165,7 +191,7 @@ class GaugeWidget extends StatelessWidget {
           t: 104,
           child: Center(
             child: Text(
-              r == null ? 'No reminders yet' : miles ? 'Miles until next ${r.service.toLowerCase()}' : '${r.service} due',
+              caption,
               style: k.muted(12),
             ),
           ),

@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart';
 
+import '../features/garage/formatters.dart';
 import '../features/garage/garage_models.dart';
 import '../logic/reminder_engine.dart';
 import '../ui/theme/app_theme.dart';
@@ -142,6 +143,17 @@ class WidgetData {
 
   /// "Oil change" or whatever the closest reminder is.
   String? get service => first?.service;
+
+  /// Miles to the closest reminder, from the trip estimate when there is
+  /// one. Null when the closest reminder goes by date or was never logged.
+  int? get firstMilesLeft => milesLeftOf(first);
+
+  /// True when [firstMilesLeft] comes from recorded trips (an estimate).
+  bool get firstMilesEstimated => first?.item?.estimatedMilesLeft != null;
+
+  /// The closest reminder in a few words: "750 mi", "≈750 mi", "300 mi over",
+  /// "Probably due now" or "Jun 1".
+  String? get firstShort => first == null ? null : shortDueValue(first!);
   /// How urgent the closest reminder is, or null without one.
   VehicleStatus? get firstStatus {
     final r = first;
@@ -284,7 +296,7 @@ class WidgetData {
         CheckRow(
           due[i].service,
           statusOf(due[i]) == VehicleStatus.allCaughtUp ? CheckState.later : CheckState.dueSoon,
-          due[i].valueText,
+          shortDueValue(due[i], now: today),
         ),
     ];
 
@@ -386,4 +398,32 @@ class WidgetData {
       parkedAgo: ago,
     );
   }
+}
+
+/// Miles left on a reminder, the trip estimate first (DESIGN.md, Phase 7
+/// build design). Null for a date reminder or one never logged.
+int? milesLeftOf(ReminderSummary? r) {
+  final i = r?.item;
+  if (i == null || i.notLogged || !i.milesComeFirst) return null;
+  final firm = i.milesLeft;
+  // Overdue only from the typed mileage, never from an estimate.
+  if (firm != null && firm <= 0) return firm;
+  return i.estimatedMilesLeft ?? firm;
+}
+
+/// A reminder's due point in a few words for a widget. An estimate from
+/// trips is marked with "≈".
+String shortDueValue(ReminderSummary r, {DateTime? now}) {
+  final i = r.item;
+  if (i == null || i.notLogged) return r.valueText;
+  if (i.milesComeFirst) {
+    final firm = i.milesLeft ?? 0;
+    if (firm < 0) return '${formatMiles(-firm)} over';
+    if (firm == 0) return 'Due now';
+    final est = i.estimatedMilesLeft;
+    if (est != null) return est <= 0 ? 'Probably due now' : '≈${formatMiles(est)}';
+    return formatMiles(firm);
+  }
+  final d = i.dueDate;
+  return d == null ? r.valueText : formatDate(d, now: now);
 }
