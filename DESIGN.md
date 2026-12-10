@@ -803,6 +803,51 @@ Notes:
 - Should backups stay manual for the first version?
 - Which cutout method is acceptable if the on phone one is not good enough: a manual brush, or sending the photo to an outside service?
 
+## Stone palette and more widgets
+
+Status: mockups drawn, nothing built. Mockups: `docs/mockups/stone_widgets_dark.html` and `.png`, `stone_widgets_light`, and `stone_widgets_home` (the widgets on a dark home screen). The same rule as before applies: build them to match the mockups, and make a mockup first for anything new.
+
+### Palette
+
+The user supplied four colors. The rest are values I derived, so treat them as starting points to tune on the phone.
+
+| Token | Dark theme | Light theme | Source |
+| --- | --- | --- | --- |
+| card | #11120D (smoky black) | #FFFBF4 (floral white) | supplied |
+| tile, strong | #565449 (olive drab) | #565449 | supplied |
+| highlight | #D8CFBC (bone) | #11120D | supplied (bone), light uses smoky black |
+| text | #FFFBF4 | #11120D | supplied |
+| card, second level | #1C1D16 | #D8CFBC | derived |
+| muted text | #A8A08F | #6E6859 | derived |
+| track (empty bar) | #3A3A30 | #E6DECD | derived |
+| border | #2A2B22 | #E3DACA | derived |
+| attention accent | #D9894B | #B4622B | derived (the four colors have no warning color, so this one is added) |
+
+Rules: corner radius 28 for squares, 40 for pills. Inner padding 16, or 10 to 14 on pills. Inter font. Status uses the accent only for "needs attention" (oil life low, next due bar). Everything else is bone or olive, so the widget stays calm.
+
+### New widgets
+
+| Widget | Size | Contents | Data |
+| --- | --- | --- | --- |
+| Hero | 4 by 2 | Car name, "All good" (or the status word), the next job in one line, a mileage chip, and the side view car drawn in bone | status rules from "Status rules", mileage, next reminder |
+| Parts life left | 4 by 2 | Four bars with a percent: oil, tires, brakes, battery. Oil uses the accent when low | see open question below |
+| Odometer | 2 by 2 | Big mileage, "miles", chip "+142 this week" | current mileage and the week's trip miles (or manual readings) |
+| Spending | 2 by 2 | Total spent this year and six small monthly bars, current month in bone | sum of service record costs |
+| Next up pill | 4 by 1 | Round icon, job name, "in 750 mi, about Jul 12", a thin progress bar | next reminder and its estimated date |
+| Quick actions | 4 by 1 | Four round buttons: Log, Miles, Parked, Recalls | each opens its screen |
+| Parked pill | 2 by 1 | Pin icon, "Parked", place and time ago | parking spot |
+| Recalls pill | 2 by 1 | Shield icon, "No recalls" or the count, "Checked today" | recall check |
+| Calendar | 2 by 2 | Month grid, today filled, due days ringed in the accent, count of due items | reminders by date |
+| Coming up | 2 by 3 | Up to three upcoming jobs with a dot, when, name and detail | next reminders |
+
+Taps: the body opens the vehicle detail. Buttons open their own screen as in the earlier widget list. All of them can use the appearance styles (Opaque, Translucent, Frosted, Liquid glass, Clear) from "Widget appearance styles".
+
+### Open questions
+
+- **Parts life left needs a rule.** Oil and brakes can come from the reminder intervals (miles or months since the last service, as a percent of the interval). Tires can use the same idea. Battery life has no data source in this app, so it would have to be an age based guess or be dropped. The mockup numbers are samples only.
+- **Spending** depends on the user entering a cost for each service. With no costs it should show "Add costs to see spending".
+- **Week miles** only exists from Bluetooth trips or from two manual readings a week apart. Otherwise hide the chip.
+
 ## Animation and performance
 
 Status: built in Phase 5 except the ring, the hero transition and the map pin (nothing to attach them to yet); the frame check on the phone is still to do. The reference video the user liked could not be opened in the session that wrote this, so these are sensible defaults, not a copy of that video. When the user describes or shares frames of the animations they liked, update the timings and effects here first, then build them.
