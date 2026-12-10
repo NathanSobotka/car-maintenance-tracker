@@ -647,6 +647,26 @@ void main() {
       }
     });
   });
+  group('consistent readings', () {
+    test('an old service logged later does not become the baseline', () {
+      final typed = ReadingPoint(48250, DateTime(2026, 12, 1));
+      final oldOil = ReadingPoint(45000, DateTime(2026, 12, 10));
+      final out = consistentReadings([typed, oldOil], 48250);
+      expect(out, [typed]);
+    });
+
+    test('a newer higher reading is still the baseline', () {
+      final a = ReadingPoint(48250, DateTime(2026, 12, 1));
+      final b = ReadingPoint(48900, DateTime(2026, 12, 10));
+      expect(consistentReadings([a, b], 48900), [a, b]);
+    });
+
+    test('with no matching reading everything is kept', () {
+      final a = ReadingPoint(48250, DateTime(2026, 12, 1));
+      expect(consistentReadings([a], 50000), [a]);
+    });
+  });
+
   group('trip estimate (Phase 7)', () {
     final now = DateTime(2026, 12, 9, 12);
     // Typed 48,000 on Nov 9 and 48,750 on Dec 1 (22 days: about 34 mi a day).

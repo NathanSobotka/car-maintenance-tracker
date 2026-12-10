@@ -44,6 +44,30 @@ class ReadingPoint {
   final DateTime at;
 }
 
+/// The readings that still describe the odometer.
+///
+/// A service record also saves a reading. Logging an old oil change at a lower
+/// mileage, dated today, would then look like the newest reading and pull the
+/// trip baseline, the average and the "was at" text back to the old number.
+/// The baseline is the newest reading that matches [currentMileage] (the car's
+/// highest or last typed number). Readings dated after it that do not match
+/// are history entries, so they are left out.
+List<ReadingPoint> consistentReadings(
+  List<ReadingPoint> readings,
+  int currentMileage,
+) {
+  ReadingPoint? baseline;
+  for (final r in readings) {
+    if (r.mileage != currentMileage) continue;
+    if (baseline == null || r.at.isAfter(baseline.at)) baseline = r;
+  }
+  if (baseline == null) return readings;
+  return [
+    for (final r in readings)
+      if (!r.at.isAfter(baseline.at)) r,
+  ];
+}
+
 /// How much a car is driven, learned from its readings.
 class DailyAverage {
   const DailyAverage({
