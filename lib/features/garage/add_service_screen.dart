@@ -141,6 +141,8 @@ class _AddServiceScreenState extends State<AddServiceScreen> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
+          // Swipe sideways to dismiss, as well as the default swipe down.
+          dismissDirection: DismissDirection.horizontal,
           content: Text(
             'Logged $type at ${formatMiles(vehicle.row.currentMileage)}.',
           ),

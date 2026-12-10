@@ -660,6 +660,8 @@ Future<void> _customReminderMenu(BuildContext context, DueItem item) async {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
+            // Swipe sideways to dismiss, as well as the default swipe down.
+            dismissDirection: DismissDirection.horizontal,
             content: Text('${item.serviceType} marked done.'),
             duration: const Duration(seconds: 5),
             action: SnackBarAction(
