@@ -121,7 +121,7 @@ Goal: pull up details when you add a car, and warn about recalls.
 - Done when: your real VIN fills in engine, transmission and drive, and the recall check runs.
 - Model: Sonnet. Needs internet. Check each service's current terms and rate limits before relying on it.
 
-Status: built and tested (131 tests pass), installed on the phone, not yet checked with a real VIN. Findings from checking the services on 2026-12-09:
+Status: done, checked on the phone 2026-12-09 (Fill from VIN and Check now worked with the real VIN). Built and tested (131 tests pass). Findings from checking the services on 2026-12-09:
 - NHTSA vPIC (VIN decode) needs no key. Its FAQ says there is no daily limit, its About page mentions quotas and automatic throttling, so the app asks only when you tap, when a car is added, or once a day per car.
 - NHTSA recalls has no working VIN lookup (the VIN addresses answer 403). Recalls are found by make, model and year, so they say a recall exists for that kind of car, not that yours is still open. The Recalls screen links to NHTSA's own VIN page for the exact answer, and you mark each recall Fixed or Dismissed.
 - EPA fueleconomy.gov needs no key and publishes no limits. It fills the three mpg numbers only, after you pick which version of the model is yours. The VIN decode fills engine, transmission and drive.
@@ -139,7 +139,7 @@ Goal: the main mileage method from DESIGN.md.
 - Done when: a real drive of a few miles is recorded, and the estimate lands close to your odometer.
 - Model: Opus. Write the design down in this file before building. Expect several test and fix rounds on a real phone, because this is where Android background limits and Samsung battery settings bite.
 
-Status: built (design in DESIGN.md, "Phase 7 build design"), 162 Dart tests and 10 Kotlin distance tests pass, installed on the phone. Not yet tried in a real drive. Known limits:
+Status: done, checked in a real drive on 2026-12-09 (trip, parking spot, mileage estimate and the widget updating with the app closed). Design in DESIGN.md, "Phase 7 build design"; 162 Dart tests and 10 Kotlin distance tests pass. Known limits:
 - Finished drives are saved into the app's database when the app opens or comes to the front, so the estimate and its notifications catch up then, not the moment the drive ends.
 - The Google Maps key is read from `android/local.properties` (`MAPS_API_KEY=`), which git ignores. A release key made in Phase 9 needs its SHA-1 added to the key's restrictions.
 
@@ -169,7 +169,7 @@ Goal: your data is safe and the app is easy to update.
 - CSV export and a service history PDF.
 - Your own signing key (kept outside the repo), version bump process, release build tested with `adb install -r`.
 - Done when: you back up, uninstall, reinstall and restore with everything intact.
-- Status (2026-12-09): backup and restore built and installed, waiting for the phone check. Settings → Backup: "Back up now" saves one zip (database, receipt and car photos, settings) through Android's save screen, where Google Drive can be picked. "Restore from backup" checks the file before changing anything (manifest, that the database opens and upgrades, the car count), shows what is in it, asks with slide to confirm, then replaces the data in one transaction and swaps the photo folders. Photo paths are pointed at the new install. Widget placements and a drive in progress are not in the backup. Not built yet: CSV and PDF export, the signing key and release build. Automatic Drive backups stay for later.
+- Status (2026-12-09): backup and restore done, checked on the phone 2026-12-09 (back up to Drive, then restore). Settings → Backup: "Back up now" saves one zip (database, receipt and car photos, settings) through Android's save screen, where Google Drive can be picked. "Restore from backup" checks the file before changing anything (manifest, that the database opens and upgrades, the car count), shows what is in it, asks with slide to confirm, then replaces the data in one transaction and swaps the photo folders. Photo paths are pointed at the new install. Widget placements and a drive in progress are not in the backup. Not built yet: CSV and PDF export, the signing key and release build. Automatic Drive backups stay for later.
 - Model: Opus for backup and restore. Sonnet for the exports. Haiku for the release notes.
 
 ## Every phase
