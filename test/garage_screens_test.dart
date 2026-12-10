@@ -1079,7 +1079,7 @@ void main() {
       await tester.pumpAndSettle();
       // The section after it, so the car rows are built.
       await tester.scrollUntilVisible(
-        find.text('Samsung battery setup'),
+        find.text('Your widgets'),
         150,
         scrollable: find.byType(Scrollable).first,
       );

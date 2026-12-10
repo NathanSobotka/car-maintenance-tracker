@@ -6,6 +6,7 @@ import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/app_buttons.dart';
 import '../../ui/widgets/press_feedback.dart';
 import '../../ui/widgets/section_title.dart';
+import '../export/export_actions.dart';
 import '../garage/garage_repository.dart';
 import '../tracking/tracking_setup_screen.dart';
 import '../widgets/widgets_screen.dart';
@@ -197,6 +198,27 @@ class _SettingsScreenState extends State<SettingsScreen>
             ),
             const SectionTitle('Backup'),
             const BackupSection(),
+            const SectionTitle('Export'),
+            _Card(
+              children: [
+                PressFeedback(
+                  onTap: () => chooseAndExport(context, ExportFormat.pdf),
+                  child: _Row(
+                    title: 'Service history PDF',
+                    subtitle: 'To print, email or hand to a buyer.',
+                    trailing: Icon(Icons.chevron_right, color: AppColors.textMuted),
+                  ),
+                ),
+                PressFeedback(
+                  onTap: () => chooseAndExport(context, ExportFormat.csv),
+                  child: _Row(
+                    title: 'Spreadsheet (CSV)',
+                    subtitle: 'Opens in Google Sheets or Excel.',
+                    trailing: Icon(Icons.chevron_right, color: AppColors.textMuted),
+                  ),
+                ),
+              ],
+            ),
             const SectionTitle('Battery'),
             _Card(
               children: [

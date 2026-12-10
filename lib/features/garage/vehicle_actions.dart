@@ -8,6 +8,7 @@ import '../../ui/widgets/confirm_dialog.dart';
 import '../../ui/widgets/form_fields.dart';
 import '../../ui/widgets/press_feedback.dart';
 import 'formatters.dart';
+import '../export/export_actions.dart';
 import 'garage_models.dart';
 
 /// The "Sold or no longer own" sheet. Returns true when the car was marked sold.
@@ -166,6 +167,8 @@ Future<bool> confirmDeleteVehicle(
     confirmLabel: 'Delete car and records',
     // The one step that wipes a whole car: slide, not tap.
     slide: true,
+    extraLabel: count == 0 ? null : 'Export history first',
+    onExtra: () => exportHistory(context, ExportFormat.pdf, [vehicle]),
   );
   if (!confirmed) return false;
   // The database cascades the rows. The photo files are deleted here.

@@ -9,6 +9,7 @@ import 'features/garage/garage_repository.dart';
 import 'notifications/reminder_notifier.dart';
 import 'services/backup_files.dart';
 import 'services/car_photo.dart';
+import 'services/export_share.dart';
 import 'services/glovebox_lock.dart';
 import 'services/lookups.dart';
 import 'services/tracking.dart';
@@ -57,6 +58,7 @@ class AppScope extends InheritedWidget {
     this.backupFiles = const DeviceBackupFiles(),
     required this.gloveboxStorage,
     this.gloveboxLock = const DeviceGloveboxLock(),
+    this.exportShare = const DeviceExportShare(),
     required super.child,
   });
 
@@ -87,6 +89,9 @@ class AppScope extends InheritedWidget {
   /// Photos of the papers kept in the Glovebox, and the lock on it.
   final ReceiptStorage gloveboxStorage;
   final GloveboxLock gloveboxLock;
+
+  /// The share sheet, for CSV and PDF exports.
+  final ExportShare exportShare;
 
   /// Android's save and open screens for backup files.
   final BackupFiles backupFiles;

@@ -12,6 +12,8 @@ Future<bool> showDestructiveDialog(
   required String body,
   required String confirmLabel,
   bool slide = false,
+  String? extraLabel,
+  VoidCallback? onExtra,
 }) async {
   final confirmed = await showDialog<bool>(
     context: context,
@@ -34,6 +36,10 @@ Future<bool> showDestructiveDialog(
             const SizedBox(height: 8),
             Text(body, style: AppText.body),
             const SizedBox(height: 20),
+            if (extraLabel != null) ...[
+              OutlineButton(label: extraLabel, onTap: onExtra),
+              const SizedBox(height: 10),
+            ],
             if (slide)
               SlideToConfirm(
                 label: 'Slide to ${confirmLabel.toLowerCase()}',
