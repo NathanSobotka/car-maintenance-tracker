@@ -667,6 +667,27 @@ void main() {
     });
   });
 
+  group('trip baseline', () {
+    final typed = ReadingPoint(176994, DateTime(2026, 12, 1));
+
+    test('a service at the typed mileage does not move it', () {
+      final oil =
+          ReadingPoint(176994, DateTime(2026, 12, 10), fromService: true);
+      expect(tripBaseline([typed, oil]), typed);
+    });
+
+    test('a service with a higher mileage does', () {
+      final oil =
+          ReadingPoint(177100, DateTime(2026, 12, 10), fromService: true);
+      expect(tripBaseline([oil, typed]), oil);
+    });
+
+    test('typing the same number again does', () {
+      final again = ReadingPoint(176994, DateTime(2026, 12, 10));
+      expect(tripBaseline([typed, again]), again);
+    });
+  });
+
   group('trip estimate (Phase 7)', () {
     final now = DateTime(2026, 12, 9, 12);
     // Typed 48,000 on Nov 9 and 48,750 on Dec 1 (22 days: about 34 mi a day).

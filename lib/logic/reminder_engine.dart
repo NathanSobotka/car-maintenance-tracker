@@ -38,10 +38,13 @@ DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
 /// One odometer number and when it was true.
 class ReadingPoint {
-  const ReadingPoint(this.mileage, this.at);
+  const ReadingPoint(this.mileage, this.at, {this.fromService = false});
 
   final int mileage;
   final DateTime at;
+
+  /// Saved by logging a service, not typed as an odometer reading.
+  final bool fromService;
 }
 
 /// The readings that still describe the odometer.
@@ -66,6 +69,20 @@ List<ReadingPoint> consistentReadings(
     for (final r in readings)
       if (!r.at.isAfter(baseline.at)) r,
   ];
+}
+
+/// The reading that trip miles are added to: the newest one that is a real
+/// odometer observation. A logged service usually carries the prefilled typed
+/// number, so it only counts when it is higher than every earlier reading.
+ReadingPoint? tripBaseline(List<ReadingPoint> readings) {
+  final sorted = [...readings]..sort((a, b) => a.at.compareTo(b.at));
+  ReadingPoint? baseline;
+  var highest = 0;
+  for (final r in sorted) {
+    if (!r.fromService || r.mileage > highest) baseline = r;
+    if (r.mileage > highest) highest = r.mileage;
+  }
+  return baseline;
 }
 
 /// How much a car is driven, learned from its readings.

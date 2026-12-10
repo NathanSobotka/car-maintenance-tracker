@@ -221,13 +221,14 @@ class GarageRepository {
     // A service saved at an old mileage must not move the baseline (see
     // consistentReadings).
     final usable = consistentReadings(
-      [for (final r in readings) ReadingPoint(r.mileage, r.readAt)],
+      [
+        for (final r in readings)
+          ReadingPoint(r.mileage, r.readAt,
+              fromService: r.source == 'service'),
+      ],
       v.currentMileage,
     );
-    ReadingPoint? typed;
-    for (final r in usable) {
-      if (typed == null || r.at.isAfter(typed.at)) typed = r;
-    }
+    final typed = tripBaseline(usable);
     final typedAt = typed?.at ?? v.createdAt;
     final counted = [
       for (final t in trips)
