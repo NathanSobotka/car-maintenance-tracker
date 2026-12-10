@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../ui/theme/app_theme.dart';
 import 'widget_look.dart';
 
 /// The card behind a widget, in one of the five styles (DESIGN.md, "Widget
@@ -24,7 +25,7 @@ class WidgetCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = look.palette;
     final r = BorderRadius.circular(look.radius);
-    final rim = p.isDark ? const Color(0x33FFFFFF) : p.border;
+    final rim = p.isDark ? WidgetColors.glassRim : p.border;
     Widget bg;
     switch (look.style) {
       case WidgetCardStyle.opaque:
@@ -51,7 +52,7 @@ class WidgetCard extends StatelessWidget {
                 p.background.withValues(alpha: 0.30),
               ],
             ),
-            border: Border.all(color: p.isDark ? const Color(0x3DFFFFFF) : p.border),
+            border: Border.all(color: p.isDark ? WidgetColors.frostRim : p.border),
             borderRadius: r,
           ),
         );
@@ -88,7 +89,7 @@ class _LiquidPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
     final rrect = RRect.fromRectAndRadius(rect, Radius.circular(radius));
-    final base = tint ?? (dark ? const Color(0xFFFFFFFF) : const Color(0xFF000000));
+    final base = tint ?? (dark ? WidgetColors.glassWhite : WidgetColors.glassBlack);
     canvas.drawRRect(rrect, Paint()..color = base.withValues(alpha: tint != null || dark ? fill : fill * 0.35));
     // Shine over the top third.
     canvas.save();
@@ -99,7 +100,7 @@ class _LiquidPainter extends CustomPainter {
         ..shader = const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0x47FFFFFF), Color(0x00FFFFFF)],
+          colors: [WidgetColors.shineTop, WidgetColors.shineEnd],
         ).createShader(Rect.fromLTWH(0, 0, size.width, size.height * 0.34)),
     );
     // Soft inner glow along the edge.
@@ -108,7 +109,7 @@ class _LiquidPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 14
-        ..color = const Color(0x38FFFFFF)
+        ..color = WidgetColors.innerGlow
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
     );
     canvas.restore();
@@ -121,7 +122,7 @@ class _LiquidPainter extends CustomPainter {
         ..shader = const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xB3FFFFFF), Color(0x1AFFFFFF)],
+          colors: [WidgetColors.rimBright, WidgetColors.rimFaint],
         ).createShader(rect),
     );
   }

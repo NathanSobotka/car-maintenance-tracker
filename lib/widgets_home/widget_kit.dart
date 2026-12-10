@@ -12,12 +12,12 @@ class WK {
   final WidgetLook look;
   final WidgetPalette p;
 
-  Color get good => p.isDark ? const Color(0xFFA9D18E) : const Color(0xFF3C5A24);
-  Color get bad => p.isDark ? const Color(0xFFF2A58F) : const Color(0xFF6F1A07);
+  Color get good => p.isDark ? WidgetColors.goodDark : WidgetColors.goodLight;
+  Color get bad => p.isDark ? WidgetColors.badDark : WidgetColors.badLight;
 
-  /// The route, trip and map pin color: Camel on dark, Molten Lava on light.
-  Color get route => p.isDark ? const Color(0xFFAF9164) : const Color(0xFF6F1A07);
-  Color get goal => p.isDark ? const Color(0xFFD9C197) : const Color(0xFF4F3A1E);
+  /// The route, trip and map pin color: bone on dark, olive drab on light.
+  Color get route => p.isDark ? WidgetColors.routeDark : WidgetColors.routeLight;
+  Color get goal => p.isDark ? WidgetColors.goalDark : WidgetColors.goalLight;
 
   Color status(VehicleStatus s) => switch (s) {
     VehicleStatus.allCaughtUp => good,
@@ -36,7 +36,7 @@ class WK {
         height: lh,
         decoration: TextDecoration.none,
         shadows: look.style == WidgetCardStyle.clear
-            ? const [Shadow(color: Color(0xA6000000), blurRadius: 4, offset: Offset(0, 1))]
+            ? const [Shadow(color: WidgetColors.clearTextShadow, blurRadius: 4, offset: Offset(0, 1))]
             : null,
       );
 

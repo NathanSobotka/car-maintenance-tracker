@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../ui/theme/app_theme.dart';
 import 'drawn_car.dart';
 import 'widget_card.dart';
 import 'widget_data.dart';
@@ -286,6 +287,8 @@ class PortraitWidget extends StatelessWidget {
             turned: false,
             photoPath: data.photoPath,
             photoIsCutout: data.photoIsCutout,
+            body: k.p.carBody,
+            roof: k.p.carRoof,
           ),
         ),
         _pos(l: 16, b: 44, child: Text(data.model, style: k.t(24, FontWeight.w800, ls: -0.5))),
@@ -406,7 +409,7 @@ class RecallAlertWidget extends StatelessWidget {
     final n = data.openRecalls;
     final alert = n > 0;
     final glyph = alert ? k.bad : k.good;
-    const lava = Color(0xFF6F1A07);
+    const lava = WidgetColors.alertWash;
     return WidgetFrame(
       look: look,
       width: w,
@@ -418,7 +421,7 @@ class RecallAlertWidget extends StatelessWidget {
               decoration: BoxDecoration(
                 color: k.p.isDark ? lava.withValues(alpha: 0.55) : lava.withValues(alpha: 0.10),
                 border: Border.all(
-                  color: k.p.isDark ? const Color(0x80F2A58F) : lava.withValues(alpha: 0.40),
+                  color: k.p.isDark ? WidgetColors.alertRimDark : lava.withValues(alpha: 0.40),
                 ),
                 borderRadius: BorderRadius.circular(look.radius),
               ),

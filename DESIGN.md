@@ -60,30 +60,45 @@ The drawn car used in the widgets is saved as `assets/images/car_top_view_grey.s
 
 | Token | Hex (light) | Hex (dark) | Used for |
 | --- | --- | --- | --- |
-| background | #F7F3E3 | #2B2118 | Screen background |
-| surface | #FFFDF7 | #372B20 | Cards, tab bar, list containers |
-| border | #E3DAC3 | #4D3F30 | Card borders, dividers, empty progress track |
-| text | #2B2118 | #F7F3E3 | Main text |
-| textMuted | #65563F | #B3B6B7 | Secondary text, labels, captions |
-| primary | #2B2118 | #AF9164 | Main buttons, info dots, normal progress fill |
-| primaryText | #6F1A07 | #D9C197 | Active tab label, text links |
-| primarySoft | #EADFC4 | #463826 | Soft button background (for example Add car) |
-| primarySoftText | #4F3A1E | #E8D6B0 | Text on the soft button |
-| outline | #B3B6B7 | #66584A | Border of secondary buttons and tab underline |
-| warningFill | #9A7236 | #E0A93B | Progress bar and dot for something due soon |
-| warningBg | #F1E5CB | #463315 | Due soon chip background |
-| warningText | #6B4A12 | #F0CB7A | Due soon chip text |
-| successBg | #E4EBD3 | #26331B | All caught up chip background |
-| successText | #3C5A24 | #A9D18E | All caught up chip text |
-| dangerBg | #F4DDD5 | #4A1E14 | Overdue chip background (planned) |
-| dangerText | #6F1A07 | #F2A58F | Overdue chip text (planned) |
-| onPrimary | #F7F3E3 | #2B2118 | Text and icons on primary buttons |
+| background | #FFFBF4 | #11120D | Screen background |
+| surface | #D8CFBC | #1C1D16 | Cards, tab bar, list containers |
+| border | #C2B8A3 | #2E2F25 | Card borders, dividers, empty progress track |
+| text | #11120D | #FFFBF4 | Main text |
+| textMuted | #4D4B41 | #A8A08F | Secondary text, labels, captions |
+| primary | #565449 | #D8CFBC | Main buttons, info dots, normal progress fill |
+| primaryText | #565449 | #D8CFBC | Active tab label, text links |
+| primarySoft | #C8BEA8 | #565449 | Secondary tiles, chips and soft buttons (for example Add car) |
+| primarySoftText | #11120D | #FFFBF4 | Text on primarySoft |
+| outline | #8F8877 | #4A4A3E | Border of secondary buttons and tab underline |
+| warningFill | #AC5A24 | #D9894B | Progress bar and dot for something due soon |
+| warningBg | #F2DCC6 | #3B2A1B | Due soon chip background |
+| warningText | #7E3F15 | #E6A06A | Due soon chip text |
+| successBg | #E0E2CC | #272B1D | All caught up chip background |
+| successText | #46502C | #B4BA8E | All caught up chip text |
+| dangerBg | #F0D5CB | #3A201A | Overdue chip background |
+| dangerText | #80331F | #E0998A | Overdue chip text, overdue bar |
+| onPrimary | #FFFBF4 | #11120D | Text and icons on primary buttons |
 
-**Brand palette (2026-12-09):** Camel #AF9164, Ivory Mist #F7F3E3, Silver #B3B6B7, Molten Lava #6F1A07 and Dark Coffee #2B2118. Ivory Mist is the light background and the dark text color, Dark Coffee is the dark background and the light text color, Camel is the dark theme's primary, Silver is the dark theme's muted text and the light theme's outline, and Molten Lava is the link and overdue color. The other tokens are tints and shades of these, plus a gold and an olive green that the status colors need (the palette has no warning or success color). The old blue palette is gone. The mockups in `docs/mockups/` were drawn in the old palette and are not yet redrawn, so for colors this table wins until they are.
+**Stone palette (2026-12-10):** smoky black #11120D, olive drab #565449, bone #D8CFBC and floral white #FFFBF4. Dark: smoky black background, a lighter shade of it (#1C1D16) for cards, bone for buttons, the active tab and progress bars, floral white text, olive drab for secondary tiles and chips. Light: floral white background, bone cards and tiles, smoky black text, olive drab buttons and active tab. The four colors have no warning, success or danger color, so these are added as muted earth tones: orange for due soon (#D9894B dark, #AC5A24 light), sage for all caught up and terracotta for overdue. The light due soon bar is #AC5A24 rather than #B4622B because #B4622B is only 2.87 to 1 on the bone cards, and a bar needs 3 to 1. No blue is left anywhere in the app. Mockups: `docs/mockups/a_home_stone_dark`, `a_home_stone_light`, `a_vehicle_detail_stone_dark` and `a_vehicle_detail_stone_light` (.html and .png). The older mockups were drawn in earlier palettes, so for colors this table wins.
 
-All text and background pairs above meet the 4.5 to 1 contrast target in both themes (test/palette_test.dart checks it). Do not put warningFill text on white, it is too light. Use warningText instead.
+Contrast, text on its background (target 4.5 to 1):
 
-Dark theme (Phase 5b): the dark column was mocked up in docs/mockups/a_home_dark and a_vehicle_detail_dark first. primary and onPrimary stay the same in both themes (white on #2563EB is 5.17 to 1). The colors live in `AppPalette.light` and `AppPalette.dark`. `AppColors` reads whichever is active, so never put one in a `const` expression. Settings has Light, Dark or Follow phone (the default), saved as `theme_mode`, and the open screens switch at once without a restart. The status bar and navigation bar icons follow the theme. The receipt viewer stays black in both.
+| Pair | Light | Dark |
+| --- | --- | --- |
+| text on background | 18.24 | 18.24 |
+| text on surface | 12.16 | 16.46 |
+| textMuted on background | 8.49 | 7.25 |
+| textMuted on surface | 5.66 | 6.54 |
+| primaryText on surface | 4.92 | 10.97 |
+| onPrimary on primary | 7.38 | 12.16 |
+| primarySoftText on primarySoft | 10.20 | 7.38 |
+| warningText on warningBg | 6.07 | 6.26 |
+| successText on successBg | 6.51 | 7.14 |
+| dangerText on dangerBg | 6.26 | 6.49 |
+
+Bars and dots (target 3 to 1): warningFill on surface 3.16 light, 6.17 dark; primary on surface 4.92 light, 10.97 dark. test/palette_test.dart checks the text pairs, and test/widget_look_test.dart checks the widget colors.
+
+The colors live in `AppPalette.light` and `AppPalette.dark` in `lib/ui/theme/app_theme.dart`, the four Stone colors in `StoneColors`, and the widget colors in `WidgetColors` in the same file. No widget file holds a hex value. `AppColors` reads whichever palette is active, so never put one in a `const` expression. Settings has Light, Dark or Follow phone (the default), saved as `theme_mode`, and the open screens switch at once without a restart. The status bar and navigation bar icons follow the theme. The receipt viewer stays black in both. The Android startup screen is floral white or smoky black to match, and the app icon background is smoky black.
 
 ## Typography
 
@@ -579,8 +594,7 @@ Sizes in the mockups are 350 wide for a 4 column widget, 170 wide for 2 columns,
 
 - **One vehicle per widget.** Setting up a widget asks which vehicle, which theme (dark, light, or follow the phone) and which appearance style (see "Widget appearance styles"). Two cars means two widgets, or one Garage stack.
 - **Shape:** corner radius 28, inner padding 18, Inter font.
-- **Dark theme colors:** background #121214, border #2A2A2E, text #F4F4F5, muted text #A1A1AA, empty track #2E2E33, warning accent #FBBF24, map pin #60A5FA.
-- **Light theme colors:** background #FFFFFF, border #E4E4E7, text #18181B, muted text #52525B, empty track #E4E4E7, warning accent #D97706, map pin #2563EB.
+- **Theme colors:** Stone, see the widget color table in docs/WIDGETS.md and `WidgetColors` in `lib/ui/theme/app_theme.dart`. (The first palette, with a blue map pin, is gone.)
 - **Photo widgets** use a see through dark card over the wallpaper: background about 78 percent of #221D1A, a thin white border at 20 percent, muted text #D6CFC8. This is the Translucent style. Other looks (Opaque, Frosted, Liquid glass, Clear) are listed under "Widget appearance styles". Android widgets cannot blur what is behind them, so Frosted and Liquid glass are drawn imitations.
 - **Status words and colors (dark):** ALL GOOD in white, DUE SOON in #FBBF24, OVERDUE in #FCA5A5, RECALL in #FCA5A5. If several apply, the most urgent wins: RECALL and OVERDUE, then DUE SOON, then ALL GOOD.
 - **Mileage is labeled "est."** whenever it comes from Bluetooth trips and has not been confirmed by a real odometer reading.
@@ -809,7 +823,7 @@ Notes:
 
 ## Stone palette and more widgets
 
-Status: mockups drawn, nothing built. Mockups: `docs/mockups/stone_widgets_dark.html` and `.png`, `stone_widgets_light`, and `stone_widgets_home` (the widgets on a dark home screen). The same rule as before applies: build them to match the mockups, and make a mockup first for anything new.
+Status: the Stone colors are built into the app and the existing 17 widgets (2026-12-10). The 10 new widget layouts below were not built, by the user's choice. Mockups: `docs/mockups/stone_widgets_dark.html` and `.png`, `stone_widgets_light`, and `stone_widgets_home` (the widgets on a dark home screen). The same rule as before applies: build them to match the mockups, and make a mockup first for anything new.
 
 ### Palette
 

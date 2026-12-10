@@ -28,20 +28,19 @@ These widgets are drawn in the **dark glass** look. The card styles in DESIGN.md
 
 | Value | Dark glass | Light |
 | --- | --- | --- |
-| Card fill | rgba(43,33,24,0.55) (Dark Coffee) | rgba(255,253,247,0.92) |
-| Border (1px) | rgba(247,243,227,0.18) | rgba(255,253,247,0.90) |
-| Top highlight | inset 0 1px 0 rgba(247,243,227,0.18) | none |
-| Text | #F7F3E3 (Ivory Mist) | #2B2118 (Dark Coffee) |
-| Muted text | rgba(247,243,227,0.66) | #65563F |
-| Empty track | rgba(247,243,227,0.16) | #E3DAC3 |
-| Accent, due soon | #E0A93B | #9A7236 |
-| Good | #A9D18E | #3C5A24 |
-| Overdue, recall | #F2A58F | #6F1A07 (Molten Lava) |
-| Route, trips, map pin | #AF9164 (Camel) | #6F1A07 |
-| Long term goal | #D9C197 | #4F3A1E |
-| Cost | not used | #3C5A24 |
+| Card fill | #11120D (smoky black) | #FFFBF4 (floral white) |
+| Border (1px) | #2A2B22 | #E3DACA |
+| Text | #FFFBF4 (floral white) | #11120D (smoky black) |
+| Muted text | #A8A08F | #6E6859 |
+| Empty track | #3A3A30 | #E6DECD |
+| Accent, due soon | #D9894B | #AC5A24 |
+| Good | #B4BA8E (sage) | #46502C |
+| Overdue, recall | #E0998A (terracotta) | #80331F |
+| Route, trips, map pin | #D8CFBC (bone) | #565449 (olive drab) |
+| Long term goal | #D8CFBC | #11120D |
+| Drawn car body, roof | #D8CFBC, #B9B09D | #11120D, #2E2F25 |
 
-Brand palette: Camel #AF9164, Ivory Mist #F7F3E3, Silver #B3B6B7, Molten Lava #6F1A07, Dark Coffee #2B2118. **The mockups and the measurements in this file still show the first palette (dark purple glass, blue route, amber and mint).** The layout numbers are right. The color values in this table replace the colors drawn in the mockups until they are redrawn. The drawn car is Silver (#B3B6B7, roof #8E9192).
+Stone palette (2026-12-10): smoky black #11120D, olive drab #565449, bone #D8CFBC, floral white #FFFBF4, matching docs/mockups/stone_widgets_dark, stone_widgets_light and stone_widgets_home. The widget editor's Color row offers these four plus Auto. The values live in `WidgetColors` in `lib/ui/theme/app_theme.dart`. **The other mockups in this file still show the first palette (dark purple glass, blue route, amber and mint).** Their layout numbers are right, and this table replaces their colors.
 
 Status colors for rings and dots: good is green, due soon is accent, overdue is red. If an item has no status (no reminder), use the muted text color.
 

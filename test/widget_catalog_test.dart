@@ -97,7 +97,7 @@ void main() {
       vehicleId: 4,
       style: WidgetCardStyle.frosted,
       theme: ThemeMode.light,
-      tint: Color(0xFFAF9164),
+      tint: StoneColors.oliveDrab,
       opacity: 0.7,
       radius: 36,
     );
@@ -106,11 +106,17 @@ void main() {
     expect(back.vehicleId, 4);
     expect(back.style, WidgetCardStyle.frosted);
     expect(back.theme, ThemeMode.light);
-    expect(back.tint, const Color(0xFFAF9164));
+    expect(back.tint, StoneColors.oliveDrab);
     expect(back.opacity, 0.7);
     expect(back.radius, 36);
     expect(HomeWidgetConfig.fromJson('{"kind":"gone"}'), isNull);
     expect(HomeWidgetConfig.fromJson('not json'), isNull);
+  });
+
+  test('a widget saved with an old palette color goes back to Auto', () {
+    // Camel, from the palette before Stone.
+    final old = HomeWidgetConfig.fromJson('{"kind":"spending","tint":${0xFFAF9164}}')!;
+    expect(old.tint, isNull);
   });
 
   test('every size has designs, and taps match what each widget shows', () {

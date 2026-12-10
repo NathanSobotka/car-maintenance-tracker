@@ -57,7 +57,7 @@ class CarFirstWidget extends StatelessWidget {
         _pos(
           l: 160,
           t: 34,
-          child: CarArt(width: 172, height: 90, photoPath: data.photoPath, photoIsCutout: data.photoIsCutout),
+          child: CarArt(width: 172, height: 90, photoPath: data.photoPath, photoIsCutout: data.photoIsCutout, body: k.p.carBody, roof: k.p.carRoof),
         ),
         _pos(l: 18, t: 16, child: Text(data.model.toUpperCase(), style: k.t(12, FontWeight.w700, ls: 1))),
         _pos(
@@ -331,11 +331,11 @@ class ParkedMapWidget extends StatelessWidget {
         Positioned.fill(
           child: CustomPaint(
             painter: _MapPainter(
-              dark ? const Color(0xFF1F1812) : const Color(0xFFE8E0CB),
-              dark ? const Color(0xFF3A2E22) : const Color(0xFFFFFDF7),
+              dark ? WidgetColors.mapLandDark : WidgetColors.mapLandLight,
+              dark ? WidgetColors.mapRoadDark : WidgetColors.mapRoadLight,
               k.route,
               k.route.withValues(alpha: 0.25),
-              dark ? const Color(0xFFF7F3E3) : const Color(0xFFFFFDF7),
+              dark ? WidgetColors.mapPinDotDark : WidgetColors.mapPinDotLight,
               has,
             ),
           ),

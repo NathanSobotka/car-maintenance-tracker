@@ -3,15 +3,17 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../ui/theme/app_theme.dart';
+
 /// The drawn top view car from `assets/images/car_top_view_*.svg`, painted
 /// from the same paths (160 by 300) so no SVG package is needed.
 class DrawnCarPainter extends CustomPainter {
-  const DrawnCarPainter({this.body = const Color(0xFFB3B6B7), this.roof = const Color(0xFF8E9192)});
+  const DrawnCarPainter({this.body = WidgetColors.carBodyDark, this.roof = WidgetColors.carRoofDark});
 
   final Color body;
   final Color roof;
 
-  static const _black = Color(0xFF0A0A0B);
+  static const _black = WidgetColors.carWheel;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -49,7 +51,7 @@ class DrawnCarPainter extends CustomPainter {
         ..cubicTo(46, 40, 62, 28, 80, 28)
         ..cubicTo(98, 28, 114, 40, 114, 62)
         ..close(),
-      fill..color = const Color(0x59FFFFFF),
+      fill..color = WidgetColors.carGlass,
     );
     // Windscreen, roof, rear window.
     canvas.drawPath(
@@ -64,10 +66,10 @@ class DrawnCarPainter extends CustomPainter {
     // Mirrors, headlights, tail lights.
     rrect(22, 104, 14, 10, 4, body);
     rrect(124, 104, 14, 10, 4, body);
-    rrect(44, 20, 20, 5, 2, const Color(0xFFFDE68A));
-    rrect(96, 20, 20, 5, 2, const Color(0xFFFDE68A));
-    rrect(40, 268, 24, 5, 2, const Color(0xFFEF4444));
-    rrect(96, 268, 24, 5, 2, const Color(0xFFEF4444));
+    rrect(44, 20, 20, 5, 2, WidgetColors.headlight);
+    rrect(96, 20, 20, 5, 2, WidgetColors.headlight);
+    rrect(40, 268, 24, 5, 2, WidgetColors.taillight);
+    rrect(96, 268, 24, 5, 2, WidgetColors.taillight);
     canvas.restore();
   }
 
@@ -88,7 +90,13 @@ class CarArt extends StatelessWidget {
     this.photoPath,
     this.photoIsCutout = true,
     this.turned = true,
+    this.body = WidgetColors.carBodyDark,
+    this.roof = WidgetColors.carRoofDark,
   });
+
+  /// The drawn car's colors, from the card's palette.
+  final Color body;
+  final Color roof;
 
   /// False for the portrait widget: the drawn car stays nose up.
   final bool turned;
@@ -122,7 +130,7 @@ class CarArt extends StatelessWidget {
       return SizedBox(
         width: width,
         height: height,
-        child: const CustomPaint(painter: DrawnCarPainter()),
+        child: CustomPaint(painter: DrawnCarPainter(body: body, roof: roof)),
       );
     }
     return SizedBox(
@@ -138,7 +146,7 @@ class CarArt extends StatelessWidget {
           height: width,
           child: Transform.rotate(
             angle: math.pi / 2,
-            child: CustomPaint(painter: const DrawnCarPainter()),
+            child: CustomPaint(painter: DrawnCarPainter(body: body, roof: roof)),
           ),
         ),
       ),

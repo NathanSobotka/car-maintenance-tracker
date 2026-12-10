@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#000000</color>
+    <color name="ic_launcher_background">#11120D</color>
     <!-- Ivory Mist, the light theme background, shown while the app starts. -->
-    <color name="launch_background">#F7F3E3</color>
+    <color name="launch_background">#FFFBF4</color>
     <!-- A widget not drawn yet: Ivory Mist card, Dark Coffee text. -->
-    <color name="widget_empty_background">#F7F3E3</color>
-    <color name="widget_empty_text">#2B2118</color>
+    <color name="widget_empty_background">#FFFBF4</color>
+    <color name="widget_empty_text">#11120D</color>
 </resources>

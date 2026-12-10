@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../ui/theme/app_theme.dart';
+
 /// The five card looks from DESIGN.md, "Widget appearance styles".
 enum WidgetCardStyle {
   opaque('Opaque'),
@@ -27,6 +29,8 @@ class WidgetPalette {
     required this.accent,
     required this.greyDot,
     required this.isDark,
+    this.carBody = WidgetColors.carBodyDark,
+    this.carRoof = WidgetColors.carRoofDark,
   });
 
   final Color background;
@@ -38,26 +42,32 @@ class WidgetPalette {
   final Color greyDot;
   final bool isDark;
 
+  /// The drawn car's colors on this card.
+  final Color carBody;
+  final Color carRoof;
+
   static const dark = WidgetPalette(
-    background: Color(0xFF2B2118),
-    border: Color(0xFF4D3F30),
-    text: Color(0xFFF7F3E3),
-    muted: Color(0xFFB3B6B7),
-    track: Color(0xFF4D3F30),
-    accent: Color(0xFFE0A93B),
-    greyDot: Color(0xFF7A6E60),
+    background: WidgetColors.darkBackground,
+    border: WidgetColors.darkBorder,
+    text: WidgetColors.darkText,
+    muted: WidgetColors.darkMuted,
+    track: WidgetColors.darkTrack,
+    accent: WidgetColors.darkAccent,
+    greyDot: WidgetColors.darkGreyDot,
     isDark: true,
   );
 
   static const light = WidgetPalette(
-    background: Color(0xFFFFFDF7),
-    border: Color(0xFFE3DAC3),
-    text: Color(0xFF2B2118),
-    muted: Color(0xFF65563F),
-    track: Color(0xFFE3DAC3),
-    accent: Color(0xFF9A7236),
-    greyDot: Color(0xFFB3B6B7),
+    background: WidgetColors.lightBackground,
+    border: WidgetColors.lightBorder,
+    text: WidgetColors.lightText,
+    muted: WidgetColors.lightMuted,
+    track: WidgetColors.lightTrack,
+    accent: WidgetColors.lightAccent,
+    greyDot: WidgetColors.lightGreyDot,
     isDark: false,
+    carBody: WidgetColors.carBodyLight,
+    carRoof: WidgetColors.carRoofLight,
   );
 }
 
@@ -73,9 +83,8 @@ class WidgetLook {
 
   final WidgetCardStyle style;
 
-  /// The card color. Null follows the theme (dark or light). The brand
-  /// colors, the car's color or one the user picks go here (DESIGN.md,
-  /// "Options on every style").
+  /// The card color. Null follows the theme (dark or light). One of the
+  /// Stone colors goes here (DESIGN.md, "Options on every style").
   final Color? tint;
 
   /// The dark or light theme. "Follow the phone" is resolved before this.
@@ -89,7 +98,7 @@ class WidgetLook {
 
   /// The colors this widget draws with. Without a tint that is the theme's
   /// palette. With one, the card takes the tint and the text switches to
-  /// Dark Coffee or Ivory Mist, whichever reads better (at least 4.5 to 1).
+  /// smoky black or floral white, whichever reads better (at least 4.5 to 1).
   /// Liquid glass and Clear are mostly see through, so their text follows
   /// the theme instead.
   WidgetPalette get palette {
@@ -100,22 +109,24 @@ class WidgetLook {
         style == WidgetCardStyle.liquid) {
       return base;
     }
-    final onLight = _contrast(_coffee, t) >= _contrast(_ivory, t);
-    final text = onLight ? _coffee : _ivory;
+    final onLight = _contrast(_dark, t) >= _contrast(_light, t);
+    final text = onLight ? _dark : _light;
     return WidgetPalette(
       background: t,
       border: Color.alphaBlend(text.withValues(alpha: 0.22), t),
       text: text,
       muted: Color.alphaBlend(text.withValues(alpha: 0.94), t),
       track: Color.alphaBlend(text.withValues(alpha: 0.20), t),
-      accent: onLight ? const Color(0xFF4A3410) : const Color(0xFFE0A93B),
+      accent: onLight ? WidgetColors.tintAccentOnLight : WidgetColors.tintAccentOnDark,
       greyDot: Color.alphaBlend(text.withValues(alpha: 0.45), t),
       isDark: !onLight,
+      carBody: onLight ? WidgetColors.carBodyLight : WidgetColors.carBodyDark,
+      carRoof: onLight ? WidgetColors.carRoofLight : WidgetColors.carRoofDark,
     );
   }
 
-  static const _coffee = Color(0xFF2B2118);
-  static const _ivory = Color(0xFFF7F3E3);
+  static const _dark = StoneColors.smokyBlack;
+  static const _light = StoneColors.floralWhite;
 
   static double _contrast(Color a, Color b) {
     final x = a.computeLuminance(), y = b.computeLuminance();

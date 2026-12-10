@@ -1,9 +1,24 @@
 import 'package:material_ui/material_ui.dart';
 
-/// One complete set of color tokens. DESIGN.md lists both: light is the
-/// original, dark was mocked up in docs/mockups/a_home_dark and
-/// a_vehicle_detail_dark. Every text on background pair is at least 4.5 to 1
-/// (test/palette_test.dart checks it).
+/// The four Stone colors the palette is built from (DESIGN.md, Color).
+abstract final class StoneColors {
+  static const Color smokyBlack = Color(0xFF11120D);
+  static const Color oliveDrab = Color(0xFF565449);
+  static const Color bone = Color(0xFFD8CFBC);
+  static const Color floralWhite = Color(0xFFFFFBF4);
+
+  /// The card colors offered in the widget editor, in this order.
+  static const swatches = <(String, Color)>[
+    ('Smoky black', smokyBlack),
+    ('Olive drab', oliveDrab),
+    ('Bone', bone),
+    ('Floral white', floralWhite),
+  ];
+}
+
+/// One complete set of color tokens. DESIGN.md lists both. The Stone mockups
+/// are docs/mockups/a_home_stone_* and a_vehicle_detail_stone_*. Every text on
+/// background pair is at least 4.5 to 1 (test/palette_test.dart checks it).
 class AppPalette {
   const AppPalette({
     required this.background,
@@ -45,47 +60,50 @@ class AppPalette {
   final Color dangerText;
   final Color onPrimary;
 
+  // Stone, light: floral white background, bone cards, smoky black text,
+  // olive drab buttons and active tab (DESIGN.md, Color).
   static const AppPalette light = AppPalette(
-    // Ivory Mist, Dark Coffee, Camel, Silver and Molten Lava (DESIGN.md, Color).
-    background: Color(0xFFF7F3E3),
-    surface: Color(0xFFFFFDF7),
-    border: Color(0xFFE3DAC3),
-    text: Color(0xFF2B2118),
-    textMuted: Color(0xFF65563F),
-    primary: Color(0xFF2B2118),
-    primaryText: Color(0xFF6F1A07),
-    primarySoft: Color(0xFFEADFC4),
-    primarySoftText: Color(0xFF4F3A1E),
-    outline: Color(0xFFB3B6B7),
-    warningFill: Color(0xFF9A7236),
-    warningBg: Color(0xFFF1E5CB),
-    warningText: Color(0xFF6B4A12),
-    successBg: Color(0xFFE4EBD3),
-    successText: Color(0xFF3C5A24),
-    dangerBg: Color(0xFFF4DDD5),
-    dangerText: Color(0xFF6F1A07),
-    onPrimary: Color(0xFFF7F3E3),
+    background: StoneColors.floralWhite,
+    surface: StoneColors.bone,
+    border: Color(0xFFC2B8A3),
+    text: StoneColors.smokyBlack,
+    textMuted: Color(0xFF4D4B41),
+    primary: StoneColors.oliveDrab,
+    primaryText: StoneColors.oliveDrab,
+    primarySoft: Color(0xFFC8BEA8),
+    primarySoftText: StoneColors.smokyBlack,
+    outline: Color(0xFF8F8877),
+    warningFill: Color(0xFFAC5A24),
+    warningBg: Color(0xFFF2DCC6),
+    warningText: Color(0xFF7E3F15),
+    successBg: Color(0xFFE0E2CC),
+    successText: Color(0xFF46502C),
+    dangerBg: Color(0xFFF0D5CB),
+    dangerText: Color(0xFF80331F),
+    onPrimary: StoneColors.floralWhite,
   );
 
+  // Stone, dark: smoky black background, a lighter shade of it for cards,
+  // bone highlights, floral white text, olive drab tiles and chips.
   static const AppPalette dark = AppPalette(
-    background: Color(0xFF2B2118),
-    surface: Color(0xFF372B20),
-    border: Color(0xFF4D3F30),
-    text: Color(0xFFF7F3E3),
-    textMuted: Color(0xFFB3B6B7),
-    primary: Color(0xFFAF9164),
-    primaryText: Color(0xFFD9C197),
-    primarySoft: Color(0xFF463826),
-    primarySoftText: Color(0xFFE8D6B0),
-    outline: Color(0xFF66584A),
-    warningFill: Color(0xFFE0A93B),
-    warningBg: Color(0xFF463315),
-    warningText: Color(0xFFF0CB7A),
-    successBg: Color(0xFF26331B),
-    successText: Color(0xFFA9D18E),
-    dangerBg: Color(0xFF4A1E14),
-    dangerText: Color(0xFFF2A58F),
-    onPrimary: Color(0xFF2B2118),
+    background: StoneColors.smokyBlack,
+    surface: Color(0xFF1C1D16),
+    border: Color(0xFF2E2F25),
+    text: StoneColors.floralWhite,
+    textMuted: Color(0xFFA8A08F),
+    primary: StoneColors.bone,
+    primaryText: StoneColors.bone,
+    primarySoft: StoneColors.oliveDrab,
+    primarySoftText: StoneColors.floralWhite,
+    outline: Color(0xFF4A4A3E),
+    warningFill: Color(0xFFD9894B),
+    warningBg: Color(0xFF3B2A1B),
+    warningText: Color(0xFFE6A06A),
+    successBg: Color(0xFF272B1D),
+    successText: Color(0xFFB4BA8E),
+    dangerBg: Color(0xFF3A201A),
+    dangerText: Color(0xFFE0998A),
+    onPrimary: StoneColors.smokyBlack,
   );
 }
 
@@ -124,6 +142,85 @@ abstract final class AppColors {
 
   /// Behind a receipt photo shown full screen. Black in both themes.
   static const Color viewerBackground = Color(0xFF000000);
+}
+
+/// Colors the home screen widgets draw with (DESIGN.md, "Theme values" under
+/// Widgets, and the Stone widget mockups). Kept here so no widget file holds a
+/// hex value. A widget can be dark while the app is light, so these do not
+/// follow the app's palette.
+abstract final class WidgetColors {
+  // Card themes.
+  static const Color darkBackground = StoneColors.smokyBlack;
+  static const Color darkBorder = Color(0xFF2A2B22);
+  static const Color darkText = StoneColors.floralWhite;
+  static const Color darkMuted = Color(0xFFA8A08F);
+  static const Color darkTrack = Color(0xFF3A3A30);
+  static const Color darkAccent = Color(0xFFD9894B);
+  static const Color darkGreyDot = StoneColors.oliveDrab;
+
+  static const Color lightBackground = StoneColors.floralWhite;
+  static const Color lightBorder = Color(0xFFE3DACA);
+  static const Color lightText = StoneColors.smokyBlack;
+  static const Color lightMuted = Color(0xFF6E6859);
+  static const Color lightTrack = Color(0xFFE6DECD);
+  static const Color lightAccent = Color(0xFFAC5A24);
+  static const Color lightGreyDot = Color(0xFFA8A08F);
+
+  /// The due soon accent on a card the user colored, by the text it carries.
+  static const Color tintAccentOnLight = Color(0xFF7E3F15);
+  static const Color tintAccentOnDark = Color(0xFFE6A06A);
+
+  // Status and drawing colors, dark then light.
+  static const Color goodDark = Color(0xFFB4BA8E);
+  static const Color goodLight = Color(0xFF46502C);
+  static const Color badDark = Color(0xFFE0998A);
+  static const Color badLight = Color(0xFF80331F);
+  static const Color routeDark = StoneColors.bone;
+  static const Color routeLight = StoneColors.oliveDrab;
+  static const Color goalDark = StoneColors.bone;
+  static const Color goalLight = StoneColors.smokyBlack;
+
+  /// The recall alert card's wash and rim.
+  static const Color alertWash = Color(0xFF80331F);
+  static const Color alertRimDark = Color(0x80E0998A);
+
+  // The parked map placeholder.
+  static const Color mapLandDark = Color(0xFF1C1D16);
+  static const Color mapLandLight = Color(0xFFE6DECD);
+  static const Color mapRoadDark = Color(0xFF34352B);
+  static const Color mapRoadLight = StoneColors.floralWhite;
+  static const Color mapPinDotDark = StoneColors.floralWhite;
+  static const Color mapPinDotLight = StoneColors.floralWhite;
+
+  // The drawn car: bone on dark cards, smoky black on light ones.
+  static const Color carBodyDark = StoneColors.bone;
+  static const Color carRoofDark = Color(0xFFB9B09D);
+  static const Color carBodyLight = StoneColors.smokyBlack;
+  static const Color carRoofLight = Color(0xFF2E2F25);
+  static const Color carWheel = StoneColors.oliveDrab;
+  static const Color carGlass = Color(0x59FFFBF4);
+  static const Color headlight = StoneColors.floralWhite;
+  static const Color taillight = Color(0xFFC0563A);
+
+  // Glass effects: white and black washes, not palette colors.
+  static const Color glassRim = Color(0x33FFFFFF);
+  static const Color frostRim = Color(0x3DFFFFFF);
+  static const Color glassWhite = Color(0xFFFFFFFF);
+  static const Color glassBlack = Color(0xFF000000);
+  static const Color shineTop = Color(0x47FFFFFF);
+  static const Color shineEnd = Color(0x00FFFFFF);
+  static const Color innerGlow = Color(0x38FFFFFF);
+  static const Color rimBright = Color(0xB3FFFFFF);
+  static const Color rimFaint = Color(0x1AFFFFFF);
+  static const Color clearTextShadow = Color(0xA6000000);
+
+  /// Sample wallpapers in the widget editor, busy on purpose so the see
+  /// through styles can be judged. Warm, no blue.
+  static const wallpapers = <List<Color>>[
+    [Color(0xFFD9894B), Color(0xFF565449)],
+    [Color(0xFFD8CFBC), Color(0xFF7E3F15)],
+    [Color(0xFF8C8F5E), Color(0xFF11120D)],
+  ];
 }
 
 /// Sizes, radii and spacing from DESIGN.md. One mockup pixel is one logical pixel.

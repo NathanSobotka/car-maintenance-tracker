@@ -166,11 +166,7 @@ class _WidgetEditorScreenState extends State<WidgetEditorScreen> {
   bool _busy = false;
 
   // A busy backdrop on purpose, so the see through styles can be judged.
-  static const _wallpapers = [
-    [Color(0xFFF59E0B), Color(0xFFEC4899)],
-    [Color(0xFF22D3EE), Color(0xFF3B2F5C)],
-    [Color(0xFF84CC16), Color(0xFF14532D)],
-  ];
+  static const _wallpapers = WidgetColors.wallpapers;
 
   String? get _size {
     final id = widget.widgetId;
@@ -357,20 +353,14 @@ class _WidgetEditorScreenState extends State<WidgetEditorScreen> {
   }
 }
 
-/// The brand colors as card colors, or "Theme" for none.
+/// The Stone colors as card colors, or "Auto" for none.
 class _Swatches extends StatelessWidget {
   const _Swatches({required this.selected, required this.onPick});
 
   final Color? selected;
   final ValueChanged<Color?> onPick;
 
-  static const _colors = <(String, Color)>[
-    ('Camel', Color(0xFFAF9164)),
-    ('Ivory Mist', Color(0xFFF7F3E3)),
-    ('Silver', Color(0xFFB3B6B7)),
-    ('Molten Lava', Color(0xFF6F1A07)),
-    ('Dark Coffee', Color(0xFF2B2118)),
-  ];
+  static const _colors = StoneColors.swatches;
 
   @override
   Widget build(BuildContext context) => Wrap(

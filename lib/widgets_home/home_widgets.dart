@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../app_scope.dart';
 import '../data/database.dart';
+import '../ui/theme/app_theme.dart';
 import '../features/garage/garage_models.dart';
 import 'widget_catalog.dart';
 import 'widget_data.dart';
@@ -101,7 +102,7 @@ class HomeWidgetConfig {
           (t) => t.name == m['theme'],
           orElse: () => ThemeMode.system,
         ),
-        tint: m['tint'] == null ? null : Color((m['tint'] as num).toInt()),
+        tint: _stoneTint(m['tint']),
         opacity: (m['opacity'] as num?)?.toDouble(),
         radius: (m['radius'] as num?)?.toDouble() ?? 28,
       );
@@ -455,4 +456,16 @@ class NoHomeWidgetBridge implements HomeWidgetBridge {
   Stream<void> get changed => const Stream.empty();
   @override
   Stream<Map<String, Object?>> get opened => const Stream.empty();
+}
+
+/// A saved card color, kept only if it is one of the Stone colors. A widget
+/// colored with an older palette (Camel, Ivory Mist and so on) goes back to
+/// Auto, so nothing on the home screen keeps the old colors.
+Color? _stoneTint(Object? saved) {
+  if (saved is! num) return null;
+  final c = Color(saved.toInt());
+  for (final (_, stone) in StoneColors.swatches) {
+    if (stone.toARGB32() == c.toARGB32()) return stone;
+  }
+  return null;
 }
