@@ -130,6 +130,8 @@ class _TripCard extends StatelessWidget {
           ..hideCurrentSnackBar()
           ..showSnackBar(
             SnackBar(
+              // Swipe sideways to dismiss, as well as the default swipe down.
+              dismissDirection: DismissDirection.horizontal,
               content: const Text('Trip deleted.'),
               action: SnackBarAction(
                 label: 'Undo',

@@ -218,11 +218,17 @@ class GarageRepository {
     // The trip estimate (DESIGN.md, Phase 7 build design): the newest typed
     // reading plus calibrated trip miles since. Only for a car in Bluetooth
     // mode; switching to manual keeps the trips but stops estimating.
-    MileageReading? typed;
-    for (final r in readings) {
-      if (typed == null || r.readAt.isAfter(typed.readAt)) typed = r;
+    // A service saved at an old mileage must not move the baseline (see
+    // consistentReadings).
+    final usable = consistentReadings(
+      [for (final r in readings) ReadingPoint(r.mileage, r.readAt)],
+      v.currentMileage,
+    );
+    ReadingPoint? typed;
+    for (final r in usable) {
+      if (typed == null || r.at.isAfter(typed.at)) typed = r;
     }
-    final typedAt = typed?.readAt ?? v.createdAt;
+    final typedAt = typed?.at ?? v.createdAt;
     final counted = [
       for (final t in trips)
         if (!t.isTest && t.endedAt.isAfter(typedAt)) t,
@@ -253,7 +259,7 @@ class GarageRepository {
         currentMileage: v.currentMileage,
         estimatedMileage: estimated,
         estimatedAt: estimatedAt,
-        readings: [for (final r in readings) ReadingPoint(r.mileage, r.readAt)],
+        readings: usable,
         intervals: [
           for (final i in intervals)
             IntervalInput(
