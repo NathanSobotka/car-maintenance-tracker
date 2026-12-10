@@ -184,7 +184,20 @@ class GaugeWidget extends StatelessWidget {
             ),
           ),
         ),
-        _pos(l: 0, r: 0, t: 62, child: Center(child: Text(number, style: k.t(34, FontWeight.w800, ls: -1)))),
+        // Held to the width inside the arc: a long number such as "~12,450"
+        // shrinks instead of running over it.
+        _pos(
+          l: 43,
+          t: 62,
+          child: SizedBox(
+            width: 84,
+            height: 42,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(number, style: k.t(34, FontWeight.w800, ls: -1)),
+            ),
+          ),
+        ),
         _pos(
           l: 0,
           r: 0,
