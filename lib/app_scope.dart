@@ -7,6 +7,7 @@ import 'data/receipt_storage.dart';
 import 'features/garage/garage_models.dart';
 import 'features/garage/garage_repository.dart';
 import 'notifications/reminder_notifier.dart';
+import 'services/backup_files.dart';
 import 'services/car_photo.dart';
 import 'services/lookups.dart';
 import 'services/tracking.dart';
@@ -52,6 +53,7 @@ class AppScope extends InheritedWidget {
     required this.notificationTaps,
     required this.homeWidgets,
     required this.homeWidgetBridge,
+    this.backupFiles = const DeviceBackupFiles(),
     required super.child,
   });
 
@@ -78,6 +80,9 @@ class AppScope extends InheritedWidget {
 
   /// The home screen widgets: what is placed, their settings, and drawing.
   final HomeWidgetService homeWidgets;
+
+  /// Android's save and open screens for backup files.
+  final BackupFiles backupFiles;
   final HomeWidgetBridge homeWidgetBridge;
 
   static AppScope of(BuildContext context) {

@@ -9,11 +9,11 @@ import '../../ui/widgets/section_title.dart';
 import '../garage/garage_repository.dart';
 import '../tracking/tracking_setup_screen.dart';
 import '../widgets/widgets_screen.dart';
+import 'backup_section.dart';
 import 'battery_help_screen.dart';
 
 /// Settings: appearance, notifications, the monthly mileage nudge and the
-/// battery setup.
-/// Units, export and Bluetooth tracking come in later phases.
+/// battery setup, mileage tracking, widgets, and backup and restore.
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
 
@@ -195,6 +195,8 @@ class _SettingsScreenState extends State<SettingsScreen>
                 ),
               ],
             ),
+            const SectionTitle('Backup'),
+            const BackupSection(),
             const SectionTitle('Battery'),
             _Card(
               children: [

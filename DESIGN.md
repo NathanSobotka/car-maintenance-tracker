@@ -736,6 +736,8 @@ Two ways to build it:
 
 Both versions: show the time of the last backup in Settings, warn before a restore replaces the current data, and make the restore work on a brand new install.
 
+Built (Phase 9, simple version): `lib/data/backup.dart` and Settings → Backup. The file is a zip named "CarVitals backup 2026-12-09 1430.zip" with manifest.json (app, format, schema version, time, counts), database.sqlite (made with VACUUM INTO) and the receipts/ and car_photos/ folders. Settings are in the database, so they come along. Home screen widget placements are not included, because Android gives widgets new ids after a reinstall. A backup from a newer app version is refused, and an older one is upgraded by the normal migrations before anything is replaced. The last backup time is the `backup.lastAt` setting, so the BackupLog table was not needed.
+
 ### 6. Receipt photos
 
 What it does: attach one or more photos to a service record.
