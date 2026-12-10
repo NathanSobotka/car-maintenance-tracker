@@ -266,7 +266,7 @@ Data: a custom reminder at a high mileage that the user sets (for example 60,000
 
 - A battery interval on the default schedule (widget 1 Battery ring).
 - A reminder with a date for "Countdown": works with a one time reminder today.
-- A real map picture of the parking spot for the widget (13). The widget cannot embed a live Google map, so the app draws a small map picture (or uses Google's Static Maps, which needs the same API key and an extra enable in Google Cloud).
+- A real map picture of the parking spot for the widget (13). Built 2026-12-10: the widget cannot embed a live Google map, so the app photographs a lite mode Google map off screen with the existing Maps key (no Static Maps API needed) and shows that picture.
 - Per day trip miles for the streak (14) and today's trips (8): the data is in the Trips table.
 - Spending by month (7) and cost per mile (16): the data is in service records and readings.
 

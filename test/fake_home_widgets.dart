@@ -45,6 +45,23 @@ class FakeHomeWidgetBridge implements HomeWidgetBridge {
   @override
   Future<void> toBackground() async => backgroundCalls++;
 
+  /// What [mapImage] returns; the calls are recorded.
+  String? map;
+  final List<(double, double, int, int)> mapCalls = [];
+
+  @override
+  Future<String?> mapImage({
+    required double lat,
+    required double lng,
+    required int width,
+    required int height,
+    double zoom = 16,
+    String? style,
+  }) async {
+    mapCalls.add((lat, lng, width, height));
+    return map;
+  }
+
   @override
   Stream<void> get changed => _changed.stream;
 

@@ -3,6 +3,8 @@ import 'dart:ui' show Size;
 import 'package:car_vitals/app.dart';
 import 'package:car_vitals/background.dart';
 import 'package:car_vitals/data/database.dart';
+import 'package:car_vitals/app_scope.dart';
+import 'package:car_vitals/widgets_home/widgets_b.dart';
 import 'package:car_vitals/data/receipt_storage.dart';
 import 'package:car_vitals/features/garage/formatters.dart';
 import 'package:car_vitals/logic/reminder_engine.dart';
@@ -1386,6 +1388,33 @@ void main() {
       expect(saved.style, WidgetCardStyle.liquid);
       expect(widgets.shown[41]?['tap'], startsWith('vehicle:'));
       expect(painter.painted.last.$2, const Size(350, 170));
+    });
+
+    testWidgets('the Parked map widget draws the real map around the spot', (tester) async {
+      await pumpApp(tester, configureWidgets: (w) {
+        w.placed = [PlacedWidget(id: 41, size: '4x2')];
+        w.map = '/maps/spot.png';
+      });
+      await tester.pumpAndSettle();
+      await tester.runAsync(() => db.importTracking(newTrips: const [], newParking: [
+            ParkedLocationsCompanion.insert(
+              vehicleId: 1,
+              eventId: 'p1',
+              latitude: 41.5,
+              longitude: -81.7,
+              parkedAt: DateTime.now(),
+            ),
+          ]));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      final service = AppScope.of(tester.element(find.text('Garage').first)).homeWidgets;
+      await tester.runAsync(() => service.save(41, const HomeWidgetConfig(kind: 'parked', vehicleId: 1)));
+      await tester.pumpAndSettle();
+
+      // Asked at the widget's drawn size (350 by 170 at 2.75 pixels each).
+      expect(widgets.mapCalls.last, (41.5, -81.7, 963, 468));
+      final drawn = painter.painted.last.$3 as ParkedMapWidget;
+      expect(drawn.data.mapPath, '/maps/spot.png');
     });
 
     testWidgets('typing the mileage redraws the placed widgets', (tester) async {

@@ -60,6 +60,8 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     // On device car cutout. No API key; the model downloads once through Google Play services.
     implementation("com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1")
+    // The Parked map widget picture (MapSnapshot.kt). Same version as google_maps_flutter_android.
+    implementation("com.google.android.gms:play-services-maps:20.0.0")
     testImplementation("junit:junit:4.13.2")
 }
 

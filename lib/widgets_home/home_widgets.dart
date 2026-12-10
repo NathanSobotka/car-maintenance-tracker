@@ -14,6 +14,7 @@ import '../ui/theme/app_theme.dart';
 import '../features/garage/garage_models.dart';
 import 'widget_catalog.dart';
 import 'widget_data.dart';
+import 'widget_kit.dart';
 import 'widget_look.dart';
 
 /// How one placed widget looks and which car it shows. Saved in the
@@ -164,6 +165,18 @@ abstract class HomeWidgetBridge {
   /// Sends the app to the background, back to the home screen.
   Future<void> toBackground();
 
+  /// A PNG of the real Google map centred on [lat], [lng], [width] by
+  /// [height] pixels, in the Maps [style] JSON. Null without a Maps key or
+  /// when the map does not load.
+  Future<String?> mapImage({
+    required double lat,
+    required double lng,
+    required int width,
+    required int height,
+    double zoom = 16,
+    String? style,
+  });
+
   /// A widget was added or removed.
   Stream<void> get changed;
 
@@ -220,6 +233,24 @@ class ChannelHomeWidgetBridge implements HomeWidgetBridge {
 
   @override
   Future<void> toBackground() => _channel.invokeMethod('toBackground');
+
+  @override
+  Future<String?> mapImage({
+    required double lat,
+    required double lng,
+    required int width,
+    required int height,
+    double zoom = 16,
+    String? style,
+  }) =>
+      _channel.invokeMethod<String>('mapImage', {
+        'lat': lat,
+        'lng': lng,
+        'width': width,
+        'height': height,
+        'zoom': zoom,
+        'style': style,
+      });
 }
 
 /// Draws a widget to a PNG file. Swapped out in tests.
@@ -230,9 +261,12 @@ abstract class WidgetPainter {
 
 /// Draws off screen, at the phone's pixel density, into the app's folder.
 class FileWidgetPainter implements WidgetPainter {
+  /// The pixel density widgets are drawn at.
+  static const double pixelRatio = 2.75;
+
   @override
   Future<String?> paint(int widgetId, Widget widget, Size size) async {
-    final bytes = await renderWidgetPng(widget, size, pixelRatio: 2.75);
+    final bytes = await renderWidgetPng(widget, size, pixelRatio: pixelRatio);
     if (bytes == null) return null;
     final dir = Directory('${(await getApplicationSupportDirectory()).path}/widgets');
     await dir.create(recursive: true);
@@ -370,21 +404,59 @@ class HomeWidgetService extends ChangeNotifier {
   Future<Map<String, Object?>?> _draw(int id, HomeWidgetConfig c) async {
     final v = vehicleFor(c);
     if (v == null) return null;
-    final data = WidgetData.from(v);
-    final photo = data.photoPath;
-    if (photo != null) await _precache(photo);
     final kind = c.widgetKind;
     final phone = ui.PlatformDispatcher.instance.platformBrightness;
-    final path = await painter.paint(id, kind.build(data, c.look(phone)), Size(kind.width, kind.height));
+    final look = c.look(phone);
+    final map = kind.id == 'parked' ? await _map(v, kind, look) : null;
+    final data = WidgetData.from(v, mapPath: map);
+    final photo = data.photoPath;
+    if (photo != null) await _precache(ResizeImage(FileImage(File(photo)), width: 600));
+    if (map != null) await _precache(FileImage(File(map)));
+    final path = await painter.paint(id, kind.build(data, look), Size(kind.width, kind.height));
     if (path == null) return null;
     final taps = widgetTapsFor(kind.id, v.id);
     return {'id': id, 'path': path, 'tap': taps.tap, 'actions': taps.actions};
   }
 
-  /// Loads the car photo first, so the picture is drawn with it.
-  Future<void> _precache(String path) async {
+  /// The real map picture for the Parked map widget, made on the Android
+  /// side and kept per spot and theme. Null without a parking spot, without a
+  /// Maps key, or when the map does not load: the widget then draws its
+  /// placeholder map.
+  Future<String?> _map(VehicleSummary v, WidgetKind kind, WidgetLook look) async {
+    final spot = v.lastParked;
+    if (spot == null) return null;
+    final key = mapKey(v.id, look.dark);
+    try {
+      final path = await bridge.mapImage(
+        lat: spot.latitude,
+        lng: spot.longitude,
+        width: (kind.width * FileWidgetPainter.pixelRatio).round(),
+        height: (kind.height * FileWidgetPainter.pixelRatio).round(),
+        style: widgetMapStyle(look),
+      );
+      if (path == null) {
+        _maps.remove(key);
+      } else {
+        _maps[key] = path;
+      }
+      return path;
+    } catch (e) {
+      debugPrint('CarVitals: widget map failed: $e');
+      return null;
+    }
+  }
+
+  final Map<String, String> _maps = {};
+
+  static String mapKey(int vehicleId, bool dark) => '$vehicleId:$dark';
+
+  /// The last map picture drawn for a car, for the previews in the app.
+  String? mapFor(int vehicleId, bool dark) => _maps[mapKey(vehicleId, dark)];
+
+  /// Loads a picture first, so the widget is drawn with it.
+  Future<void> _precache(ImageProvider provider) async {
     final done = Completer<void>();
-    final stream = ResizeImage(FileImage(File(path)), width: 600).resolve(ImageConfiguration.empty);
+    final stream = provider.resolve(ImageConfiguration.empty);
     late final ImageStreamListener listener;
     listener = ImageStreamListener(
       (_, _) {
@@ -453,9 +525,48 @@ class NoHomeWidgetBridge implements HomeWidgetBridge {
   @override
   Future<void> toBackground() async {}
   @override
+  Future<String?> mapImage({
+    required double lat,
+    required double lng,
+    required int width,
+    required int height,
+    double zoom = 16,
+    String? style,
+  }) async =>
+      null;
+  @override
   Stream<void> get changed => const Stream.empty();
   @override
   Stream<Map<String, Object?>> get opened => const Stream.empty();
+}
+
+/// The Maps style for the Parked map widget. Shops, bus stops and other
+/// points of interest are hidden so the spot stands out. Light keeps Google's
+/// colors; dark uses the widget's map colors so it sits in the dark card.
+String widgetMapStyle(WidgetLook look) {
+  String hex(Color c) =>
+      '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
+  String rule(String feature, String element, String stylers) =>
+      '{"featureType":"$feature","elementType":"$element","stylers":[$stylers]}';
+  final rules = [
+    rule('poi', 'all', '{"visibility":"off"}'),
+    rule('transit', 'all', '{"visibility":"off"}'),
+  ];
+  final k = WK(look);
+  if (k.p.isDark) {
+    const land = WidgetColors.mapLandDark;
+    const road = WidgetColors.mapRoadDark;
+    final water = Color.lerp(land, k.route, 0.12)!;
+    rules.addAll([
+      rule('all', 'geometry', '{"color":"${hex(land)}"}'),
+      rule('all', 'labels.text.fill', '{"color":"${hex(k.p.muted)}"}'),
+      rule('all', 'labels.text.stroke', '{"color":"${hex(land)}"}'),
+      rule('all', 'labels.icon', '{"visibility":"off"}'),
+      rule('road', 'geometry', '{"color":"${hex(road)}"}'),
+      rule('water', 'geometry', '{"color":"${hex(water)}"}'),
+    ]);
+  }
+  return '[${rules.join(',')}]';
 }
 
 /// A saved card color, kept only if it is one of the Stone colors. A widget

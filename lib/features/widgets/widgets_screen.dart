@@ -96,10 +96,16 @@ class _PlacedRow extends StatelessWidget {
                 child: v == null
                     ? null
                     : FittedBox(
-                        child: kind.build(
-                          WidgetData.from(v),
-                          c.look(ui.PlatformDispatcher.instance.platformBrightness),
-                        ),
+                        child: Builder(builder: (context) {
+                          final look = c.look(ui.PlatformDispatcher.instance.platformBrightness);
+                          return kind.build(
+                            WidgetData.from(
+                              v,
+                              mapPath: scope.homeWidgets.mapFor(v.id, look.dark),
+                            ),
+                            look,
+                          );
+                        }),
                       ),
               ),
               const SizedBox(width: 12),
@@ -267,7 +273,12 @@ class _WidgetEditorScreenState extends State<WidgetEditorScreen> {
                         ),
                       ),
                       alignment: Alignment.center,
-                      child: FittedBox(child: c.widgetKind.build(WidgetData.from(v), look)),
+                      child: FittedBox(
+                        child: c.widgetKind.build(
+                          WidgetData.from(v, mapPath: AppScope.of(context).homeWidgets.mapFor(v.id, look.dark)),
+                          look,
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 16),

@@ -141,6 +141,15 @@ class MainActivity : FlutterFragmentActivity() {
             try {
                 when (call.method) {
                     "list" -> result.success(HomeWidgets.list(this))
+                    "mapImage" -> MapSnapshot.make(
+                        this,
+                        call.argument<Double>("lat")!!,
+                        call.argument<Double>("lng")!!,
+                        call.argument<Int>("width")!!,
+                        call.argument<Int>("height")!!,
+                        (call.argument<Double>("zoom") ?: 16.0).toFloat(),
+                        call.argument<String>("style"),
+                    ) { path -> result.success(path) }
                     "apply" -> {
                         @Suppress("UNCHECKED_CAST")
                         val items = call.argument<List<Map<String, Any?>>>("items") ?: emptyList()

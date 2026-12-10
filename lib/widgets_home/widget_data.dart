@@ -78,6 +78,7 @@ class WidgetData {
     this.bigNote,
     this.parkedAt,
     this.parkedAgo,
+    this.mapPath,
   });
 
   final String model;
@@ -141,6 +142,10 @@ class WidgetData {
   final DateTime? parkedAt;
   final String? parkedAgo;
 
+  /// A picture of the real Google map around the parking spot, centred on
+  /// it. Null draws the placeholder map.
+  final String? mapPath;
+
   /// "Oil change" or whatever the closest reminder is.
   String? get service => first?.service;
 
@@ -164,7 +169,7 @@ class WidgetData {
     return VehicleStatus.allCaughtUp;
   }
 
-  factory WidgetData.from(VehicleSummary v, {DateTime? now}) {
+  factory WidgetData.from(VehicleSummary v, {DateTime? now, String? mapPath}) {
     final today = now ?? DateTime.now();
     final day = DateTime(today.year, today.month, today.day);
     final logged = [
@@ -396,6 +401,7 @@ class WidgetData {
       bigNote: big?.service,
       parkedAt: parked?.parkedAt,
       parkedAgo: ago,
+      mapPath: parked == null ? null : mapPath,
     );
   }
 }

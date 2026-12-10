@@ -318,7 +318,7 @@ The drawn car is the SVG from `assets/images/`, 160 by 300, turned 90 degrees cl
 | "Parked 2:09 PM" | Font 12, muted |
 | "0.4 mi away" | Margin top 1, font 15, 600, text |
 
-Map positions above are for the drawn placeholder map. A real map shows the real parking spot with the pin in the same place and the same size.
+Map positions above are for the drawn placeholder map. With a Maps key the widget shows a picture of the real Google map, centred on the spot (MapSnapshot.kt: the Maps SDK in lite mode, laid out off screen and photographed, one PNG per spot, size and theme). The pin is drawn by Flutter at the centre, the same size. Points of interest are hidden; dark uses the widget map colors. The Google logo must stay visible, so the map is padded to put it in the top left, clear of the text and the Walk back chip. If the map cannot be made, the placeholder is drawn.
 
 #### Strip, 4 by 1 (350 by 80)
 

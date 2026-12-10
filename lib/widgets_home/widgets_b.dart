@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -293,7 +295,10 @@ class ChecklistWidget extends StatelessWidget {
 }
 
 class _MapPainter extends CustomPainter {
-  const _MapPainter(this.ground, this.roads, this.pin, this.haloPin, this.dot, this.showPin);
+  const _MapPainter(this.drawMap, this.ground, this.roads, this.pin, this.haloPin, this.dot, this.showPin);
+
+  /// False over a real map picture: only the pin is drawn.
+  final bool drawMap;
 
   final Color ground;
   final Color roads;
@@ -304,27 +309,32 @@ class _MapPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = ground);
-    Paint road(double w) => Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = w
-      ..color = roads;
-    canvas.drawLine(const Offset(0, 120), const Offset(350, 70), road(14));
-    canvas.drawLine(const Offset(110, 0), const Offset(150, 170), road(10));
-    canvas.drawLine(const Offset(250, 0), const Offset(270, 170), road(8));
+    if (drawMap) {
+      canvas.drawRect(Offset.zero & size, Paint()..color = ground);
+      Paint road(double w) => Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = w
+        ..color = roads;
+      canvas.drawLine(const Offset(0, 120), const Offset(350, 70), road(14));
+      canvas.drawLine(const Offset(110, 0), const Offset(150, 170), road(10));
+      canvas.drawLine(const Offset(250, 0), const Offset(270, 170), road(8));
+    }
     if (!showPin) return;
-    canvas.drawCircle(const Offset(178, 85), 14, Paint()..color = haloPin);
-    canvas.drawCircle(const Offset(178, 85), 9, Paint()..color = pin);
-    canvas.drawCircle(const Offset(178, 85), 3.5, Paint()..color = dot);
+    // The real map is centred on the spot, so the pin goes in the middle.
+    final at = drawMap ? const Offset(178, 85) : size.center(Offset.zero);
+    canvas.drawCircle(at, 14, Paint()..color = haloPin);
+    canvas.drawCircle(at, 9, Paint()..color = pin);
+    canvas.drawCircle(at, 3.5, Paint()..color = dot);
   }
 
   @override
   bool shouldRepaint(_MapPainter old) =>
-      old.ground != ground || old.roads != roads || old.pin != pin || old.showPin != showPin;
+      old.drawMap != drawMap || old.ground != ground || old.roads != roads || old.pin != pin || old.showPin != showPin;
 }
 
-/// 13. Parked map, 4 by 2. The map is a drawn placeholder until the app can
-/// make a real map picture (docs/WIDGETS.md, "What these widgets need").
+/// 13. Parked map, 4 by 2. A picture of the real Google map around the spot
+/// when the app could make one (MapSnapshot.kt), with the pin drawn on top at
+/// its centre. Otherwise a drawn placeholder map.
 class ParkedMapWidget extends StatelessWidget {
   const ParkedMapWidget({super.key, required this.data, required this.look});
   static const double w = 350, h = 170;
@@ -336,14 +346,24 @@ class ParkedMapWidget extends StatelessWidget {
     final k = WK(look);
     final has = data.parkedAt != null;
     final dark = k.p.isDark;
+    final map = has ? data.mapPath : null;
     return WidgetFrame(
       look: look,
       width: w,
       height: h,
       children: [
+        if (map != null)
+          Positioned.fill(
+            child: Image.file(
+              File(map),
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            ),
+          ),
         Positioned.fill(
           child: CustomPaint(
             painter: _MapPainter(
+              map == null,
               dark ? WidgetColors.mapLandDark : WidgetColors.mapLandLight,
               dark ? WidgetColors.mapRoadDark : WidgetColors.mapRoadLight,
               k.route,
