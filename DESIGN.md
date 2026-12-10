@@ -150,7 +150,7 @@ Build each of these as one reusable Flutter widget.
 - **SegmentedTabs.** Three equal tabs with a 3px blue underline on the active one.
 - **ServiceRecordCard.** Service name, date and mileage under it, cost on the right.
 - **PrimaryButton, OutlineButton, SoftButton.** Filled blue, bordered white, and pale blue.
-- **AppBottomBar.** Four tabs: Garage, Reminders, History, Settings.
+- **AppBottomBar.** Four tabs: Garage, Reminders, Glovebox, Settings.
 
 ## Screens
 
@@ -389,7 +389,7 @@ These were not in the mockups. Keep the same cards, colors and buttons.
 3. **Add service (built in Phase 3, with one tap Quick log buttons).** Type, date, mileage, cost, notes, photo.
 4. **Add reminder.** Service type, due by date, miles, or both, plus an optional repeat.
 5. **Reminders tab.** All reminders grouped by vehicle or by urgency.
-6. **History tab.** All service records across vehicles with a filter.
+6. **Glovebox tab** (replaces the History tab, 2026-12-10). Photos of the registration, insurance card, title and other car papers, taken with the camera or picked from the gallery, grouped by car, each with an optional expiry date (notifications 30 days before and on the day, at 9:00). Locked behind the phone's own screen lock (fingerprint, face, PIN, pattern or password), locked again on leaving the tab or the app, and kept out of screenshots while open. The photos are in the app's private folder and are not separately encrypted, and they are included, unencrypted, in backup files.
 7. **Settings.** Units (miles or kilometers), Appearance (Light, Dark or Follow phone, built in Phase 5b), notification preferences, export, and the Mileage tracking section described below.
 8. **Trips list.** Recent trips with distance and date (Bluetooth tracking).
 9. **Parking map.** Full screen map with the pin, time parked and a Directions button.

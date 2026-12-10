@@ -157,6 +157,20 @@ class ReceiptPhotos extends Table {
   DateTimeColumn get addedAt => dateTime().withDefault(currentDateAndTime)();
 }
 
+/// A paper kept in the Glovebox: a photo of the registration, insurance card
+/// and so on. vehicleId is null for a paper not tied to one car. Added in
+/// schema version 8.
+class GloveboxItems extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get vehicleId => integer()
+      .nullable()
+      .references(Vehicles, #id, onDelete: KeyAction.cascade)();
+  TextColumn get title => text()();
+  TextColumn get filePath => text()();
+  DateTimeColumn get expiresOn => dateTime().nullable()();
+  DateTimeColumn get addedAt => dateTime().withDefault(currentDateAndTime)();
+}
+
 /// Each car's maintenance schedule: how often each service is due, in miles,
 /// months or both (whichever comes first). New cars start with generic
 /// starting values (see default_schedule.dart), labeled as such, which the

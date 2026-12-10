@@ -161,7 +161,7 @@ Future<bool> confirmDeleteVehicle(
             'It cannot be undone.'
         : 'This removes the car, its reminders and '
             '$count service ${count == 1 ? 'record' : 'records'} '
-            'with their receipt photos, for good. It cannot be undone. '
+            'with their receipt photos and Glovebox papers, for good. It cannot be undone. '
             'If you only sold it, choose Sold or no longer own instead.',
     confirmLabel: 'Delete car and records',
     // The one step that wipes a whole car: slide, not tap.
@@ -173,10 +173,15 @@ Future<bool> confirmDeleteVehicle(
     for (final r in vehicle.records)
       for (final p in r.photos) p.path,
   ];
+  final paperPaths = [
+    for (final d in scope.garage.data?.documents ?? const [])
+      if (d.vehicleId == vehicle.id) d.filePath as String,
+  ];
   // No scheduled notifications exist yet. Phase 4 must cancel this car's
   // notifications here before the delete.
   await scope.db.deleteVehicle(vehicle.id);
   await scope.receipts.deleteFiles(photoPaths);
+  await scope.gloveboxStorage.deleteFiles(paperPaths);
   await scope.carPhotos.deleteFiles([
     ?vehicle.row.photoOriginalPath,
     ?vehicle.row.photoCutoutPath,

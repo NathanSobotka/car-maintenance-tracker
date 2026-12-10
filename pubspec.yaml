@@ -53,6 +53,7 @@ dependencies:
   image_cropper: ^14.0.0
   archive: ^4.7.1
   file_picker: ^13.6.1
+  local_auth: ^3.0.2
 
 dev_dependencies:
   flutter_test:

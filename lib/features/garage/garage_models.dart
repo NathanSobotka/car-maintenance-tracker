@@ -216,7 +216,15 @@ class GarageData {
     this.nudgeEnabled = true,
     this.themeMode = ThemeMode.system,
     this.notifyInputs = const [],
+    this.documents = const [],
+    this.expiries = const [],
   });
+
+  /// Everything in the Glovebox.
+  final List<GloveboxItem> documents;
+
+  /// Glovebox expiry dates that get a reminder (not for sold cars).
+  final List<ExpiryInput> expiries;
 
   /// Cars still owned, most urgent first.
   final List<VehicleSummary> vehicles;

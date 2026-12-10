@@ -13,6 +13,7 @@ import 'database.dart';
 ///   database.sqlite    a consistent copy of the whole database
 ///   receipts/...       receipt photos
 ///   car_photos/...     car photos (original, cutout, widget copy)
+///   glovebox/...       photos of registration, insurance cards and so on
 ///
 /// Settings live in the database, so they come along. Things that belong to
 /// this phone only are left out: home screen widget placements (Android gives
@@ -36,7 +37,7 @@ class BackupService {
   static const formatVersion = 1;
   static const appName = 'CarVitals';
   static const lastBackupKey = 'backup.lastAt';
-  static const folders = ['receipts', 'car_photos'];
+  static const folders = ['receipts', 'car_photos', 'glovebox'];
 
   /// Writes a backup zip into [temp] and returns it. The caller hands it to
   /// the file picker and deletes it afterwards.
@@ -229,6 +230,12 @@ class BackupService {
     for (final r in receipts) {
       await db.customStatement('UPDATE receipt_photos SET file_path = ? WHERE id = ?',
           [at('receipts', r.read<String>('file_path')), r.read<int>('id')]);
+    }
+    final papers =
+        await db.customSelect('SELECT id, file_path FROM glovebox_items').get();
+    for (final r in papers) {
+      await db.customStatement('UPDATE glovebox_items SET file_path = ? WHERE id = ?',
+          [at('glovebox', r.read<String>('file_path')), r.read<int>('id')]);
     }
     const cols = ['photo_original_path', 'photo_cutout_path', 'photo_widget_path'];
     final cars = await db

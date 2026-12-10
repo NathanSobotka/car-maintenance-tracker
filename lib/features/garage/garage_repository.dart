@@ -79,6 +79,7 @@ class GarageRepository {
     final allTrips = await _db.allTrips();
     final allParking = await _db.allParking();
     final allRecalls = await _db.allRecalls();
+    final documents = await _db.allGloveboxItems();
     final nudgeEnabled =
         (await _db.setting(SettingKeys.nudgeEnabled)) != 'false';
     final themeMode =
@@ -139,6 +140,20 @@ class GarageRepository {
       ],
       nudgeEnabled: nudgeEnabled,
       themeMode: themeMode,
+      documents: documents,
+      expiries: [
+        for (final d in documents)
+          if (d.expiresOn != null && !sold.any((v) => v.id == d.vehicleId))
+            ExpiryInput(
+              title: d.title,
+              date: d.expiresOn!,
+              vehicleId: d.vehicleId,
+              carName: owned
+                  .where((v) => v.id == d.vehicleId)
+                  .map((v) => v.shortName)
+                  .firstOrNull,
+            ),
+      ],
       notifyInputs: [
         for (final v in owned)
           VehicleNotifyInput(

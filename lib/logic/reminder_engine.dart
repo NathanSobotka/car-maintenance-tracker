@@ -597,7 +597,27 @@ VehicleDue computeVehicleDue(VehicleInput car, {required DateTime now}) {
 // ---------------------------------------------------------------------------
 
 /// What a notification is about, for the tap action.
-enum NotificationTarget { vehicle, updateMileage }
+enum NotificationTarget { vehicle, updateMileage, glovebox }
+
+/// A Glovebox paper with an expiry date.
+class ExpiryInput {
+  const ExpiryInput({
+    required this.title,
+    required this.date,
+    this.vehicleId,
+    this.carName,
+  });
+
+  final String title;
+  final DateTime date;
+
+  /// Null for a paper not tied to one car.
+  final int? vehicleId;
+  final String? carName;
+}
+
+/// A Glovebox paper gets a heads up this many days before it expires.
+const int expiryLeadDays = 30;
 
 class PlannedNotification {
   const PlannedNotification({
@@ -689,6 +709,7 @@ List<PlannedNotification> planNotifications({
   required List<VehicleNotifyInput> vehicles,
   required DateTime now,
   required bool nudgeEnabled,
+  List<ExpiryInput> expiries = const [],
 }) {
   final plan = <PlannedNotification>[];
   DateTime at(DateTime day, int hour) =>
@@ -794,6 +815,25 @@ List<PlannedNotification> planNotifications({
         scheduled++;
       }
     }
+  }
+
+  for (final e in expiries) {
+    final who = e.carName == null ? '' : '${e.carName}: ';
+    final d = e.date;
+    add(
+      at(DateTime(d.year, d.month, d.day - expiryLeadDays), reminderHour),
+      '${e.title} expires in 30 days',
+      '${who}expires ${_day(d)}. Open the Glovebox to update it.',
+      e.vehicleId ?? 0,
+      NotificationTarget.glovebox,
+    );
+    add(
+      at(d, reminderHour),
+      '${e.title} expires today',
+      '${who}expires ${_day(d)}. Open the Glovebox to update it.',
+      e.vehicleId ?? 0,
+      NotificationTarget.glovebox,
+    );
   }
 
   plan.sort((a, b) => a.at.compareTo(b.at));

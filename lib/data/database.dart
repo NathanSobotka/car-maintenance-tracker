@@ -25,6 +25,7 @@ part 'database.g.dart'; // made by: dart run build_runner build
     Recalls,
     Trips,
     ParkedLocations,
+    GloveboxItems,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -34,7 +35,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -98,6 +99,8 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(vehicles, vehicles.photoCutoutPath);
             await m.addColumn(vehicles, vehicles.photoWidgetPath);
           }
+          // Version 8: the Glovebox.
+          if (from < 8) await m.createTable(gloveboxItems);
         },
         beforeOpen: (details) async {
           // SQLite ignores foreign keys (and cascade deletes) unless this is on.
@@ -168,6 +171,7 @@ class AppDatabase extends _$AppDatabase {
           recalls,
           trips,
           parkedLocations,
+          gloveboxItems,
         ]),
       );
 
@@ -631,6 +635,32 @@ class AppDatabase extends _$AppDatabase {
   Future<void> markRecallsSeen(int vehicleId) => (update(recalls)
         ..where((t) => t.vehicleId.equals(vehicleId) & t.status.equals('new')))
       .write(const RecallsCompanion(status: Value('seen')));
+
+  // Glovebox.
+
+  Future<List<GloveboxItem>> allGloveboxItems() => (select(gloveboxItems)
+        ..orderBy([(t) => OrderingTerm.asc(t.title), (t) => OrderingTerm.asc(t.id)]))
+      .get();
+
+  Future<int> addGloveboxItem({
+    required int? vehicleId,
+    required String title,
+    required String filePath,
+    DateTime? expiresOn,
+  }) =>
+      into(gloveboxItems).insert(GloveboxItemsCompanion.insert(
+        vehicleId: Value(vehicleId),
+        title: title,
+        filePath: filePath,
+        expiresOn: Value(expiresOn),
+      ));
+
+  Future<void> setGloveboxExpiry(int id, DateTime? expiresOn) =>
+      (update(gloveboxItems)..where((t) => t.id.equals(id)))
+          .write(GloveboxItemsCompanion(expiresOn: Value(expiresOn)));
+
+  Future<void> deleteGloveboxItem(int id) =>
+      (delete(gloveboxItems)..where((t) => t.id.equals(id))).go();
 
   // Settings.
 

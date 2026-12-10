@@ -6,6 +6,7 @@ import 'package:car_vitals/data/database.dart';
 import 'package:car_vitals/data/receipt_storage.dart';
 import 'package:car_vitals/features/garage/formatters.dart';
 import 'package:car_vitals/logic/reminder_engine.dart';
+import 'package:car_vitals/services/glovebox_lock.dart';
 import 'package:car_vitals/notifications/reminder_notifier.dart';
 import 'package:car_vitals/services/tracking.dart';
 import 'package:car_vitals/ui/theme/app_theme.dart';
@@ -34,6 +35,26 @@ class FakeReceiptStorage implements ReceiptStorage {
   @override
   Future<void> deleteFiles(Iterable<String> paths) async =>
       deleted.addAll(paths);
+}
+
+/// Stands in for the phone's screen lock.
+class FakeGloveboxLock extends GloveboxLock {
+  bool lockSet = true;
+  bool pass = true;
+  int prompts = 0;
+  bool secure = false;
+
+  @override
+  Future<bool> available() async => lockSet;
+
+  @override
+  Future<bool> unlock() async {
+    prompts++;
+    return pass;
+  }
+
+  @override
+  Future<void> setSecure(bool on) async => secure = on;
 }
 
 /// Stands in for Android notifications: records what would be scheduled.
@@ -102,6 +123,8 @@ void main() {
   late FakeHomeWidgetBridge widgets;
   late FakeWidgetPainter painter;
   late FakePermissions permissions;
+  late FakeGloveboxLock lock;
+  late FakeReceiptStorage papers;
 
   // The Civic's last oil change, 30 days ago, so nothing depends on today's
   // date.
@@ -167,6 +190,7 @@ void main() {
     void Function(FakeTracking tracking)? configureTracking,
     void Function(FakeCarPhotos photos)? configurePhotos,
     void Function(FakeHomeWidgetBridge widgets)? configureWidgets,
+    void Function(FakeGloveboxLock lock)? configureLock,
   }) async {
     // The mockup size: 390 by 844 logical pixels.
     tester.view.physicalSize = const Size(390, 844);
@@ -185,10 +209,15 @@ void main() {
     widgets = FakeHomeWidgetBridge();
     configureWidgets?.call(widgets);
     painter = FakeWidgetPainter();
+    lock = FakeGloveboxLock();
+    configureLock?.call(lock);
+    papers = FakeReceiptStorage();
     await tester.pumpWidget(
       CarVitalsApp(
         db: db,
         receipts: storage,
+        gloveboxStorage: papers,
+        gloveboxLock: lock,
         carPhotos: carPhotos,
         notifier: notifier,
         lookups: web.lookupsFor(db),
@@ -443,14 +472,69 @@ void main() {
   testWidgets('Bottom bar switches tabs', (tester) async {
     await pumpApp(tester);
 
-    await tester.tap(find.text('History'));
+    await tester.tap(find.text('Glovebox'));
     await tester.pumpAndSettle();
-    expect(find.text('Not built yet.'), findsOneWidget);
+    expect(find.text('Add a paper'), findsOneWidget);
 
     await tester.tap(find.text('Garage'));
     await tester.pumpAndSettle();
     expect(find.text('Coming up'), findsOneWidget);
   });
+  testWidgets('The Glovebox stays locked until the screen lock is passed', (tester) async {
+    await pumpApp(tester, configureLock: (l) => l.pass = false);
+    expect(lock.prompts, 0);
+
+    await tester.tap(find.text('Glovebox'));
+    await tester.pumpAndSettle();
+    expect(lock.prompts, 1);
+    expect(find.text('Add a paper'), findsNothing);
+
+    lock.pass = true;
+    await tester.tap(find.text('Unlock'));
+    await tester.pumpAndSettle();
+    expect(find.text('Add a paper'), findsOneWidget);
+    expect(lock.secure, isTrue);
+
+    // Leaving the tab locks it, and coming back asks again.
+    await tester.tap(find.text('Garage'));
+    await tester.pumpAndSettle();
+    expect(lock.secure, isFalse);
+    await tester.tap(find.text('Glovebox'));
+    await tester.pumpAndSettle();
+    expect(lock.prompts, 3);
+  });
+
+  testWidgets('A phone without a screen lock cannot open the Glovebox', (tester) async {
+    await pumpApp(tester, configureLock: (l) => l.lockSet = false);
+    await tester.tap(find.text('Glovebox'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Set a screen lock'), findsOneWidget);
+    expect(find.text('Add a paper'), findsNothing);
+  });
+
+  testWidgets('A paper is saved with its photo and listed under the car', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Glovebox'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add a paper'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Registration'));
+    await tester.ensureVisible(find.text('Upload from gallery'));
+    await tester.tap(find.text('Upload from gallery'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Save'));
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    final items = await tester.runAsync(db.allGloveboxItems);
+    expect(items!.single.title, 'Registration');
+    expect(items.single.vehicleId, isNotNull);
+    expect(items.single.filePath, '/fake/receipt_1.jpg');
+    expect(find.text('Registration'), findsOneWidget);
+    expect(papers.deleted, isEmpty);
+  });
+
   testWidgets('Update mileage saves a reading and checks for a lower number',
       (tester) async {
     await pumpApp(tester);

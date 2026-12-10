@@ -9,6 +9,7 @@ import 'features/garage/garage_repository.dart';
 import 'notifications/reminder_notifier.dart';
 import 'services/backup_files.dart';
 import 'services/car_photo.dart';
+import 'services/glovebox_lock.dart';
 import 'services/lookups.dart';
 import 'services/tracking.dart';
 import 'widgets_home/home_widgets.dart';
@@ -54,6 +55,8 @@ class AppScope extends InheritedWidget {
     required this.homeWidgets,
     required this.homeWidgetBridge,
     this.backupFiles = const DeviceBackupFiles(),
+    required this.gloveboxStorage,
+    this.gloveboxLock = const DeviceGloveboxLock(),
     required super.child,
   });
 
@@ -80,6 +83,10 @@ class AppScope extends InheritedWidget {
 
   /// The home screen widgets: what is placed, their settings, and drawing.
   final HomeWidgetService homeWidgets;
+
+  /// Photos of the papers kept in the Glovebox, and the lock on it.
+  final ReceiptStorage gloveboxStorage;
+  final GloveboxLock gloveboxLock;
 
   /// Android's save and open screens for backup files.
   final BackupFiles backupFiles;

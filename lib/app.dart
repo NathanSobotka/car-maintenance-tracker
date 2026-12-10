@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'app_scope.dart';
 import 'data/database.dart';
 import 'data/receipt_storage.dart';
+import 'features/glovebox/glovebox_tab.dart';
+import 'services/glovebox_lock.dart';
 import 'features/garage/garage_repository.dart';
 import 'features/garage/home_screen.dart';
 import 'features/garage/update_mileage_sheet.dart';
@@ -42,6 +44,8 @@ class CarVitalsApp extends StatefulWidget {
     this.trackingPermissions,
     this.homeWidgetBridge,
     this.widgetPainter,
+    this.gloveboxStorage,
+    this.gloveboxLock,
     this.initialThemeMode = ThemeMode.system,
   });
 
@@ -67,6 +71,10 @@ class CarVitalsApp extends StatefulWidget {
   final HomeWidgetBridge? homeWidgetBridge;
   final WidgetPainter? widgetPainter;
 
+  /// Null uses the phone's camera and screen lock. Tests pass fakes.
+  final ReceiptStorage? gloveboxStorage;
+  final GloveboxLock? gloveboxLock;
+
   /// The saved theme, read before the first frame.
   final ThemeMode initialThemeMode;
 
@@ -81,6 +89,8 @@ class _CarVitalsAppState extends State<CarVitalsApp>
       GarageStore(GarageRepository(widget.db));
   late final ReceiptStorage _receipts =
       widget.receipts ?? DeviceReceiptStorage();
+  late final ReceiptStorage _gloveboxStorage = widget.gloveboxStorage ??
+      DeviceReceiptStorage(folderName: 'glovebox', maxSide: 2400);
   late final CarPhotoService _carPhotos =
       widget.carPhotos ?? DeviceCarPhotoService();
   late final ReminderNotifier _notifier =
@@ -290,7 +300,8 @@ class _CarVitalsAppState extends State<CarVitalsApp>
   void _reschedule() {
     final data = _garage.data;
     if (!_notificationsReady || data == null) return;
-    _scheduler.update(data.notifyInputs, nudgeEnabled: data.nudgeEnabled);
+    _scheduler.update(data.notifyInputs,
+        nudgeEnabled: data.nudgeEnabled, expiries: data.expiries);
     // The oil change countdown (250, 100, 25 mi left), after a save settles.
     _milestoneTimer?.cancel();
     _milestoneTimer = Timer(ReminderScheduler.debounce, () {
@@ -335,6 +346,8 @@ class _CarVitalsAppState extends State<CarVitalsApp>
       notificationTaps: _taps,
       homeWidgets: _homeWidgets,
       homeWidgetBridge: _widgetBridge,
+      gloveboxStorage: _gloveboxStorage,
+      gloveboxLock: widget.gloveboxLock ?? const DeviceGloveboxLock(),
       child: MaterialApp(
         navigatorKey: _rootNavigator,
         title: 'CarVitals',
@@ -427,6 +440,11 @@ class _AppShellState extends State<AppShell> {
     final id = parts.length == 2 ? int.tryParse(parts[1]) : null;
     final navigator = _garageNavigator.currentState;
     if (id == null || navigator == null) return;
+    if (parts[0] == NotificationTarget.glovebox.name) {
+      _taps!.value = null;
+      setState(() => _tab = 2);
+      return;
+    }
     _taps!.value = null;
 
     final store = AppScope.of(context).garage;
@@ -496,7 +514,7 @@ class _AppShellState extends State<AppShell> {
                         ),
                       ),
                     ),
-                    const _TabPlaceholder(title: 'History'),
+                    GloveboxTab(active: _tab == 2),
                     const SettingsScreen(),
                   ],
                 ),
@@ -519,36 +537,6 @@ class _AppShellState extends State<AppShell> {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Screens for tabs that PLAN.md builds later.
-class _TabPlaceholder extends StatelessWidget {
-  const _TabPlaceholder({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpace.screenSide,
-        AppSpace.homeTop,
-        AppSpace.screenSide,
-        0,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Semantics(
-            header: true,
-            child: Text(title, style: AppText.screenTitle),
-          ),
-          const SizedBox(height: 2),
-          Text('Not built yet.', style: AppText.body),
-        ],
       ),
     );
   }

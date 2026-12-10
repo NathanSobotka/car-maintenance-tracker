@@ -161,6 +161,10 @@ Status (2026-12-09):
 - Limits: a day that passes while the app is closed shows on the widget the next time the app opens or a drive ends. Parked map draws a placeholder map.
 - Not done: the Share menu import, the brush to fix cutout edges, the license plate blur.
 
+### Glovebox (added 2026-12-10)
+
+The History tab is now the Glovebox (DESIGN.md, screen 6). Schema 8 adds `glovebox_items`. Status: built and installed, waiting for the phone check (unlock, take a photo, upload one, reopen). Photos only: PDF files cannot be added.
+
 ### Phase 9: Backup, export and release
 
 Goal: your data is safe and the app is easy to update.

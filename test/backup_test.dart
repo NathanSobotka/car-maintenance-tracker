@@ -57,6 +57,8 @@ void main() {
     final carPic = await photo('car_photos', 'car_1_cutout.png', 'png bytes');
     await db.customStatement(
         'UPDATE vehicles SET photo_cutout_path = ? WHERE id = ?', [carPic, rogue]);
+    final paper = await photo('glovebox', 'reg.jpg', 'registration scan');
+    await db.addGloveboxItem(vehicleId: rogue, title: 'Registration', filePath: paper, expiresOn: DateTime(2027, 3, 15));
     await db.recordMileage(rogue, 105200, readAt: DateTime(2026, 12, 1));
     await db.setSetting('theme', 'dark');
   }
@@ -92,7 +94,7 @@ void main() {
     final staged = await backup.stage(zip);
     expect(staged.manifest.vehicles, 2);
     expect(staged.manifest.serviceRecords, 1);
-    expect(staged.manifest.photos, 2);
+    expect(staged.manifest.photos, 3);
     await backup.restore(staged);
 
     expect(await snapshot(), before);
@@ -106,6 +108,9 @@ void main() {
             .getSingle())
         .read<String>('photo_cutout_path');
     expect(File(car).readAsStringSync(), 'png bytes');
+    final saved = (await db.allGloveboxItems()).single;
+    expect(saved.expiresOn, DateTime(2027, 3, 15));
+    expect(File(saved.filePath).readAsStringSync(), 'registration scan');
     expect(await backup.lastBackup(), DateTime(2026, 12, 9, 14, 30));
   });
 

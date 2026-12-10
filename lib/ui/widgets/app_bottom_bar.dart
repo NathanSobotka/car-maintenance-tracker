@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_theme.dart';
 import 'press_feedback.dart';
 
-/// Four text tabs: Garage, Reminders, History, Settings.
+/// Four text tabs: Garage, Reminders, Glovebox, Settings.
 ///
 /// The mockup draws the bar as 72 of content plus a 1px top border (73 in
 /// total, measured from docs/mockups/a_home.png). The phone's own gesture bar
@@ -18,7 +18,7 @@ class AppBottomBar extends StatelessWidget {
   static const List<String> labels = [
     'Garage',
     'Reminders',
-    'History',
+    'Glovebox',
     'Settings',
   ];
 

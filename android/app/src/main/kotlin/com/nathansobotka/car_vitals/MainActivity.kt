@@ -8,7 +8,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.Build
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
@@ -16,7 +16,8 @@ import io.flutter.plugin.common.MethodChannel
  * Hosts Flutter, plus the "car_vitals/tracking" channel the Dart side uses to
  * link cars, read finished trips and run a test trip.
  */
-class MainActivity : FlutterActivity() {
+// A FragmentActivity, which Android's unlock prompt (the Glovebox) needs.
+class MainActivity : FlutterFragmentActivity() {
     private var channel: MethodChannel? = null
     private var widgetChannel: MethodChannel? = null
 
@@ -71,6 +72,15 @@ class MainActivity : FlutterActivity() {
                         TrackingStore.setLinks(this, list.map {
                             Link(it["address"] as String, (it["vehicleId"] as Number).toInt(), it["name"] as String)
                         })
+                        result.success(null)
+                    }
+                    // Hides the Glovebox from screenshots and the recent apps list.
+                    "setSecure" -> {
+                        if (call.argument<Boolean>("on") == true) {
+                            window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+                        } else {
+                            window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+                        }
                         result.success(null)
                     }
                     "photoAnalyze" -> {

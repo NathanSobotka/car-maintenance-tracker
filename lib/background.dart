@@ -60,7 +60,8 @@ Future<void> runBackgroundRefresh({
       try {
         await notifier.init(onTap: (_) {});
         final scheduler = ReminderScheduler(notifier)
-          ..update(data.notifyInputs, nudgeEnabled: data.nudgeEnabled);
+          ..update(data.notifyInputs,
+              nudgeEnabled: data.nudgeEnabled, expiries: data.expiries);
         await scheduler.flush();
         scheduler.dispose();
         await sendMileageMilestones(db, notifier, data.notifyInputs);

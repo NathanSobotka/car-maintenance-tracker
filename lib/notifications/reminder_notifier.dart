@@ -232,12 +232,18 @@ class ReminderScheduler {
   String? _lastSignature;
   List<VehicleNotifyInput>? _pending;
   bool _pendingNudge = true;
+  List<ExpiryInput> _pendingExpiries = const [];
 
   /// Coalesces a burst of changes (a save writes several tables) into one
   /// reschedule.
   static const Duration debounce = Duration(milliseconds: 400);
 
-  void update(List<VehicleNotifyInput> vehicles, {required bool nudgeEnabled}) {
+  void update(
+    List<VehicleNotifyInput> vehicles, {
+    required bool nudgeEnabled,
+    List<ExpiryInput> expiries = const [],
+  }) {
+    _pendingExpiries = expiries;
     _pending = vehicles;
     _pendingNudge = nudgeEnabled;
     _debounce?.cancel();
@@ -253,6 +259,7 @@ class ReminderScheduler {
       vehicles: vehicles,
       now: _clock(),
       nudgeEnabled: _pendingNudge,
+      expiries: _pendingExpiries,
     );
     // Includes the text, so renaming a car updates notifications already
     // scheduled.

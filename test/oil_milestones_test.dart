@@ -41,6 +41,22 @@ List<MilestoneAlert> run(VehicleNotifyInput car, Map<String, int> sent) {
 }
 
 void main() {
+  test('a Glovebox paper gets a notice 30 days before and on the day', () {
+    final plan = planNotifications(
+      vehicles: const [],
+      now: DateTime(2027, 1, 1),
+      nudgeEnabled: true,
+      expiries: [
+        ExpiryInput(title: 'Registration', date: DateTime(2027, 3, 15), vehicleId: 1, carName: 'Rogue'),
+        ExpiryInput(title: 'Old card', date: DateTime(2026, 6, 1)),
+      ],
+    );
+    expect(plan.map((n) => n.at), [DateTime(2027, 2, 13, 9), DateTime(2027, 3, 15, 9)]);
+    expect(plan.first.title, 'Registration expires in 30 days');
+    expect(plan.first.body, startsWith('Rogue: expires Mar 15.'));
+    expect(plan.first.payload, 'glovebox:1');
+  });
+
   test('one alert each at 250, 100 and 25 miles left, never twice', () {
     final sent = <String, int>{};
     expect(run(rogue(milesLeft: 400), sent), isEmpty);
