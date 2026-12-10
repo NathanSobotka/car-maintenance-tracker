@@ -59,6 +59,7 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        BackgroundRefresh.appAlive = true
         val ch = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "car_vitals/tracking")
         channel = ch
         ch.setMethodCallHandler { call, result ->
@@ -182,6 +183,7 @@ class MainActivity : FlutterActivity() {
         widgetChannel = null
         channel?.setMethodCallHandler(null)
         channel = null
+        BackgroundRefresh.appAlive = false
         super.cleanUpFlutterEngine(flutterEngine)
     }
 

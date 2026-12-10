@@ -2,6 +2,30 @@ import 'package:car_vitals/logic/trip_math.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  group('rawMilesSince', () {
+    final start = DateTime(2026, 12, 9, 17);
+    TripPoint trip(int fromMin, int toMin, double miles, {bool test = false}) => TripPoint(
+          startedAt: start.add(Duration(minutes: fromMin)),
+          endedAt: start.add(Duration(minutes: toMin)),
+          rawMiles: miles,
+          isTest: test,
+        );
+
+    test('a trip after the reading counts whole', () {
+      expect(rawMilesSince([trip(10, 40, 12)], start), 12);
+    });
+
+    test('odometer typed in the car after the phone connected keeps the drive', () {
+      // Connected at 0, typed at 6 of a 30 minute, 10 mile drive.
+      final miles = rawMilesSince([trip(0, 30, 10)], start.add(const Duration(minutes: 6)));
+      expect(miles, closeTo(8, 0.001));
+    });
+
+    test('trips that ended before the reading and test trips never count', () {
+      expect(rawMilesSince([trip(-60, -30, 20), trip(5, 20, 3, test: true)], start), 0);
+    });
+  });
+
   final day = DateTime(2026, 12, 1);
   TripPoint trip(int dayOffset, double miles, {bool test = false}) => TripPoint(
         startedAt: day.add(Duration(days: dayOffset, hours: 8)),

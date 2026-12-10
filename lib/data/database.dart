@@ -102,6 +102,9 @@ class AppDatabase extends _$AppDatabase {
         beforeOpen: (details) async {
           // SQLite ignores foreign keys (and cascade deletes) unless this is on.
           await customStatement('PRAGMA foreign_keys = ON');
+          // The app and the after-drive refresh (background.dart) can have
+          // the file open at once: wait for the other instead of failing.
+          await customStatement('PRAGMA busy_timeout = 5000');
         },
       );
 

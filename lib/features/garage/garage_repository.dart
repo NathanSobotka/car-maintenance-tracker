@@ -210,7 +210,7 @@ class GarageRepository {
     final typedAt = typed?.readAt ?? v.createdAt;
     final counted = [
       for (final t in trips)
-        if (!t.isTest && !t.startedAt.isBefore(typedAt)) t,
+        if (!t.isTest && t.endedAt.isAfter(typedAt)) t,
     ];
     int? estimated;
     DateTime? estimatedAt;

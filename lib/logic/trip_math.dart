@@ -53,15 +53,34 @@ double rawMilesBetween(List<TripPoint> trips, DateTime since, [DateTime? until])
   return total;
 }
 
+/// Raw GPS miles driven after [since]. A trip already going when [since]
+/// came (the odometer typed in the car after the phone connected) counts
+/// the share of its time after [since], so the drive is not thrown away.
+double rawMilesSince(List<TripPoint> trips, DateTime since) {
+  var total = 0.0;
+  for (final t in trips) {
+    if (t.isTest || !t.endedAt.isAfter(since)) continue;
+    if (!t.startedAt.isBefore(since)) {
+      total += t.rawMiles;
+      continue;
+    }
+    final whole = t.endedAt.difference(t.startedAt).inMilliseconds;
+    if (whole <= 0) continue;
+    final after = t.endedAt.difference(since).inMilliseconds;
+    total += t.rawMiles * after / whole;
+  }
+  return total;
+}
+
 /// The estimated odometer: the newest typed reading plus the calibrated
-/// miles of the trips since it.
+/// miles driven since it.
 double estimatedMileage({
   required int typedMileage,
   required DateTime typedAt,
   required List<TripPoint> trips,
   required double calibration,
 }) =>
-    typedMileage + rawMilesBetween(trips, typedAt) * calibration;
+    typedMileage + rawMilesSince(trips, typedAt) * calibration;
 
 /// A new calibration from two typed readings and the GPS miles between them,
 /// or null when this pair should not teach anything (too few miles, or too

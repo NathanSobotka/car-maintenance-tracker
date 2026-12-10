@@ -493,7 +493,8 @@ Written before building, as PLAN.md asks. Choices made on 2026-12-09.
 - ParkedLocations: vehicleId, eventId (unique), latitude, longitude, accuracyMeters, parkedAt. Only the newest 10 per car are kept.
 
 **Estimated mileage.** The typed mileage stays the firm number. Overdue still comes only from firm facts.
-- Estimated mileage = the newest typed reading (manual or service) + each later trip's rawMiles × the car's calibration. Test trips never count.
+- Estimated mileage = the newest typed reading (manual or service) + each later trip's rawMiles × the car's calibration. Test trips never count. A trip that was already going when the reading was typed (the odometer typed in the car after the phone connected) counts the share of its time after the reading.
+- After a drive ends with the app closed, the trip is saved, the widgets redrawn and reminders rescheduled in the background (`BackgroundRefresh.kt`, `lib/background.dart`). Widgets show trip based miles left with "≈".
 - When the estimate is above the typed number, Home and Vehicle detail show it with "est." ("48,612 mi est."). The Update mileage sheet still asks for the real odometer.
 - Reminders use the estimate for Due soon and for the estimated due date ("probably due now" when the estimate has passed the due mileage). The daily average gets the estimate as an extra, newest point, so trips keep the date estimates current without typing.
 

@@ -1,6 +1,7 @@
 import 'dart:ui' show Size;
 
 import 'package:car_vitals/app.dart';
+import 'package:car_vitals/background.dart';
 import 'package:car_vitals/data/database.dart';
 import 'package:car_vitals/data/receipt_storage.dart';
 import 'package:car_vitals/features/garage/formatters.dart';
@@ -1041,6 +1042,35 @@ void main() {
       expect(tracking.queue, isEmpty);
     });
 
+    testWidgets('a drive ending with the app closed saves the trip and redraws the widgets',
+        (tester) async {
+      await openDatabase(tester);
+      await linkCivic(tester);
+      final t = FakeTracking();
+      final w = FakeHomeWidgetBridge()..placed = [PlacedWidget(id: 41, size: '2x2')];
+      final p = FakeWidgetPainter();
+      final n = FakeNotifier();
+      final now = DateTime.now();
+      t.addTrip('t1', 1, now.subtract(const Duration(minutes: 40)), now.subtract(const Duration(minutes: 5)), 160934.4);
+
+      await tester.runAsync(() => runBackgroundRefresh(
+            db: db,
+            tracking: t,
+            bridge: w,
+            painter: p,
+            notifier: n,
+            closeDatabase: false,
+          ));
+
+      expect(t.queue, isEmpty, reason: 'the trip is acknowledged');
+      final trips = await tester.runAsync(() => db.select(db.trips).get());
+      expect(trips!.single.eventId, 't1');
+      expect(p.painted.single.$1, 41);
+      expect(w.shown[41]?['path'], '/fake/41.png');
+      expect(n.plans, isNotEmpty, reason: 'reminders are rescheduled from the new mileage');
+      await tester.runAsync(db.close);
+    });
+
     testWidgets('widgets count down from the trip estimate, marked ≈', (tester) async {
       await pumpApp(tester);
       await linkCivic(tester);
@@ -1260,6 +1290,22 @@ void main() {
       expect(saved.style, WidgetCardStyle.liquid);
       expect(widgets.shown[41]?['tap'], startsWith('vehicle:'));
       expect(painter.painted.last.$2, const Size(350, 170));
+    });
+
+    testWidgets('typing the mileage redraws the placed widgets', (tester) async {
+      await pumpApp(tester, configureWidgets: (w) {
+        w.placed = [PlacedWidget(id: 41, size: '4x2')];
+      });
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      final before = painter.painted.length;
+      expect(before, greaterThan(0));
+
+      // Someone else drove it: the mileage is typed, no trip.
+      await tester.runAsync(() => db.recordMileage(1, 49100));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(painter.painted.length, greaterThan(before));
     });
 
     testWidgets('a placed widget can be changed later', (tester) async {

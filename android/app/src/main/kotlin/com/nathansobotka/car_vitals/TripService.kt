@@ -248,6 +248,7 @@ class TripService : Service(), LocationListener {
             if (parking != null && !t.isTest) TrackingStore.addParking(context, t.vehicleId, parking)
             Log.i(TAG, String.format(Locale.US, "Trip ended: %.2f mi%s", meters / METERS_PER_MILE, if (meters < MIN_TRIP_METERS) " (too short, dropped)" else ""))
             TrackingStore.announce(context)
+            BackgroundRefresh.run(context)
         }
 
         /** Ends a trip whose service was killed, from what was saved. */
